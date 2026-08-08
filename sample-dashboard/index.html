@@ -57,6 +57,23 @@ h1,h2,h3{font-weight:700;letter-spacing:-.01em}
   .gstep{margin:0}
 }
 .flowmap{margin:12px 0 4px}
+@keyframes fwake{from{opacity:.25;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes fping{0%{box-shadow:0 0 0 0 rgba(24,74,53,.45)}100%{box-shadow:0 0 0 9px rgba(24,74,53,0)}}
+body.road .flowmap .fstep{animation:fwake .5s ease both}
+body.road .flowmap .fstep .fnum{animation:fping .7s ease both}
+body.road .flowmap .fstep:nth-child(2){animation-delay:.12s}
+body.road .flowmap .fstep:nth-child(2) .fnum{animation-delay:.12s}
+body.road .flowmap .fstep:nth-child(3){animation-delay:.24s}
+body.road .flowmap .fstep:nth-child(3) .fnum{animation-delay:.24s}
+body.road .flowmap .fstep:nth-child(4){animation-delay:.36s}
+body.road .flowmap .fstep:nth-child(4) .fnum{animation-delay:.36s}
+body.road .flowmap .fstep:nth-child(5){animation-delay:.48s}
+body.road .flowmap .fstep:nth-child(5) .fnum{animation-delay:.48s}
+body.road .flowmap .fstep:nth-child(6){animation-delay:.6s}
+body.road .flowmap .fstep:nth-child(6) .fnum{animation-delay:.6s}
+body.road .flowmap .fstep:nth-child(7){animation-delay:.72s}
+body.road .flowmap .fstep:nth-child(7) .fnum{animation-delay:.72s}
+@media (prefers-reduced-motion:reduce){body.road .flowmap .fstep,body.road .flowmap .fstep .fnum{animation:none}}
 .fstep{display:flex;gap:12px;padding:10px 12px;border:1px solid var(--rule);
   border-radius:9px;background:var(--card);margin:8px 0;position:relative}
 .fstep::after{content:"";position:absolute;left:26px;bottom:-9px;width:2px;height:9px;
