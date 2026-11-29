@@ -3475,13 +3475,16 @@
        content: sections never form stacking contexts; their content wrappers sit at z 2.
        Fixed chrome (header, dock, menu, cursor, tape) keeps its higher z. Kept before the mobile
        compression pass on purpose; phone rules for this block live inside it. */
+    /* sized to the large viewport so a collapsing mobile toolbar never uncovers a strip */
     #field {
       position: fixed;
-      inset: 0;
+      top: 0;
+      left: 0;
       z-index: 1;
       display: block;
       width: 100%;
-      height: 100%;
+      height: 100vh;
+      height: 100lvh;
       pointer-events: none;
     }
 
@@ -3591,7 +3594,7 @@
     /* --- pinned scene (desktop, motion allowed; JS adds .is-pinned) --- */
     @media (min-width: 1081px) {
       .process.is-pinned {
-        height: 220vh;
+        height: 202vh;
         margin-top: 1rem;
       }
 
@@ -3739,6 +3742,11 @@
 
     .field-on .finale__photo {
       opacity: 0;
+    }
+
+    /* the photo could not be read for sampling (a file:// copy): show it as it is */
+    .field-on .finale__stage.is-photo .finale__photo {
+      opacity: 1;
     }
 
     .finale__caption {
@@ -6071,7 +6079,7 @@
 
       if (!canvas || (conn && conn.saveData)) { disable(); return; }
 
-      var ctxOpts = { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false, powerPreference: "high-performance" };
+      var ctxOpts = { alpha: true, premultipliedAlpha: true, antialias: true, depth: false, stencil: false, preserveDrawingBuffer: false, powerPreference: "high-performance" };
       var gl = null, isGL2 = false, inst = null;
       try {
         gl = canvas.getContext("webgl2", ctxOpts);
@@ -6228,11 +6236,12 @@
         "  float z = mix(mix(s.z * 1.6 - 0.8, -0.3, isSmall), 0.95, isBig);",
         "  float a = isSmall * (0.08 + 0.06 * fract(s.x * 13.7)) + isBig * 0.05;",
         "  float scl = mix(1.0, 0.85, isSmall) + isBig * 1.7; float font = u_baseFont; float useShort = 0.0; float scene = 0.0;",
-        "  float sx = 1.0; float bkf = 1.0;",
+        "  float sx = 1.0; float bkf = 1.0; float noBox = 0.0;",
         /* hero: CPU-evaluated streamlines (a_dyn = hero-relative x, y, alpha, depth) */
         "  if (a_hero.w > 0.5 && u_heroW > 0.001) {",
         "    float e = eio(stag(u_heroW, s.y, 0.5));",
-        "    p = mix(p, u_heroR.xy + a_dyn.xy, e); a = mix(a, a_dyn.z, e); z = mix(z, a_dyn.w, e); scl = mix(scl, 1.0, e); scene = max(scene, e);",
+        "    float nb = step(5.0, a_dyn.w); float hz = a_dyn.w - 10.0 * nb; noBox = nb * e;",
+        "    p = mix(p, u_heroR.xy + a_dyn.xy, e); a = mix(a, a_dyn.z, e); z = mix(z, hz, e); scl = mix(scl, 1.0, e); scene = max(scene, e);",
         "  }",
         /* process: scattered, drum, unrolled ledger, settled */
         "  if (a_pa.w > 0.5 && u_procW > 0.001) {",
@@ -6272,7 +6281,9 @@
         "    useShort = step(0.4, e); acc = mix(acc, a_fin.w, step(0.4, e)); scene = max(scene, e);",
         "  }",
         "  a *= 1.0 - 0.9 * max(max(u_procW, u_finW), u_heroW) * (1.0 - scene);",
-        "  for (int i = 0; i < 10; i++) a *= 1.0 - inBox(p, u_av[i]);",
+        "  for (int i = 0; i < 10; i++) a *= 1.0 - inBox(p, u_av[i]) * (1.0 - noBox);",
+        /* process figures never leave their stage: soft clamp at all times, entry and exit included */
+        "  if (a_pa.w > 0.5 && u_procW > 0.001) { vec2 dq = min(p - u_procR.xy, u_procR.xy + u_procR.zw - p); a *= smoothstep(0.0, 16.0, min(dq.x, dq.y)); }",
         "  p.y -= u_vel * z * 0.5;",
         "  vec2 dd = p - u_ptr.xy; float L = length(dd) + 0.001; float f = 1.0 - smoothstep(0.0, 140.0, L);",
         "  p += dd / L * 60.0 * f * f * u_ptr.z;",
@@ -6319,6 +6330,10 @@
         "u_procR", "u_procW", "u_procT", "u_procFont", "u_totalV", "u_drum", "u_finR", "u_finW", "u_finFont", "u_baseFont", "u_shortW",
         "u_tex", "u_dark", "u_dpr", "u_vh"];
 
+      var lineProg = null, lineBuf = null, lineU = {}, figLocs = [];
+      var LVS = "precision highp float; attribute vec3 a_l; uniform vec2 u_view; varying float v_a;" +
+        "void main() { v_a = a_l.z; gl_Position = vec4(a_l.x / u_view.x * 2.0 - 1.0, 1.0 - a_l.y / u_view.y * 2.0, 0.0, 1.0); }";
+      var LFS = "precision mediump float; varying float v_a; void main() { gl_FragColor = vec4(vec3(0.027, 0.106, 0.149) * v_a, v_a); }";
       function divisor(loc, d) { if (isGL2) gl.vertexAttribDivisor(loc, d); else inst.vertexAttribDivisorANGLE(loc, d); }
 
       function setupGL() {
@@ -6328,6 +6343,16 @@
           if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) { throw new Error("field shader: " + gl.getShaderInfoLog(o)); }
           return o;
         }
+        figLocs = [];
+        lineProg = gl.createProgram();
+        gl.attachShader(lineProg, sh(gl.VERTEX_SHADER, LVS));
+        gl.attachShader(lineProg, sh(gl.FRAGMENT_SHADER, LFS));
+        gl.bindAttribLocation(lineProg, 0, "a_l");
+        gl.linkProgram(lineProg);
+        lineU.u_view = gl.getUniformLocation(lineProg, "u_view");
+        lineBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, lineData.byteLength, gl.DYNAMIC_DRAW);
         prog = gl.createProgram();
         gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS));
         gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
@@ -6350,6 +6375,7 @@
           gl.enableVertexAttribArray(loc);
           gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, STRIDE * 4, i * 16);
           divisor(loc, 1);
+          figLocs.push(loc);
         });
         if (instData) gl.bufferData(gl.ARRAY_BUFFER, instData, gl.DYNAMIC_DRAW);
         dynBuf = gl.createBuffer();
@@ -6359,6 +6385,7 @@
           gl.enableVertexAttribArray(dl);
           gl.vertexAttribPointer(dl, 4, gl.FLOAT, false, 16, 0);
           divisor(dl, 1);
+          figLocs.push(dl);
         }
         if (dynData) gl.bufferData(gl.ARRAY_BUFFER, dynData, gl.DYNAMIC_DRAW);
         tex = gl.createTexture();
@@ -6378,7 +6405,7 @@
       }
 
       /* ---- the building, sampled from the photo ---- */
-      var img = new Image(), imgReady = false, pix = null;
+      var img = new Image(), imgReady = false, pix = null, tainted = false;
       img.decoding = "async";
       img.onload = function () { imgReady = true; scheduleLayout(0); };
       img.onerror = function () { if (finStage) finStage.hidden = true; };
@@ -6392,7 +6419,7 @@
             var cx = c.getContext("2d");
             cx.drawImage(img, 0, 0);
             pix = cx.getImageData(0, 0, c.width, c.height);
-          } catch (err) { return null; }
+          } catch (err) { tainted = true; return null; }
         }
         var iw = pix.width, ih = pix.height, d = pix.data, kx = iw / 1280, ky = ih / 942;
         var aspect = W / H;
@@ -6481,7 +6508,9 @@
       /* ---- hero streamlines ---- */
       function catmull(pts, step) {
         var out = [];
+        out.ci = [];
         for (var i = 0; i < pts.length - 1; i++) {
+          out.ci[i] = out.length;
           var p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
           var seg = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
           var n = Math.max(2, Math.ceil(seg / step));
@@ -6493,6 +6522,7 @@
             ]);
           }
         }
+        out.ci[pts.length - 1] = out.length;
         out.push(pts[pts.length - 1].slice());
         return out;
       }
@@ -6500,6 +6530,7 @@
       function makeStream(curvePts, laneA, laneE, ls, opts) {
         /* curve up to the lane start, then a dead-straight lane into the card */
         var pts = catmull(curvePts.concat([laneA]), 4);
+        var joinIdx = opts.joinCtrl != null ? pts.ci[opts.joinCtrl] : -1;
         var dx = laneE[0] - laneA[0], dy = laneE[1] - laneA[1], len = Math.hypot(dx, dy), n = Math.max(2, Math.ceil(len / 4));
         for (var k = 1; k <= n; k++) pts.push([laneA[0] + dx * k / n, laneA[1] + dy * k / n]);
         var m = pts.length, xs = new Float32Array(m), ys = new Float32Array(m), dA = new Float32Array(m), tA = new Float32Array(m), nx = new Float32Array(m), ny = new Float32Array(m), amp = new Float32Array(m);
@@ -6527,7 +6558,7 @@
           }
           amp[r] = Math.min(opts.turb * sstep(ls + 60, ls + 560, dA[r]), Math.max(0, clr - opts.half - 10) * 0.6);
         }
-        return { xs: xs, ys: ys, d: dA, tau: tA, nx: nx, ny: ny, amp: amp, L: Ltot, T: tA[0], ls: ls, seed: opts.seed, lane: opts.lane, j: opts.j, n: opts.n };
+        return { xs: xs, ys: ys, d: dA, tau: tA, nx: nx, ny: ny, amp: amp, L: Ltot, T: tA[0], ls: ls, seed: opts.seed, lane: opts.lane, j: opts.j, n: opts.n, joinIdx: joinIdx };
       }
 
       function buildHero(vw, R) {
@@ -6539,6 +6570,7 @@
         var card = rel(heroCard.getBoundingClientRect()), live = rel(heroBox.getBoundingClientRect());
         var proof = heroProof ? rel(heroProof.getBoundingClientRect()) : { l: 0, t: hr.height, r: hr.width, b: hr.height };
         var rows = rowEls.map(function (e) { var r = rel(e.getBoundingClientRect()); return (r.t + r.b) / 2; });
+        var rules = rowEls.map(function (e) { var r = rel(e.getBoundingClientRect()); return Math.round(r.b) - 0.5; });
         var W = hr.width;
         H.font = phone ? 10 : vw >= 1081 ? 12.5 : 11.5;
         var half = 5 * charW / AF * H.font * 0.5;
@@ -6556,6 +6588,10 @@
         var textBot = Math.max.apply(null, texts.map(function (t) { return t.b; }));
         var besideX = clearX(card.t, card.b);
         var side = besideX > -1e3 && live.l - (clearX(rows[0], rows[rows.length - 1]) + m + half) > 200;
+        H.side = side;
+        H.rain = [];
+        /* lanes ride the card's own rules; a rule that would graze the lead keeps to its row centre instead */
+        if (side) rows = rules.map(function (y, r) { return clearX(y - 2, y + 2) + m + half > live.l - 240 ? rows[r] : y; });
         var plans = []; /* one per lane: { pts (trunk polyline control), A, E, ls, n, sources } */
         var nRows = rows.length;
 
@@ -6593,7 +6629,7 @@
             var bx = Math.min(Xb + 100, laneEnd - 60);
             plans.push({ r: r2, top: false, level: yb, X: Xb, ctrl: [[Xb - 70, yb], [Xb, yb - (yb - rows[r2]) * 0.42], [Math.min(Xb + 46, bx - 40), rows[r2]]], A: [bx, rows[r2]] });
           }
-          var total = phone ? 10 : vw >= 1081 ? 26 : 18;
+          var total = phone ? 10 : vw >= 1081 ? 22 : 16;
           plans.forEach(function (pl, i) { pl.n = Math.floor(total / plans.length) + (i < total % plans.length ? 1 : 0); });
           plans.forEach(function (pl) {
             var E = [laneEnd, rows[pl.r]];
@@ -6610,7 +6646,8 @@
                 src = [[-60 - 50 * j, y0], [60 + 40 * j, pl.level], [Math.max(140 + 40 * j, pl.X - 140), pl.level]];
               }
               var curve = src.concat(pl.ctrl);
-              H.streams.push(makeStream(curve, pl.A, E, ls, { texts: texts, half: half, turb: turb, seed: pl.r * 1.7 + 0.3, lane: pl.r, j: j, n: pl.n }));
+              /* the first stream of a lane draws the shared trunk; the others draw only up to where they merge */
+              H.streams.push(makeStream(curve, pl.A, E, ls, { texts: texts, half: half, turb: turb, seed: pl.r * 1.7 + 0.3, lane: pl.r, j: j, n: pl.n, joinCtrl: j === 0 ? null : src.length + 1 }));
             }
           });
         } else {
@@ -6654,14 +6691,11 @@
           return true;
         }
         if (phone) {
-          var l1 = texts[1], l2 = texts[2];
-          if (l1 && l2) {
-            var gx0 = l1.r + m + 14, gx1 = W - 14, gy0 = l1.t + 8, gy1 = l2.t - 4;
-            var gcw = (gx1 - gx0) / 4, gch = (gy1 - gy0) / 3;
-            if (gcw > 26 && gch > 12) {
-              for (var gy = 0; gy < 3; gy++) for (var gxx = 0; gxx < 4; gxx++) {
-                H.garnish.push({ x: gx0 + (gxx + 0.5) * gcw + (R() - 0.5) * gcw * 0.3, y: gy0 + (gy + 0.5) * gch, z: -0.5, a: 0.16, ph: R() * TAU, amp: 2 });
-              }
+          if (!reduced) {
+            var ccx = (live.l + live.r) / 2;
+            for (var rn = 0; rn < 56; rn++) {
+              var rx = 10 + R() * (W - 20);
+              H.rain.push({ x0: rx, y0: -30 - R() * 240, x1: ccx + (rx - ccx) * 0.3, y1: card.t + 16, t0: R() * 0.75, dur: 0.85 + R() * 0.25, a: 0.18 + R() * 0.17 });
             }
           }
         } else {
@@ -6705,12 +6739,13 @@
             var wob = (Math.sin(d * 0.012 + t * 0.33 + ph) + 0.5 * Math.sin(d * 0.027 - t * 0.51 + ph * 2.3)) / 1.5;
             var q = 1 - sstep(st.ls, st.ls + 460, d);
             var fromSrc = st.L - d;
-            var al = (0.26 + 0.38 * q) * clamp01(fromSrc / 90) * sstep(0, 22, d);
+            var al = (H.side ? 0.4 + 0.22 * q : 0.26 + 0.38 * q) * clamp01(fromSrc / 90) * sstep(0, 22, d);
             if (ie < 1) al *= sstep(ie * st.L + 1, ie * st.L - 70, fromSrc);
             dynData[o] = tmpPt.x + tmpPt.nx * tmpPt.amp * wob;
-            dynData[o + 1] = tmpPt.y + tmpPt.ny * tmpPt.amp * wob;
+            var fz = H.side ? -0.35 * (1 - q) : -0.8 * (1 - q);
+            dynData[o + 1] = tmpPt.y + tmpPt.ny * tmpPt.amp * wob - (H.side ? 0.42 * H.font * (1 + 0.55 * fz) : 0);
             dynData[o + 2] = al;
-            dynData[o + 3] = -0.8 * (1 - q);
+            dynData[o + 3] = fz;
           }
         }
         for (var g = 0; g < H.garnish.length && k < HMAX; g++, k++) {
@@ -6720,8 +6755,45 @@
           dynData[oo + 2] = gg.a * ie;
           dynData[oo + 3] = gg.z;
         }
+        for (var rr = 0; rr < H.rain.length && k < HMAX; rr++, k++) {
+          var rd = H.rain[rr], ro = k * 4, rp = (t - rd.t0) / rd.dur;
+          if (rp <= 0 || rp >= 1) { dynData[ro + 2] = 0; continue; }
+          var fall = rp * rp * (3 - 2 * rp) * 0.5 + rp * 0.5;
+          dynData[ro] = rd.x0 + (rd.x1 - rd.x0) * fall * fall;
+          dynData[ro + 1] = rd.y0 + (rd.y1 - rd.y0) * fall;
+          dynData[ro + 2] = rd.a * Math.sin(Math.PI * rp);
+          dynData[ro + 3] = 10 - 0.3;
+        }
         heroCount = k;
         for (; k < HMAX; k++) dynData[k * 4 + 2] = 0;
+      }
+
+      var lineData = new Float32Array(240000), lineCount = 0;
+      function buildLines(t, ie, ox, oy, w, px, py, pz) {
+        var n = 0;
+        if (!H.side) { lineCount = 0; return; }
+        for (var s2 = 0; s2 < H.streams.length; s2++) {
+          var st = H.streams[s2], last = st.joinIdx >= 0 ? st.joinIdx : st.xs.length - 1;
+          var prevX = 0, prevY = 0, prevA = 0, have = false;
+          for (var i = 0; i <= last; i += 2) {
+            var d = st.d[i], fromSrc = st.L - d;
+            var q = 1 - sstep(st.ls, st.ls + 460, d);
+            var a = (0.06 + 0.16 * q) * clamp01(fromSrc / 120) * w;
+            if (ie < 1) a *= sstep(ie * st.L + 1, ie * st.L - 90, fromSrc);
+            var wob = (Math.sin(d * 0.012 + t * 0.33 + st.seed) + 0.5 * Math.sin(d * 0.027 - t * 0.51 + st.seed * 2.3)) / 1.5;
+            var x = ox + st.xs[i] + st.nx[i] * st.amp[i] * wob, y = oy + st.ys[i] + st.ny[i] * st.amp[i] * wob;
+            if (pz > 0.001) {
+              var dx = x - px, dy = y - py, L = Math.sqrt(dx * dx + dy * dy) + 0.001, f = 1 - sstep(0, 140, L);
+              x += dx / L * 60 * f * f * pz; y += dy / L * 60 * f * f * pz;
+            }
+            if (have && (a > 0.002 || prevA > 0.002) && n + 6 <= lineData.length) {
+              lineData[n++] = prevX; lineData[n++] = prevY; lineData[n++] = prevA;
+              lineData[n++] = x; lineData[n++] = y; lineData[n++] = a;
+            }
+            prevX = x; prevY = y; prevA = a; have = true;
+          }
+        }
+        lineCount = n / 3;
       }
 
       /* ---- layout: per-figure seeds and targets ---- */
@@ -6742,7 +6814,8 @@
         var gr = gutterRef ? gutterRef.getBoundingClientRect() : { left: 0, right: vw };
         gutL = gr.left; gutR = gr.right;
         ambSmall = !phone && gutL >= 70 ? Math.min(44, Math.floor(innerHeight / 40) * 2) / N : 0;
-        ambBig = (phone ? 2 : 5) / N;
+        ambBig = phone ? 0 : 5 / N;
+        measureFade();
 
         var P = phone ? 170 : vw >= 1081 ? 300 : 240;
         var pStart = HMAX, procIdx = [], glyphOf = new Int16Array(N);
@@ -6832,6 +6905,7 @@
           var fsr = finStage.getBoundingClientRect();
           if (fsr.width > 40) {
             var res = sampleBuilding(fsr.width, fsr.height, Math.floor(N * 0.94), fsr.width >= 900 ? 11 : fsr.width >= 600 ? 8 : 4.5);
+            if (tainted && finStage) finStage.classList.add("is-photo");
             if (res && res.cells.length) {
               var cl = res.cells;
               for (var a2 = cl.length - 1; a2 > 0; a2--) { var b3 = Math.floor(R() * (a2 + 1)), t2 = cl[a2]; cl[a2] = cl[b3]; cl[b3] = t2; }
@@ -6884,21 +6958,27 @@
         return dpr;
       }
 
+      var idleMode = false, lastDraw = 0;
       function frame(now) {
         raf = 0;
         if (!ready || lost || document.hidden) return;
+        /* idle (no stage on screen): only the gutter dust drifts, at about 30fps */
+        if (idleMode && now - lastDraw < 31) { raf = requestAnimationFrame(frame); return; }
+        lastDraw = now;
         var motion = !reduced;
         var dt = lastNow ? Math.min(0.1, (now - lastNow) / 1000) : 0.016;
         lastNow = now;
         sizeCanvas();
         var vw = canvas.clientWidth || window.innerWidth, vh = canvas.clientHeight || window.innerHeight;
         var t = motion ? (now - t0) / 1000 : 0;
-        var intro = motion ? Math.min(1, (now - introStart) / 1600) : 1;
+        var intro = motion ? Math.min(1, (now - introStart) / 1400) : 1;
 
         var hr = rect(hero);
         var heroT = sstep(vh * 0.12, vh * 0.7, hr[1] + hr[3]);
+        var heroVis = hr[3] > 0 && hr[1] + hr[3] > 0 && hr[1] < vh;
         for (var q = 0; q < 10; q++) {
-          var ar = q < fadeItems.length ? rect(fadeItems[q]) : OFF;
+          var fr0 = heroVis && fadeRel[q];
+          var ar = fr0 ? [hr[0] + fr0[0], hr[1] + fr0[1], fr0[2], fr0[3]] : OFF;
           avBuf[q * 4] = ar[0]; avBuf[q * 4 + 1] = ar[1]; avBuf[q * 4 + 2] = ar[2]; avBuf[q * 4 + 3] = ar[3];
         }
         var pr = procStage && procStage.offsetParent !== null ? rect(procStage) : OFF;
@@ -6945,6 +7025,8 @@
         }
         lastY = y;
 
+        if (sm.heroW > 0.001 && H.side) buildLines(t, 1 - Math.pow(1 - clamp01(intro), 3), hr[0], hr[1], sm.heroW, ptr[0], ptr[1], finePointer && motion ? ptr[2] : 0);
+        else lineCount = 0;
         if (sm.heroW > 0.001) {
           updateHero(t, intro);
           gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
@@ -7009,12 +7091,42 @@
         gl.uniform2fv(U.u_dark, darkArr);
         gl.uniform1f(U.u_dpr, canvas.width / vw);
         gl.uniform1f(U.u_vh, canvas.height);
+        if (lineCount > 1) {
+          /* hairlines first, figures on top of them */
+          figLocs.forEach(function (l) { gl.disableVertexAttribArray(l); });
+          gl.useProgram(lineProg);
+          gl.uniform2f(lineU.u_view, vw, vh);
+          gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf);
+          gl.bufferSubData(gl.ARRAY_BUFFER, 0, lineData.subarray(0, lineCount * 3));
+          gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+          gl.drawArrays(gl.LINES, 0, lineCount);
+          gl.bindBuffer(gl.ARRAY_BUFFER, cornerBuf);
+          gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+          figLocs.forEach(function (l) { gl.enableVertexAttribArray(l); });
+          gl.useProgram(prog);
+        }
         if (isGL2) gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, N);
         else inst.drawArraysInstancedANGLE(gl.TRIANGLE_STRIP, 0, 4, N);
 
-        if (motion) raf = requestAnimationFrame(frame);
+        if (motion) {
+          var busy = sm.heroW > 0.002 || sm.procW > 0.002 || sm.finW > 0.002 || heroT > 0.002 || procT > 0.002 || finT > 0.002 ||
+            Math.abs(sm.vel) > 0.05 || Math.abs(sm.procT - T) > 0.002 || intro < 1;
+          idleMode = !busy;
+          /* nothing on screen and no gutter dust (phones): stop; scroll, resize and the rail restart it */
+          if (busy || ambSmall > 0 || ambBig > 0) raf = requestAnimationFrame(frame);
+        }
       }
 
+      /* hero type boxes are measured relative to the hero once per layout (and after the headline settles), not per frame */
+      var fadeRel = [];
+      function measureFade() {
+        if (!hero) return;
+        var h = hero.getBoundingClientRect();
+        fadeRel = fadeItems.map(function (it) {
+          var r = boxOf(it);
+          return r.width ? [r.left - h.left, r.top - h.top, r.width, r.height] : null;
+        });
+      }
       function kick() { if (!raf && ready && !lost && !document.hidden) raf = requestAnimationFrame(frame); }
 
       /* ---- events ---- */
@@ -7058,6 +7170,7 @@
         t0 = introStart = performance.now();
         sizeCanvas();
         layout();
+        setTimeout(measureFade, 1600);
       }
     })();
   </script>
