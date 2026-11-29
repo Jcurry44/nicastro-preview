@@ -4,19 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script>document.documentElement.classList.add("js");</script>
-  <title>Nicastro Accounting Services | Greater Buffalo Tax, Books & Payroll</title>
-  <meta name="description" content="Nicastro Accounting Services brings clarity to tax preparation, bookkeeping, payroll, and advisory needs for individuals and small businesses across Greater Buffalo." />
-  <!-- PREVIEW SAFETY: remove ONLY at owner-approved go-live (unconfirmed claims + named review quote gate publication) -->
+  <title>Accountant in North Tonawanda, NY | Nicastro Accounting Services</title>
+  <meta name="description" content="Accountant in North Tonawanda, NY. Tax preparation, bookkeeping and payroll for individuals and small businesses. Call (716) 264-4438." />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#071b26" />
-  <meta property="og:title" content="Nicastro Accounting Services" />
-  <meta property="og:description" content="Clarity, down to the last line. Tax, bookkeeping, payroll, and advisory support for Greater Buffalo." />
+  <meta property="og:title" content="Accountant in North Tonawanda, NY | Nicastro Accounting Services" />
+  <meta property="og:description" content="Accountant in North Tonawanda, NY. Tax preparation, bookkeeping and payroll for individuals and small businesses. Call (716) 264-4438." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://nicastroaccounting.com/" />
   <meta property="og:image" content="https://jcurry44.github.io/nicastro-preview/assets/og-card.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Accountant in North Tonawanda, NY | Nicastro Accounting Services" />
+  <meta name="twitter:description" content="Accountant in North Tonawanda, NY. Tax preparation, bookkeeping and payroll for individuals and small businesses. Call (716) 264-4438." />
+  <meta name="twitter:image" content="https://jcurry44.github.io/nicastro-preview/assets/og-card.png" />
   <link rel="icon" href="assets/favicon.png" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
   <link rel="canonical" href="https://nicastroaccounting.com/" />
@@ -40,9 +42,11 @@
         "addressCountry": "US"
       },
       "areaServed": "Greater Buffalo, New York",
+      "image": "https://nicastroaccounting.com/assets/office-front.jpg",
+      "logo": "https://nicastroaccounting.com/assets/nicastro-logo.jpg",
+      "hasMap": "https://www.google.com/maps/place/?q=place_id:ChIJX9-w7WNy04kRrgGGvOz3Da4",
       "sameAs": [
         "https://www.facebook.com/profile.php?id=100057512377434",
-        "https://reviews.birdeye.com/nicastro-accounting-services-167948656050461",
         "https://www.google.com/maps/place/?q=place_id:ChIJX9-w7WNy04kRrgGGvOz3Da4"
       ]
     }
@@ -312,7 +316,8 @@
       gap: 0.08rem;
       color: var(--navy);
       font-family: var(--mono);
-      font-size: 0.74rem;
+      font-size: 1rem;
+      font-weight: 500;
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.03em;
       line-height: 1.15;
@@ -433,7 +438,7 @@
       stroke-width: 1.8;
     }
 
-    /* two bars that cross into an X while the menu is open (aria-expanded carries the state; the label stays "Menu") */
+    /* two bars that cross into an X while the menu is open (aria-expanded carries the state; the label reads "Close menu") */
     .menu-toggle path {
       transform-origin: 12px 12px;
       transition: transform 240ms var(--ease);
@@ -1442,7 +1447,7 @@
       font-size: 1.05rem;
     }
 
-    /* 4.6 reads as four full stars plus a fifth filled 60% by shape: outline + clipped solid, never by hue */
+    /* a part star reads by shape (outline + clipped solid), never by hue */
     .rr-star svg {
       width: 1.05em;
       height: 1em;
@@ -2434,6 +2439,311 @@
       color: var(--paper);
     }
 
+    /* footer: brand left, then where we are, then the other ways in; the year sits on its own line under a rule */
+    .footer__inner {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      column-gap: clamp(2rem, 5vw, 5rem);
+      row-gap: 0;
+      align-items: start;
+      padding: 2.2rem 0 1.4rem;
+    }
+
+    .footer__brand {
+      align-self: start;
+    }
+
+    .footer__contact {
+      display: grid;
+      gap: 0.25rem;
+      color: rgba(242, 240, 233, 0.86);
+      font-family: var(--sans);
+      font-size: 0.95rem;
+      font-style: normal;
+      letter-spacing: 0;
+      line-height: 1.5;
+      text-transform: none;
+    }
+
+    .footer__contact a,
+    .footer__links a {
+      display: inline-flex;
+      width: fit-content;
+      align-items: center;
+      min-height: 32px;
+    }
+
+    .footer__links {
+      display: grid;
+      align-content: start;
+      gap: 0.25rem;
+    }
+
+    .footer__legal {
+      grid-column: 1 / -1;
+      margin: 1.4rem 0 0;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(242, 240, 233, 0.14);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    /* IRS and New York State letters: a quiet row under the services, same rule and columns, no toggle */
+    .service-note {
+      display: grid;
+      grid-template-columns: 70px minmax(0, 1fr);
+      gap: 1.1rem;
+      align-items: baseline;
+      margin: 0;
+      padding: 1.5rem 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .service-note__tag {
+      color: var(--signal);
+      font-family: var(--mono);
+      font-size: var(--label);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .service-note__text {
+      color: var(--graphite);
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .service-note__text strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .service-note__text a {
+      display: flex;
+      width: fit-content;
+      align-items: center;
+      min-height: 44px;
+      margin-top: 0.2rem;
+      color: var(--navy);
+      font-weight: 800;
+      white-space: nowrap;
+      text-decoration: underline;
+      text-decoration-color: rgba(208, 16, 48, 0.45);
+      text-underline-offset: 0.2em;
+    }
+
+    .service-row__body ul:has(> li:nth-child(4)) {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    /* the deadline band ends on a way to ask */
+    .radar__ask {
+      grid-column: 1 / -1;
+      border-top: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .radar__ask a {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 0.4em;
+      min-height: 44px;
+      font-size: 0.95rem;
+    }
+
+    .radar__ask strong {
+      font-weight: 800;
+      text-decoration: underline;
+      text-decoration-color: rgba(255, 255, 255, 0.6);
+      text-underline-offset: 0.2em;
+    }
+
+    .review-support {
+      margin-inline: 0;
+    }
+
+    .review-support blockquote {
+      margin: 0;
+    }
+
+    .review-support + .review-support {
+      margin-top: 0;
+      border-top: 0;
+    }
+
+    .form-bring {
+      flex: 1 0 100%;
+      margin: 0;
+      color: var(--paper);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .form-bring[hidden] {
+      display: none;
+    }
+
+    .form-note a {
+      color: var(--paper);
+      text-decoration: underline;
+      text-decoration-color: #ff7589;
+      text-underline-offset: 0.18em;
+    }
+
+    /* after a send the ticket and its buttons sit on solid ground, so no drifting figure passes behind them */
+    .cbt {
+      background: var(--navy);
+      box-shadow: 0 0 0 14px var(--navy);
+    }
+
+    .cbt__paper {
+      background: var(--chalk);
+    }
+
+    .prep-static {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .prep-static li {
+      padding: 0.8rem 0 0.8rem 1.4rem;
+      border-bottom: 1px solid var(--rule);
+      color: var(--ink);
+      font-size: 1rem;
+      line-height: 1.5;
+      background: linear-gradient(var(--signal), var(--signal)) 0 1.35rem / 6px 6px no-repeat;
+    }
+
+    .print-card {
+      display: none;
+    }
+
+    /* who you'll talk to: two people on the dark ground, each with a square initials mark */
+    .people {
+      grid-column: 1 / -1;
+      margin: 0 0 2.4rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid var(--rule-dark);
+    }
+
+    .people h3 {
+      margin: 0 0 1.3rem;
+      color: var(--paper);
+      font-family: var(--serif);
+      font-size: clamp(1.9rem, 2.6vw, 2.4rem);
+      font-weight: 400;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .people__list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.6rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .person {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr);
+      gap: 0.9rem;
+      align-items: start;
+    }
+
+    .person__mark {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      border: 1px solid rgba(242, 240, 233, 0.42);
+      color: var(--paper);
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+    }
+
+    .person__mark::after {
+      content: "";
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 10px;
+      height: 10px;
+      border-top: 2px solid #ff7589;
+      border-right: 2px solid #ff7589;
+    }
+
+    .person__text {
+      display: grid;
+      gap: 0.3rem;
+    }
+
+    .person__name {
+      color: var(--paper);
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+    }
+
+    .person__line {
+      color: #b4c6ce;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .people__note {
+      margin: 1.3rem 0 0;
+      color: rgba(242, 240, 233, 0.86);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    /* without script: the ledger shows its finished figures, and controls that need script are not offered */
+    html:not(.js) .ledger-live__row {
+      opacity: 1;
+      transform: none;
+    }
+
+    html:not(.js) .ledger-live__row--diff .ledger-live__amt {
+      color: var(--navy);
+    }
+
+    html:not(.js) .ledger-rule {
+      transform: scaleX(1);
+    }
+
+    html:not(.js) .ledger-art .ledger-stamp {
+      opacity: 1;
+      transform: rotate(-7deg);
+    }
+
+    html:not(.js) .menu-toggle,
+    html:not(.js) .prep-toggles,
+    html:not(.js) .prep-actions {
+      display: none !important;
+    }
+
+    .mobile-contact a svg {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+    }
+
     @media (min-width: 1600px) {
       :root { --container: 1400px; }
       .hero, .hero__container { min-height: min(calc(100svh - var(--header-height)), 960px); }
@@ -3357,6 +3667,175 @@
         opacity: 1 !important;
         transform: none !important;
       }
+
+      /* the whole page on paper: a contact card, the services and the checklist, nothing decorative */
+      html:has(body:not(.print-checklist)) {
+        background: #fff;
+      }
+
+      body:not(.print-checklist) {
+        color: #000;
+        background: #fff;
+        font-size: 11pt;
+      }
+
+      body:not(.print-checklist) #field,
+      body:not(.print-checklist) .skip-link,
+      body:not(.print-checklist) .site-header,
+      body:not(.print-checklist) .nav-scrim,
+      body:not(.print-checklist) .hero,
+      body:not(.print-checklist) .deadline-radar,
+      body:not(.print-checklist) .standard,
+      body:not(.print-checklist) .reviews,
+      body:not(.print-checklist) .contact,
+      body:not(.print-checklist) .footer,
+      body:not(.print-checklist) .services::before,
+      body:not(.print-checklist) .section-index,
+      body:not(.print-checklist) .service-row__toggle,
+      body:not(.print-checklist) .service-row::after,
+      body:not(.print-checklist) .prep-toggles,
+      body:not(.print-checklist) .prep-actions,
+      body:not(.print-checklist) .prep__head .text-link,
+      body:not(.print-checklist) .prep-row__num {
+        display: none !important;
+      }
+
+      body:not(.print-checklist) [data-reveal] {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+
+      body:not(.print-checklist) .print-card {
+        display: block;
+        margin: 0 0 14pt;
+        padding-bottom: 10pt;
+        border-bottom: 2pt solid #000;
+        font-size: 11pt;
+        line-height: 1.45;
+      }
+
+      .print-card p {
+        margin: 0;
+      }
+
+      .print-card__name {
+        font-family: var(--serif);
+        font-size: 24pt;
+        line-height: 1.1;
+      }
+
+      body:not(.print-checklist) .section,
+      body:not(.print-checklist) .prep {
+        padding: 0;
+        border: 0;
+        background: none;
+      }
+
+      body:not(.print-checklist) .container {
+        width: 100%;
+      }
+
+      body:not(.print-checklist) .services__layout,
+      body:not(.print-checklist) .prep__head {
+        display: block;
+      }
+
+      body:not(.print-checklist) .services__intro {
+        position: static;
+      }
+
+      body:not(.print-checklist) .section h2,
+      body:not(.print-checklist) .prep h2 {
+        margin: 0 0 4pt;
+        font-size: 18pt;
+        line-height: 1.1;
+      }
+
+      body:not(.print-checklist) .section h2 em,
+      body:not(.print-checklist) .prep h2 em {
+        display: inline;
+      }
+
+      body:not(.print-checklist) .section-lead,
+      body:not(.print-checklist) .prep__head p {
+        margin: 0 0 6pt;
+        font-size: 10pt;
+        line-height: 1.4;
+      }
+
+      body:not(.print-checklist) .service-ledger {
+        margin-bottom: 14pt;
+      }
+
+      body:not(.print-checklist) .service-row summary {
+        display: block;
+        min-height: 0;
+        padding: 6pt 0 2pt;
+      }
+
+      body:not(.print-checklist) .service-row__number {
+        display: none;
+      }
+
+      body:not(.print-checklist) .service-row__heading strong {
+        font-size: 14pt;
+      }
+
+      body:not(.print-checklist) .service-row::details-content {
+        content-visibility: visible;
+        display: block;
+      }
+
+      body:not(.print-checklist) .service-row__body {
+        display: block;
+        padding: 0 0 6pt;
+      }
+
+      body:not(.print-checklist) .service-row__body p {
+        margin: 2pt 0 4pt;
+        font-size: 10pt;
+        line-height: 1.4;
+      }
+
+      body:not(.print-checklist) .service-row__body ul {
+        display: block;
+        columns: 2;
+      }
+
+      body:not(.print-checklist) .service-row__body li {
+        padding: 1pt 0 1pt 8pt;
+        border: 0;
+        font-size: 9pt;
+      }
+
+      body:not(.print-checklist) .service-row__body li::before {
+        top: 6pt;
+      }
+
+      body:not(.print-checklist) .service-note {
+        padding: 6pt 0;
+      }
+
+      body:not(.print-checklist) .prep {
+        break-before: auto;
+      }
+
+      body:not(.print-checklist) .prep__head {
+        margin: 0 0 6pt;
+      }
+
+      body:not(.print-checklist) .prep-row,
+      body:not(.print-checklist) .prep-static li {
+        min-height: 0;
+        padding: 3pt 0;
+        font-size: 10pt;
+        break-inside: avoid;
+      }
+
+      body:not(.print-checklist) .prep-row {
+        grid-template-columns: 14pt minmax(0, 1fr) auto;
+        gap: 6pt;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -3825,7 +4304,7 @@
       }
     }
 
-    /* ============ mobile compression pass (owners: "too much scrolling") ============
+    /* ============ mobile compression pass ============
        Last block on purpose: must win the cascade over the earlier 600/880 rules. */
     @media (max-width: 600px) {
       .section,
@@ -4399,6 +4878,190 @@
         gap: 0.3em;
         min-height: 44px;
       }
+
+      /* --- type floors for phones: contact facts and call labels 16px, body copy 16px, mono labels 13px.
+             The hero ledger and the process stage are drawings (role=img / aria-hidden) and keep their own scale. --- */
+      :root {
+        --label: 0.8125rem;
+      }
+
+      .cbt__row {
+        grid-template-columns: 8rem minmax(0, 1fr);
+        gap: 0.6rem;
+      }
+
+      .cbt__meta,
+      .cbt__row > span:first-child,
+      .cbt__row small,
+      .ledger-tape__readout {
+        font-size: 0.8125rem;
+      }
+
+      .skip-link,
+      .hero__lead,
+      .section-lead,
+      .service-row__heading span,
+      .service-row__body p,
+      .radar__title,
+      .radar__ask a,
+      .standard-note p,
+      .process__head p,
+      .process-step p,
+      .rating-rail p,
+      .prep__head p,
+      .prep-row__text,
+      .contact__lead,
+      .form-heading span,
+      .field__hint,
+      .field__msg,
+      .form-error,
+      .form-note,
+      .form-bring,
+      .cbt__row strong,
+      .cbt__talk,
+      .cbt__hint,
+      .service-note__text {
+        font-size: 1rem;
+      }
+
+      .process-step h4 {
+        font-size: 1.1rem;
+      }
+
+      .button,
+      .prep-actions__buttons .button--small,
+      .hero__actions .button--signal {
+        font-size: 1rem;
+      }
+
+      .proof strong,
+      .proof a,
+      .hero__micro a[href^="tel:"],
+      .contact-list a,
+      .contact-list address,
+      .finale__caption address,
+      .footer__brand,
+      .footer__contact {
+        font-size: 1rem;
+      }
+
+      .contact-list small {
+        font-size: var(--label);
+      }
+
+      .people__list {
+        grid-template-columns: 1fr;
+        gap: 1.2rem;
+      }
+
+      .person__name,
+      .person__line,
+      .people__note {
+        font-size: 1rem;
+      }
+
+      /* the eyebrow keeps one line at 13px on the smallest phones: its lead-in rule steps aside */
+      @media (max-width: 380px) {
+        .hero .eyebrow {
+          letter-spacing: 0.02em;
+        }
+
+        .hero .eyebrow::before {
+          display: none;
+        }
+      }
+
+      /* the smallest phones: phone and email take full rows so neither breaks */
+      @media (max-width: 360px) {
+        .contact-list {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .contact-list span {
+        overflow-wrap: anywhere;
+      }
+
+      /* the dock: phone glyph and the number, one line at 320 */
+      .mobile-contact a {
+        gap: 0.55rem;
+        font-size: 1.05rem;
+        letter-spacing: -0.005em;
+      }
+
+      /* footer: one column, facts first */
+      .footer__inner {
+        grid-template-columns: 1fr;
+        gap: 0.9rem;
+        padding: 1.8rem 0 1.2rem;
+      }
+
+      .footer__contact {
+        gap: 0;
+      }
+
+      .footer__links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 1.4rem;
+      }
+
+      .footer__legal {
+        margin-top: 0.2rem;
+      }
+
+      /* --- touch targets: every link and button 44px tall --- */
+      .menu-toggle {
+        width: 44px;
+        height: 44px;
+      }
+
+      .text-link,
+      .form-note a,
+      .cbt__talk a,
+      .form-error a {
+        min-height: 44px;
+      }
+
+      .text-link,
+      .cbt__talk a,
+      .form-error a {
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .form-note a {
+        display: flex;
+        align-items: center;
+        width: fit-content;
+      }
+    }
+
+    /* touch layouts at any width (phones and tablets): every link and button is at least 44px tall.
+       Placed after the mobile compression pass so it wins; it only adds heights, never sizes or colours. */
+    @media (pointer: coarse) {
+      .brand,
+      .hero__micro a,
+      .proof a,
+      .text-link,
+      .footer__contact a,
+      .footer__links a,
+      .button,
+      .form-note a {
+        min-height: 44px;
+      }
+
+      .form-note a {
+        display: flex;
+        align-items: center;
+        width: fit-content;
+      }
+
+      .hero__micro a,
+      .proof a {
+        display: inline-flex;
+        align-items: center;
+      }
     }
   </style>
 </head>
@@ -4444,7 +5107,7 @@
 
       <a class="nav__phone" href="tel:+17162644438">
         <small>Talk to the office</small>
-        716.264.4438
+        (716) 264-4438
       </a>
     </nav>
   </header>
@@ -4452,6 +5115,12 @@
   <canvas id="field" aria-hidden="true"></canvas>
 
   <main id="main">
+    <div class="print-card">
+      <p class="print-card__name">Nicastro Accounting Services</p>
+      <p>908 Niagara Falls Blvd Ste 104, North Tonawanda, NY 14120</p>
+      <p>Phone (716) 264-4438 &middot; admin@nicacct.com</p>
+      <p>Get directions in Google Maps: google.com/maps/place/?q=place_id:ChIJX9-w7WNy04kRrgGGvOz3Da4</p>
+    </div>
     <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="container hero__container">
         <div class="hero__layout">
@@ -4483,28 +5152,28 @@
           <div class="ledger-art" role="img" aria-label="Sample ledger animation: debits and credits totaling 12,480.00 balance to a difference of zero, stamped balanced.">
             <div class="ledger-art__meta" aria-hidden="true">
               <span>Nicastro / Ledger 01</span>
-              <span>FY 2026 · WNY</span>
+              <span>FY <span data-fy>2026</span> · WNY</span>
             </div>
             <div class="ledger-live" aria-hidden="true" data-ledger>
               <div class="ledger-live__row">
                 <span>01 / DR</span>
                 <strong>Gross receipts</strong>
-                <span class="ledger-live__amt" data-amt="1248000">0.00</span>
+                <span class="ledger-live__amt" data-amt="1248000">12,480.00</span>
               </div>
               <div class="ledger-live__row">
                 <span>02 / CR</span>
                 <strong>Operating expenses</strong>
-                <span class="ledger-live__amt" data-amt="793250">0.00</span>
+                <span class="ledger-live__amt" data-amt="793250">7,932.50</span>
               </div>
               <div class="ledger-live__row">
                 <span>03 / CR</span>
                 <strong>Payroll &amp; benefits</strong>
-                <span class="ledger-live__amt" data-amt="310625">0.00</span>
+                <span class="ledger-live__amt" data-amt="310625">3,106.25</span>
               </div>
               <div class="ledger-live__row">
                 <span>04 / CR</span>
                 <strong>Estimated tax set-aside</strong>
-                <span class="ledger-live__amt" data-amt="144125">0.00</span>
+                <span class="ledger-live__amt" data-amt="144125">1,441.25</span>
               </div>
               <div class="ledger-live__row ledger-live__row--diff">
                 <span>05 / =</span>
@@ -4519,15 +5188,15 @@
 
         <div class="hero__proof" aria-label="Practice highlights">
           <div class="proof">
-            <span class="proof__label">Client experience</span>
-            <a href="https://search.google.com/local/reviews?placeid=ChIJX9-w7WNy04kRrgGGvOz3Da4" target="_blank" rel="noreferrer">4.6 · 10 Google reviews</a>
+            <span class="proof__label">Google rating</span>
+            <a href="https://search.google.com/local/reviews?placeid=ChIJX9-w7WNy04kRrgGGvOz3Da4" target="_blank" rel="noreferrer">5.0 · 9 Google reviews</a>
           </div>
           <div class="proof">
-            <span class="proof__label">Local presence</span>
+            <span class="proof__label">Our office</span>
             <a href="https://www.google.com/maps/place/?q=place_id:ChIJX9-w7WNy04kRrgGGvOz3Da4" target="_blank" rel="noreferrer">908 Niagara Falls Blvd · North Tonawanda</a>
           </div>
           <div class="proof">
-            <span class="proof__label">Year-round support</span>
+            <span class="proof__label">What we do</span>
             <strong>Tax · bookkeeping · payroll · advisory</strong>
           </div>
         </div>
@@ -4539,7 +5208,7 @@
         <div class="services__intro" data-reveal>
           <p class="section-index">01 / Services</p>
           <h2 id="services-title">The whole year, <em>not just April.</em></h2>
-          <p class="section-lead">Choose focused seasonal help or ongoing support. Every engagement starts with the records, deadlines, and decisions actually in front of you.</p>
+          <p class="section-lead">We can help at tax time or all year long. We start with the papers, deadlines and questions you have right now.</p>
         </div>
 
         <div class="service-ledger" data-reveal>
@@ -4548,17 +5217,18 @@
               <span class="service-row__number">01</span>
               <span class="service-row__heading">
                 <strong>Tax preparation</strong>
-                <span>File with confidence.</span>
+                <span>Your yearly return and quarterly estimates.</span>
               </span>
               <span class="service-row__toggle" aria-hidden="true"></span>
             </summary>
             <div class="service-row__body">
               <div>
-                <p>Personal, business, corporate, and entity returns prepared with careful attention to documentation, filing deadlines, and planning opportunities.</p>
+                <p>We prepare your personal or business tax return, check your paperwork, file on time and point out ways to plan ahead for next year.</p>
                 <ul>
                   <li>Individual + business returns</li>
                   <li>Estimated tax planning</li>
                   <li>Documentation review</li>
+                  <li>IRS and NYS letters</li>
                 </ul>
               </div>
             </div>
@@ -4569,7 +5239,7 @@
               <span class="service-row__number">02</span>
               <span class="service-row__heading">
                 <strong>Books &amp; payroll</strong>
-                <span>Know where the business stands.</span>
+                <span>Monthly books and reconciled bank accounts.</span>
               </span>
               <span class="service-row__toggle" aria-hidden="true"></span>
             </summary>
@@ -4590,7 +5260,7 @@
               <span class="service-row__number">03</span>
               <span class="service-row__heading">
                 <strong>Advisory &amp; planning</strong>
-                <span>Make the next decision with context.</span>
+                <span>Cash flow planning and tax strategy.</span>
               </span>
               <span class="service-row__toggle" aria-hidden="true"></span>
             </summary>
@@ -4605,6 +5275,11 @@
               </div>
             </div>
           </details>
+
+          <p class="service-note">
+            <span class="service-note__tag">Letters</span>
+            <span class="service-note__text"><strong>Got a letter from the IRS or New York State?</strong> Call before you reply. Randy is an Enrolled Agent, licensed to deal with the IRS for you. <a href="tel:+17162644438">Call (716) 264-4438</a></span>
+          </p>
         </div>
       </div>
     </section>
@@ -4618,6 +5293,7 @@
         </p>
         <p class="radar__clock" data-radar-clock aria-hidden="true"></p>
         <p class="radar__upcoming" data-radar-upcoming></p>
+        <p class="radar__ask"><a href="tel:+17162644438">Not sure this applies to you? <strong>Call (716) 264-4438</strong></a></p>
       </div>
     </section>
 
@@ -4629,15 +5305,15 @@
             <h2 id="standard-title">No black box. <em>No last-minute scramble.</em></h2>
           </div>
           <div class="standard__aside" data-reveal>
-            <p>Practical accounting should reduce uncertainty—not create more of it. The process stays direct, organized, and focused on the next useful action.</p>
+            <p>Good accounting should leave you less worried, not more. We keep things simple and organized, and we always tell you what happens next.</p>
           </div>
         </div>
 
         <p class="m-rail-meta" data-rail-meta="notes" aria-hidden="true"><span data-rail-now>01</span>&nbsp;/&nbsp;<span data-rail-total>04</span><span class="m-rail-ticks" data-rail-ticks></span><span class="m-rail-swipe">swipe</span></p>
-        <div class="standard__notes" data-reveal role="region" aria-label="The Nicastro standard — four cards, scrolls horizontally on small screens">
+        <div class="standard__notes" data-reveal role="region" aria-label="The Nicastro standard: four cards that scroll sideways on small screens">
           <article class="standard-note standard-note--lead">
             <span>00 / THE STANDARD</span>
-            <p>Practical accounting should reduce uncertainty—not create more of it. The process stays direct, organized, and focused on the next useful action.</p>
+            <p>Good accounting should leave you less worried, not more. We keep things simple and organized, and we always tell you what happens next.</p>
           </article>
           <article class="standard-note">
             <span>01 / INTAKE</span>
@@ -4652,7 +5328,7 @@
           <article class="standard-note">
             <span>03 / REPORTING</span>
             <h3>Know where you stand.</h3>
-            <p>Information is prepared to support payroll, cash flow, planning, and tax decisions.</p>
+            <p>We give you clear reports, so payroll, cash flow, planning and tax decisions are easier to make.</p>
           </article>
         </div>
 
@@ -4674,11 +5350,11 @@
             <div class="m-rail-progress" data-rail-progress><span></span></div>
             <span class="m-rail-swipe">swipe</span>
           </div>
-          <div class="process__rail" data-process-rail role="region" aria-label="How it works — four steps, scrolls horizontally on small screens">
+          <div class="process__rail" data-process-rail role="region" aria-label="How it works: four steps that scroll sideways on small screens">
             <article class="process-step" data-n="01">
               <span>01 / CONSULT</span>
               <h4>Define the need.</h4>
-              <p>Review the current situation, deadlines, and fastest path to relief.</p>
+              <p>We look at where you stand, what is due and when, and what to do first.</p>
             </article>
             <article class="process-step" data-n="02">
               <span>02 / COLLECT</span>
@@ -4701,35 +5377,41 @@
       </div>
     </section>
 
-    <section class="section reviews" id="reviews" aria-label="Client reviews">
+    <section class="section reviews" id="reviews" aria-labelledby="reviews-title">
+      <h2 class="sr-only" id="reviews-title">What clients say</h2>
       <div class="container reviews__layout">
         <aside class="rating-rail" data-reveal aria-label="Public review rating">
           <p class="section-index">03 / Reviews</p>
-          <div class="rating-rail__score">4.6</div>
-          <div class="rating-rail__stars" role="img" aria-label="Rated 4.6 out of 5 from 10 Google reviews">
+          <div class="rating-rail__score">5.0</div>
+          <div class="rating-rail__stars" role="img" aria-label="Rated 5.0 out of 5 from 9 Google reviews">
             <span class="rr-star"><svg viewBox="1 1 22 21" aria-hidden="true" focusable="false"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
             <span class="rr-star"><svg viewBox="1 1 22 21" aria-hidden="true" focusable="false"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
             <span class="rr-star"><svg viewBox="1 1 22 21" aria-hidden="true" focusable="false"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
             <span class="rr-star"><svg viewBox="1 1 22 21" aria-hidden="true" focusable="false"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
-            <span class="rr-star rr-star--part"><svg viewBox="1 1 22 21" aria-hidden="true" focusable="false"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="none"/><path class="rr-star__fill" clip-path="url(#rr-star-clip)" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/><clipPath id="rr-star-clip"><rect x="0" y="0" width="14" height="24"/></clipPath></svg></span>
+            <span class="rr-star"><svg viewBox="1 1 22 21" aria-hidden="true" focusable="false"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
           </div>
-          <!-- GO-LIVE CHECK: the 4.6 / 10 count here and in the hero proof cell is static and dated; re-read the live Google profile that day and update both (and "as of"). -->
-          <p>Average of 10 public Google reviews, as of Oct 2026.</p>
+          <p>Average of 9 public Google reviews, as of Nov 2026.</p>
           <div class="rating-rail__links">
             <a class="text-link" href="https://search.google.com/local/reviews?placeid=ChIJX9-w7WNy04kRrgGGvOz3Da4" target="_blank" rel="noreferrer">Read Google reviews</a>
-            <a class="text-link" href="https://www.facebook.com/profile.php?id=100057512377434" target="_blank" rel="noreferrer">Visit Facebook</a>
           </div>
         </aside>
 
         <div>
           <figure class="review-feature" data-reveal>
-            <blockquote>“The office staff is so <em>friendly and helpful.</em> The accountants are thorough. <span class="rr-tail">I’ve been doing my taxes with Nicastro for many years and would not go anywhere else!”</span></blockquote>
+            <blockquote>“…The office staff is so <em>friendly and helpful.</em> The accountants are thorough. <span class="rr-tail">I’ve been doing my taxes with Nicastro for many years and would not go anywhere else!”</span></blockquote>
             <figcaption>
               <strong>Casey P.</strong>
               <span>Google review</span>
             </figcaption>
           </figure>
-          <!-- A second, shorter quote sat here ("Chris K."); it was not found on the public Google/Birdeye page, so it is out until the owner confirms a verbatim review (markup: .review-support > p + span). -->
+          <figure class="review-support" data-reveal>
+            <blockquote><p>“My husband and I have been going here for years!!! …”</p></blockquote>
+            <figcaption><span>Diane H. · Google review</span></figcaption>
+          </figure>
+          <figure class="review-support" data-reveal>
+            <blockquote><p>“Knowledgeable and trustworthy. I highly recommend.”</p></blockquote>
+            <figcaption><span>Calvin S. · Google review</span></figcaption>
+          </figure>
         </div>
       </div>
     </section>
@@ -4767,7 +5449,19 @@
             </label>
           </div>
 
-          <div class="prep-list" data-prep-list></div>
+          <div class="prep-list" data-prep-list>
+            <ul class="prep-static">
+              <li>W-2s from each employer</li>
+              <li>1099s: interest, dividends, brokerage, contract work</li>
+              <li>Prior-year federal &amp; state returns</li>
+              <li>Estimated tax payments made this year</li>
+              <li>Mortgage interest (1098) &amp; property tax amounts</li>
+              <li>Charitable donation receipts</li>
+              <li>Childcare, tuition (1098-T), or student loan interest</li>
+              <li>HSA &amp; retirement contributions</li>
+              <li>Notes on major life changes: move, marriage, home, job</li>
+            </ul>
+          </div>
 
           <div class="prep-actions">
             <p class="prep-progress" data-prep-progress aria-live="polite"></p>
@@ -4786,13 +5480,13 @@
         <div class="contact__intro" data-reveal>
           <p class="section-index">05 / Start here</p>
           <h2 id="contact-title">Let's get you <em>squared away.</em></h2>
-          <p class="contact__lead">Tell the office what is in front of you. Nicastro will help identify the right next step for taxes, books, payroll, or advisory support.</p>
+          <p class="contact__lead">Tell us what is in front of you. We will help you find the right next step for taxes, books, payroll, or advisory support.</p>
         </div>
 
         <form class="contact-form" id="callback" action="https://formspree.io/f/mrpzbeny" method="POST" novalidate data-contact-form data-reveal>
           <div class="form-heading">
             <h3 data-form-title>Prefer we call you?</h3>
-            <span data-form-sub>Thirty seconds &mdash; tell us what you need and the office calls you.</span>
+            <span data-form-sub>Thirty seconds. Tell us what you need and the office calls you.</span>
           </div>
 
           <div class="form-grid" data-form-grid>
@@ -4829,12 +5523,13 @@
               </select>
             </div>
             <fieldset class="field field--full form-fieldset">
-              <legend class="label-line">What do you need? <em class="opt">tick any</em></legend>
+              <legend class="label-line">What do you need? <em class="opt">choose any</em></legend>
               <div class="chips" id="needChips">
                 <label class="chip"><input type="checkbox" name="needs" value="Tax preparation" /><span>Tax preparation</span></label>
                 <label class="chip"><input type="checkbox" name="needs" value="Bookkeeping" /><span>Bookkeeping</span></label>
                 <label class="chip"><input type="checkbox" name="needs" value="Payroll" /><span>Payroll</span></label>
                 <label class="chip"><input type="checkbox" name="needs" value="Advisory" /><span>Advisory</span></label>
+                <label class="chip"><input type="checkbox" name="needs" value="A letter from the IRS or NYS" /><span>A letter from the IRS or NYS</span></label>
                 <label class="chip"><input type="checkbox" name="needs" value="Not sure yet" /><span>Not sure yet</span></label>
               </div>
             </fieldset>
@@ -4853,11 +5548,12 @@
           </p>
 
           <div class="form-submit">
+            <p class="form-bring" data-form-bring hidden>We&rsquo;ll include your checklist so far.</p>
             <button class="button button--signal" type="submit" data-form-submit>
-              <span>Send &mdash; the office calls you</span>
+              <span>Send &middot; the office calls you</span>
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8" /></svg>
             </button>
-            <p class="form-note">Sent directly to the office. Please do not include Social Security numbers, tax documents, or other sensitive information &mdash; a secure handoff can be arranged.</p>
+            <p class="form-note">Your request goes to the office inbox through Formspree, a secure form service, and is never sold or shared. Please do not include Social Security numbers, tax documents or other private details here. We will set up a safe way to send those. <a href="privacy/">How we handle your information</a></p>
           </div>
 
           <div class="cbt" role="status" tabindex="-1" data-cb-ticket hidden>
@@ -4904,6 +5600,27 @@
         </form>
 
         <div class="contact__details" data-reveal>
+          <div class="people" role="group" aria-labelledby="people-title">
+            <h3 id="people-title">Who you&rsquo;ll talk to</h3>
+            <ul class="people__list">
+              <li class="person">
+                <span class="person__mark" aria-hidden="true">RB</span>
+                <span class="person__text">
+                  <strong class="person__name">Randy Bradt, EA</strong>
+                  <span class="person__line">Enrolled Agent. Federally licensed to represent taxpayers before the IRS.</span>
+                </span>
+              </li>
+              <li class="person">
+                <span class="person__mark" aria-hidden="true">AB</span>
+                <span class="person__text">
+                  <strong class="person__name">Amy Bradt</strong>
+                  <span class="person__line">Co-owner.</span>
+                </span>
+              </li>
+            </ul>
+            <p class="people__note">A family firm in North Tonawanda.</p>
+          </div>
+
           <div class="contact-list">
             <a href="tel:+17162644438">
               <small>Phone</small>
@@ -4915,7 +5632,7 @@
             </a>
             <a href="https://nicastro.taxdome.com/" target="_blank" rel="noreferrer">
               <small>Portal</small>
-              <span>Secure client portal — existing clients</span>
+              <span>Secure portal for existing clients</span>
             </a>
             <address>
               <small>Office</small>
@@ -4948,12 +5665,22 @@
   <footer class="footer on-dark">
     <div class="container footer__inner">
       <div class="footer__brand">Nicastro Accounting Services</div>
-      <div>North Tonawanda, New York · © <span data-year>2026</span> Nicastro Accounting Services<br /><a href="https://nicastro.taxdome.com/" target="_blank" rel="noreferrer">Client portal ↗</a> · <a href="tel:+17162644438">(716) 264-4438</a></div>
+      <address class="footer__contact">
+        <span>908 Niagara Falls Blvd Ste 104<br />North Tonawanda, NY 14120</span>
+        <a href="tel:+17162644438">(716) 264-4438</a>
+        <a href="mailto:admin@nicacct.com">admin@nicacct.com</a>
+      </address>
+      <nav class="footer__links" aria-label="More from Nicastro">
+        <a href="https://nicastro.taxdome.com/" target="_blank" rel="noreferrer">Client portal ↗</a>
+        <a href="https://www.facebook.com/profile.php?id=100057512377434" target="_blank" rel="noreferrer">Facebook ↗</a>
+        <a href="privacy/">Privacy</a>
+      </nav>
+      <p class="footer__legal">© <span data-year>2026</span> Nicastro Accounting Services</p>
     </div>
   </footer>
 
   <div class="mobile-contact" aria-label="Quick contact">
-    <a href="tel:+17162644438">Call to set up an appointment &middot; (716) 264-4438</a>
+    <a href="tel:+17162644438"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 3.5h3.2l1.4 3.8-2 1.6a11.5 11.5 0 0 0 4 4l1.6-2 3.8 1.4v3.2a1.5 1.5 0 0 1-1.6 1.5C8.6 16.5 3.5 11.4 3 5.1a1.5 1.5 0 0 1 1.5-1.6Z" /></svg><span>Call (716) 264-4438</span></a>
   </div>
 
   <script>
@@ -4982,9 +5709,31 @@
           row.removeAttribute("open");
         });
       }
+      // printing opens every service row (the accordion group is lifted while the page prints), then puts them back
+      var printing = false;
+      var serviceRows = Array.prototype.slice.call(document.querySelectorAll(".service-row"));
+      window.addEventListener("beforeprint", function () {
+        if (document.body.classList.contains("print-checklist")) return;
+        printing = true;
+        serviceRows.forEach(function (row) {
+          row.dataset.printOpen = row.open ? "1" : "";
+          row.dataset.printName = row.getAttribute("name") || "";
+          row.removeAttribute("name");
+          row.open = true;
+        });
+      });
+      window.addEventListener("afterprint", function () {
+        if (!printing) return;
+        serviceRows.forEach(function (row) {
+          row.open = row.dataset.printOpen === "1";
+          if (row.dataset.printName) row.setAttribute("name", row.dataset.printName);
+        });
+        setTimeout(function () { printing = false; }, 200);
+      });
+
       document.querySelectorAll(".service-row").forEach(function (row) {
         row.addEventListener("toggle", function () {
-          if (row.open && mobileMq.matches) {
+          if (row.open && mobileMq.matches && !printing) {
             row.querySelector("summary").scrollIntoView({ block: "start" });
           }
         });
@@ -5049,7 +5798,7 @@
         }
       }, { passive: true });
 
-      // Menu sheet (<=1080): the burger carries state through aria-expanded; the label stays "Menu"
+      // Menu sheet (<=1080): the burger carries state through aria-expanded, and its label says what a tap will do
       var menuSheet = document.getElementById("primary-menu");
       var desktopMq = window.matchMedia("(min-width: 1081px)");
       var menuOpenY = 0;
@@ -5058,6 +5807,7 @@
         if (header.classList.contains("menu-open") === open) return;
         header.classList.toggle("menu-open", open);
         menuButton.setAttribute("aria-expanded", String(open));
+        menuButton.setAttribute("aria-label", open ? "Close menu" : "Menu");
         if (open) menuOpenY = window.scrollY;
         else if (returnFocus) menuButton.focus();
       }
@@ -5148,6 +5898,9 @@
           return;
         }
 
+        // the markup carries the final figures (what a visitor sees without script); the count-up starts from zero
+        amts.forEach(function (el) { el.textContent = fmtCents(0); });
+
         function runRow(i) {
           if (i >= amts.length) {
             diffRow.classList.add("is-zero");
@@ -5210,19 +5963,53 @@
         ];
 
         // A due date that lands on a weekend or a legal holiday moves to the next business day.
-        // Legal holidays = federal holidays + DC Emancipation Day, as observed (MM-DD). Extend this table each year; years not listed get the weekend rule only.
-        var HOLIDAYS = {
-          2026: ["01-01", "01-19", "02-16", "04-16", "05-25", "06-19", "07-03", "09-07", "10-12", "11-11", "11-26", "12-25"],
-          2027: ["01-01", "01-18", "02-15", "04-16", "05-31", "06-18", "07-05", "09-06", "10-11", "11-11", "11-25", "12-24", "12-31"],
-          2028: ["01-17", "02-21", "04-17", "05-29", "06-19", "07-04", "09-04", "10-09", "11-10", "11-23", "12-25"],
-          2029: ["01-01", "01-15", "02-19", "04-16", "05-28", "06-19", "07-04", "09-03", "10-08", "11-12", "11-22", "12-25"]
-        };
+        // Legal holidays = federal holidays + DC Emancipation Day, as observed, computed for any year.
+        function nthWeekday(y, m, weekday, n) {
+          var first = new Date(y, m, 1);
+          return new Date(y, m, 1 + ((weekday - first.getDay() + 7) % 7) + 7 * (n - 1));
+        }
+
+        function lastWeekday(y, m, weekday) {
+          var last = new Date(y, m + 1, 0);
+          return new Date(y, m, last.getDate() - ((last.getDay() - weekday + 7) % 7));
+        }
+
+        // a fixed-date holiday on a Saturday is observed the Friday before, on a Sunday the Monday after
+        function observed(y, m, d) {
+          var date = new Date(y, m, d);
+          if (date.getDay() === 6) date.setDate(d - 1);
+          else if (date.getDay() === 0) date.setDate(d + 1);
+          return date;
+        }
+
+        function dayKey(date) { return pad(date.getMonth() + 1) + "-" + pad(date.getDate()); }
+
+        var holidayCache = {};
+        function holidaysFor(y) {
+          if (holidayCache[y]) return holidayCache[y];
+          var list = [
+            observed(y, 0, 1),
+            observed(y + 1, 0, 1), // next New Year's Day can be observed on Dec 31
+            nthWeekday(y, 0, 1, 3), // Martin Luther King Jr. Day
+            nthWeekday(y, 1, 1, 3), // Washington's Birthday
+            observed(y, 3, 16), // DC Emancipation Day
+            lastWeekday(y, 4, 1), // Memorial Day
+            observed(y, 5, 19), // Juneteenth
+            observed(y, 6, 4), // Independence Day
+            nthWeekday(y, 8, 1, 1), // Labor Day
+            nthWeekday(y, 9, 1, 2), // Columbus Day
+            observed(y, 10, 11), // Veterans Day
+            nthWeekday(y, 10, 4, 4), // Thanksgiving
+            observed(y, 11, 25) // Christmas
+          ];
+          holidayCache[y] = list.filter(function (date) { return date.getFullYear() === y; }).map(dayKey);
+          return holidayCache[y];
+        }
 
         function isOffDay(date) {
           var day = date.getDay();
           if (day === 0 || day === 6) return true;
-          var list = HOLIDAYS[date.getFullYear()];
-          return !!list && list.indexOf(pad(date.getMonth() + 1) + "-" + pad(date.getDate())) !== -1;
+          return holidaysFor(date.getFullYear()).indexOf(dayKey(date)) !== -1;
         }
 
         function nextBusinessDay(date) {
@@ -5342,20 +6129,24 @@
         var copyBtn = root.querySelector("[data-prep-copy]");
         var printBtn = root.querySelector("[data-prep-print]");
         var mailLink = root.querySelector("[data-prep-mail]");
+        var canShare = typeof navigator.share === "function";
+        var bringNote = document.querySelector("[data-form-bring]");
+        mailLink.querySelector("span").textContent = canShare ? "Share the list" : "Open in my email";
+        if (canShare) mailLink.setAttribute("role", "button");
 
         var GROUPS = {
           personal: {
             tag: "Personal",
             items: [
               "W-2s from each employer",
-              "1099s — interest, dividends, brokerage, contract work",
+              "1099s: interest, dividends, brokerage, contract work",
               "Prior-year federal & state returns",
               "Estimated tax payments made this year",
               "Mortgage interest (1098) & property tax amounts",
               "Charitable donation receipts",
               "Childcare, tuition (1098-T), or student loan interest",
               "HSA & retirement contributions",
-              "Notes on major life changes — move, marriage, home, job"
+              "Notes on major life changes: move, marriage, home, job"
             ]
           },
           business: {
@@ -5368,7 +6159,7 @@
               "Sales tax filings, if applicable",
               "New asset purchases or loan documents",
               "Home office & business mileage notes",
-              "Contractor payments — 1099s issued or needed"
+              "Contractor payments: 1099s issued or needed"
             ]
           },
           notices: {
@@ -5384,7 +6175,7 @@
             items: [
               "QuickBooks or bookkeeping software details",
               "Payroll provider & portal access",
-              "Document portal or shared drive in use",
+              "Any online folder or file-sharing service you use",
               "Bank feeds or point-of-sale systems worth connecting"
             ]
           }
@@ -5414,7 +6205,7 @@
         }
 
         function checklistText(items) {
-          var lines = ["NICASTRO ACCOUNTING — WHAT TO BRING", ""];
+          var lines = ["NICASTRO ACCOUNTING: WHAT TO BRING", ""];
           var lastTag = "";
           items.forEach(function (item) {
             if (item.tag !== lastTag) {
@@ -5439,15 +6230,21 @@
           mailLink.setAttribute("aria-disabled", String(!has));
           if (has) {
             mailLink.removeAttribute("tabindex");
-            mailLink.href = "mailto:?subject=" + encodeURIComponent("My Nicastro checklist") + "&body=" + encodeURIComponent(checklistText(items));
+            if (canShare) mailLink.setAttribute("href", "#");
+            else mailLink.href = "mailto:?subject=" + encodeURIComponent("My Nicastro checklist") + "&body=" + encodeURIComponent(checklistText(items));
           } else {
             mailLink.tabIndex = -1;
             mailLink.setAttribute("href", "#");
           }
+          // the call-back form says up front that ticked items ride along with the request
+          if (bringNote) bringNote.hidden = !listEl.querySelector(".prep-row input:checked");
         }
 
         mailLink.addEventListener("click", function (event) {
-          if (mailLink.getAttribute("aria-disabled") === "true") event.preventDefault();
+          if (mailLink.getAttribute("aria-disabled") === "true") { event.preventDefault(); return; }
+          if (!canShare) return;
+          event.preventDefault();
+          navigator.share({ title: "My Nicastro checklist", text: checklistText(activeItems()) }).catch(function () { /* share sheet closed */ });
         });
 
         function render() {
@@ -5650,8 +6447,7 @@
           }
         };
 
-        // a vCard the office's number rides in, so the call-back is not an unknown caller.
-        // GO-LIVE CHECK: no suite number and no URL on purpose (door number and primary domain are unconfirmed); add them once the owner confirms.
+        // a vCard the office's number rides in, so the call-back is not an unknown caller
         var VCARD = [
           "BEGIN:VCARD",
           "VERSION:3.0",
@@ -5661,7 +6457,8 @@
           "X-ABShowAs:COMPANY",
           "TEL;TYPE=WORK,VOICE:+17162644438",
           "EMAIL;TYPE=WORK:admin@nicacct.com",
-          "ADR;TYPE=WORK:;;908 Niagara Falls Blvd;North Tonawanda;NY;14120;USA",
+          "ADR;TYPE=WORK:;;908 Niagara Falls Blvd Ste 104;North Tonawanda;NY;14120;USA",
+          "URL:https://nicastroaccounting.com/",
           "END:VCARD",
           ""
         ].join("\r\n");
@@ -5760,13 +6557,19 @@
           });
         });
 
+        // greet by first name, skipping a leading title ("Dr. Mary-Ann" is Mary-Ann); a title alone gets a plain "Got it."
+        var TITLES = /^(dr|mr|mrs|ms|mx|miss|mister|prof|professor|rev|reverend|fr|father|sr|sister|sir|dame|hon|judge|capt|captain|col|lt|sgt|pastor|rabbi)$/i;
         function setTitle(name) {
-          var first = name.split(/\s+/)[0].replace(/[.,]+$/, "");
-          if (first.length < 2) first = name;
-          title.textContent = "Got it, ";
-          var em = document.createElement("em");
-          em.textContent = first + ".";
-          title.appendChild(em);
+          var words = name.split(/\s+/).map(function (w) { return w.replace(/[.,]+$/, ""); }).filter(Boolean);
+          while (words.length && TITLES.test(words[0])) words.shift();
+          var first = words[0] || "";
+          if (first.length < 2) first = "";
+          title.textContent = first ? "Got it, " : "Got it.";
+          if (first) {
+            var em = document.createElement("em");
+            em.textContent = first + ".";
+            title.appendChild(em);
+          }
           subtitle.textContent = "Your request is on the office\u2019s desk.";
         }
 
@@ -5893,8 +6696,8 @@
           }, function (err) {
             settle();
             showError("send", err && err.name === "AbortError"
-              ? "That took too long and did not go through \u2014 please try again."
-              : "Could not send right now \u2014 please try again.", true);
+              ? "That took too long and did not go through. Please try again."
+              : "Could not send right now. Please try again.", true);
             errorBox.focus();
           });
         });
@@ -6053,6 +6856,8 @@
       })();
 
       document.querySelector("[data-year]").textContent = String(new Date().getFullYear());
+      var fyEl = document.querySelector("[data-fy]");
+      if (fyEl) fyEl.textContent = String(new Date().getFullYear());
     })();
   </script>
   <script>
