@@ -8,10 +8,14 @@
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#071b26" />
   <link rel="icon" href="../assets/favicon.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'self'; object-src 'none'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <style>
+    @font-face { font-family: "Instrument Serif"; font-style: normal; font-weight: 400; font-display: swap; src: url("../assets/fonts/instrument-serif.woff2") format("woff2"); }
+    @font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; font-display: swap; src: url("../assets/fonts/instrument-serif-italic.woff2") format("woff2"); }
+    @font-face { font-family: "Manrope"; font-style: normal; font-weight: 200 800; font-display: swap; src: url("../assets/fonts/manrope-var.woff2") format("woff2"); }
+    @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("../assets/fonts/plex-mono-400.woff2") format("woff2"); }
+    @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("../assets/fonts/plex-mono-500.woff2") format("woff2"); }
     :root {
       --ink: #071b26;
       --navy: #004060;
@@ -54,7 +58,7 @@
 <body>
   <header>
     <div class="wrap bar">
-      <a class="brand" href="../"><img src="../assets/nicastro-logo.jpg" alt="" width="40" height="40" /><strong>Nicastro Accounting Services</strong></a>
+      <a class="brand" href="../"><img src="../assets/nicastro-mark.jpg" alt="" width="40" height="40" /><strong>Nicastro Accounting Services</strong></a>
       <a class="call" href="tel:+17162644438">(716) 264-4438</a>
     </div>
   </header>
@@ -76,7 +80,7 @@
     <p>The checklist remembers what you ticked in your own browser, on your own device. It is not sent to us unless you send the call-back form.</p>
 
     <h2>No cookies, no tracking</h2>
-    <p>This website sets no cookies and runs no analytics or tracking. Our typefaces load from Google Fonts, so your browser asks Google's servers for them when the page opens.</p>
+    <p>This website sets no cookies and runs no analytics or tracking. Everything on it, including its typefaces, comes from this site itself. Nothing loads from anyone else, except that sending the call-back form passes your request to Formspree.</p>
 
     <h2>Please do not send private documents through the form</h2>
     <p>Do not include Social Security numbers or tax documents in the form. Call us and we will set up a safe way to send them.</p>
