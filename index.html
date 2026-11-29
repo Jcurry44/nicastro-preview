@@ -6170,8 +6170,10 @@
       var isAmt = LONG.map(function (t) { return t.indexOf(".") >= 0; });
       var HERO_TOK = [];
       LONG.forEach(function (t, i) { if (t.length <= 5) HERO_TOK.push(i); });
-      var widths = [], shortW = 48, atlas = null, charW = 24;
+      var widths = [], shortW = 48, atlas = null, charW = 24, glyphDY = 0;
       var AF = 40, PAD = 16, CW = 256, CH = 64, AW = 2048, AH = 1024;
+      /* the sign's letters live in the empty right half of the short-token cells (row 6) */
+      var SIGN = "WURLITZER", LETTERS = "WURLITZE";
 
       function buildAtlas() {
         var c = document.createElement("canvas");
@@ -6184,10 +6186,15 @@
           x.textBaseline = "middle";
           x.fillStyle = "#fff";
           all.forEach(function (t, i) { x.fillText(t, (i % 8) * CW + PAD, Math.floor(i / 8) * CH + CH / 2 + dy); });
+          for (var li = 0; li < LETTERS.length; li++) x.fillText(LETTERS.charAt(li), li * CW + 128 + PAD, 6 * CH + CH / 2 + dy);
         }
         x.font = font;
+        x.textBaseline = "middle";
         widths = all.map(function (t) { return Math.ceil(x.measureText(t).width); });
         charW = x.measureText("0").width;
+        var gm = x.measureText("0");
+        /* visual centre of a figure relative to the quad centre, in em */
+        if (gm.actualBoundingBoxAscent != null) glyphDY = (gm.actualBoundingBoxDescent - gm.actualBoundingBoxAscent) / 2 / AF;
         shortW = widths[LONG.length];
         pass(0);
         if (typeof x.filter === "string") {
@@ -6209,12 +6216,13 @@
       var VS = [
         "precision highp float;",
         "attribute vec2 a_corner; attribute vec4 a_seed; attribute vec4 a_glyph; attribute vec4 a_hero;",
-        "attribute vec4 a_pa; attribute vec4 a_pb; attribute vec4 a_pc; attribute vec4 a_fin; attribute vec4 a_dyn;",
+        "attribute vec4 a_pa; attribute vec4 a_pb; attribute vec4 a_pc; attribute vec4 a_fin; attribute vec4 a_fx; attribute vec4 a_dyn;",
+        "uniform vec4 u_rip[3]; uniform vec4 u_seam[2]; uniform vec4 u_seamF; uniform vec4 u_win; uniform vec2 u_sign; uniform float u_heroFont;",
         "uniform vec2 u_view; uniform float u_time; uniform float u_motion; uniform float u_vel; uniform float u_n;",
         "uniform vec4 u_amb; uniform vec3 u_ptr; uniform vec4 u_heroR; uniform vec4 u_av[10]; uniform float u_heroW;",
         "uniform vec4 u_procR; uniform float u_procW; uniform float u_procT; uniform float u_procFont; uniform float u_totalV; uniform vec4 u_drum;",
         "uniform vec4 u_finR; uniform float u_finW; uniform float u_finFont; uniform float u_baseFont; uniform float u_shortW;",
-        "varying vec2 v_uv; varying float v_a; varying float v_blur; varying float v_acc; varying float v_gain;",
+        "varying vec2 v_uv; varying float v_a; varying float v_blur; varying float v_acc; varying float v_gain; varying float v_glow;",
         "float eio(float t) { return t < 0.5 ? 4.0 * t * t * t : 1.0 - pow(-2.0 * t + 2.0, 3.0) * 0.5; }",
         "float stag(float w, float r, float sp) { return clamp(w * (1.0 + sp) - r * sp, 0.0, 1.0); }",
         "vec2 drift(vec4 s, float t) {",
@@ -6236,12 +6244,12 @@
         "  float z = mix(mix(s.z * 1.6 - 0.8, -0.3, isSmall), 0.95, isBig);",
         "  float a = isSmall * (0.08 + 0.06 * fract(s.x * 13.7)) + isBig * 0.05;",
         "  float scl = mix(1.0, 0.85, isSmall) + isBig * 1.7; float font = u_baseFont; float useShort = 0.0; float scene = 0.0;",
-        "  float sx = 1.0; float bkf = 1.0; float noBox = 0.0;",
+        "  float sx = 1.0; float bkf = 1.0; float noBox = 0.0; float glow = 0.0; float letter = 0.0;",
         /* hero: CPU-evaluated streamlines (a_dyn = hero-relative x, y, alpha, depth) */
         "  if (a_hero.w > 0.5 && u_heroW > 0.001) {",
         "    float e = eio(stag(u_heroW, s.y, 0.5));",
         "    float nb = step(5.0, a_dyn.w); float hz = a_dyn.w - 10.0 * nb; noBox = nb * e;",
-        "    p = mix(p, u_heroR.xy + a_dyn.xy, e); a = mix(a, a_dyn.z, e); z = mix(z, hz, e); scl = mix(scl, 1.0, e); scene = max(scene, e);",
+        "    p = mix(p, u_heroR.xy + a_dyn.xy, e); a = mix(a, a_dyn.z, e); z = mix(z, hz, e); scl = mix(scl, 1.0, e); font = mix(font, u_heroFont, e); scene = max(scene, e);",
         "  }",
         /* process: scattered, drum, unrolled ledger, settled */
         "  if (a_pa.w > 0.5 && u_procW > 0.001) {",
@@ -6274,16 +6282,41 @@
         "    float e = eio(stag(u_finW, s.y, 0.75));",
         "    vec2 tgt = u_finR.xy + a_fin.xy * u_finR.zw + vec2(sin(t * 0.7 + s.z * 30.0), cos(t * 0.6 + s.x * 30.0)) * 0.45 * u_motion;",
         "    float sh = 0.5 + 0.5 * sin(t * 0.8 - a_fin.x * 7.0 + s.x * 1.5);",
-        "    float aF = a_fin.z * mix(1.0, 0.8 + 0.2 * sh, u_motion);",
+        "    float aF = a_fin.z * mix(1.0, 0.8 + 0.2 * sh, u_motion); float accF = a_fin.w; float fF = u_finFont; float sF = 0.86 + 0.22 * a_fin.z;",
+        /* the sign: nine letters at full strength in the accent */
+        "    if (a_fx.y > -0.5) { aF = 1.0; accF = 1.0; fF = u_sign.x; sF = 1.0; letter = step(0.4, e); }",
+        /* windows: dim while the building forms, then lit one at a time in a seeded order; a few flicker now and then */
+        "    else if (a_fx.x > -0.5) {",
+        "      float lit = smoothstep(a_fx.x * 3.0, a_fx.x * 3.0 + 0.3, u_win.x);",
+        "      float ph = u_win.y * 0.4 + a_fx.x * 17.0; float hb = fract(sin(floor(ph) * 78.233 + a_fx.x * 311.7) * 43758.547);",
+        "      float fl = 1.0 - step(hb, 0.06) * step(3.6, u_win.x) * 0.42 * pow(sin(3.14159 * fract(ph)), 2.0);",
+        "      aF = mix(0.12, 1.0, lit) * fl; accF = 0.0; sF = mix(0.9, 1.06, lit); glow = 0.45 * lit * fl * e;",
+        "    }",
         "    vec2 mid = mix(p, tgt, 0.5) + vec2(70.0 * (s.z - 0.5), -50.0 - 70.0 * s.x);",
         "    p = mix(mix(p, mid, e), mix(mid, tgt, e), e);",
-        "    a = mix(a, aF, e); z = mix(z, 0.0, e); scl = mix(scl, 0.86 + 0.22 * a_fin.z, e); font = mix(font, u_finFont, e);",
-        "    useShort = step(0.4, e); acc = mix(acc, a_fin.w, step(0.4, e)); scene = max(scene, e);",
+        "    a = mix(a, aF, e); z = mix(z, 0.0, e); scl = mix(scl, sF, e); font = mix(font, fF, e);",
+        "    useShort = step(0.4, e) * (1.0 - letter); acc = mix(acc, accF, step(0.4, e)); scene = max(scene, e);",
         "  }",
+        /* seam tickers: one line of evenly spaced figures centred on a paper/dark seam, drifting sideways */
+        "  if (a_fx.z > 0.5 && a_fx.z < 2.5) {",
+        "    vec4 S = a_fx.z < 1.5 ? u_seam[0] : u_seam[1];",
+        "    float span = S.z * S.w; float xr = mod(a_fx.w * S.z + t * 12.0, max(span, 1.0));",
+        "    p = vec2(S.y + xr, S.x - u_seamF.z * u_seamF.x);",
+        "    a = S.w > a_fx.w ? u_seamF.y * smoothstep(0.0, S.z * 0.6, xr) * smoothstep(0.0, S.z * 0.6, span - xr) : 0.0;",
+        "    z = 0.0; scl = 1.0; font = u_seamF.x; acc = 0.0; noBox = 1.0; scene = 1.0;",
+        "  }",
+        /* sparks: CPU-driven one-off bursts (a_dyn = viewport x, y, alpha, font) */
+        "  if (a_fx.z > 2.5) { p = a_dyn.xy; a = a_dyn.z; font = max(a_dyn.w, 1.0); z = 0.0; scl = 1.0; noBox = 1.0; scene = 1.0; }",
         "  a *= 1.0 - 0.9 * max(max(u_procW, u_finW), u_heroW) * (1.0 - scene);",
         "  for (int i = 0; i < 10; i++) a *= 1.0 - inBox(p, u_av[i]) * (1.0 - noBox);",
         /* process figures never leave their stage: soft clamp at all times, entry and exit included */
         "  if (a_pa.w > 0.5 && u_procW > 0.001) { vec2 dq = min(p - u_procR.xy, u_procR.xy + u_procR.zw - p); a *= smoothstep(0.0, 16.0, min(dq.x, dq.y)); }",
+        /* shockwaves: an expanding ring pushes figures outward and brightens them as it passes */
+        "  for (int i = 0; i < 3; i++) {",
+        "    vec4 R = u_rip[i];",
+        "    if (R.w > 0.0) { vec2 dr = p - R.xy; float L = length(dr) + 0.001; float q = (L - R.z * 900.0) / 45.0; float ring = exp(-q * q) * R.w;",
+        "      p += dr / L * 26.0 * ring; a *= 1.0 + 0.55 * ring; }",
+        "  }",
         "  p.y -= u_vel * z * 0.5;",
         "  vec2 dd = p - u_ptr.xy; float L = length(dd) + 0.001; float f = 1.0 - smoothstep(0.0, 140.0, L);",
         "  p += dd / L * 60.0 * f * f * u_ptr.z;",
@@ -6291,12 +6324,13 @@
         "  float sc = scl * (1.0 + 0.55 * z) * font / 40.0;",
         "  a *= mix(1.0, 0.55, blur);",
         "  vec2 cell; float tw;",
-        "  if (useShort > 0.5) { cell = vec2(mod(a_glyph.w, 8.0) * 256.0, (6.0 + floor(a_glyph.w / 8.0)) * 64.0); tw = u_shortW; }",
+        "  if (letter > 0.5) { cell = vec2(a_fx.y * 256.0 + 128.0, 384.0); tw = u_sign.y; }",
+        "  else if (useShort > 0.5) { cell = vec2(mod(a_glyph.w, 8.0) * 256.0, (6.0 + floor(a_glyph.w / 8.0)) * 64.0); tw = u_shortW; }",
         "  else { cell = a_glyph.xy; tw = a_glyph.z; }",
         "  vec2 q = vec2(tw + 32.0, 64.0); vec2 local = a_corner * q;",
         "  vec2 pos = p + (local - q * 0.5) * sc * vec2(sx, 1.0);",
         "  v_uv = (cell + local) / vec2(2048.0, 1024.0); v_a = clamp(a, 0.0, 1.0); v_blur = blur; v_acc = acc;",
-        "  v_gain = mix(1.0, clamp(11.0 / (font * scl), 1.0, 2.0), 1.0 - blur);",
+        "  v_gain = mix(1.0, clamp(11.0 / (font * scl), 1.0, 2.0), 1.0 - blur); v_glow = glow;",
         "  gl_Position = v_a < 0.004 ? vec4(2.0, 2.0, 2.0, 1.0) : vec4(pos.x / u_view.x * 2.0 - 1.0, 1.0 - pos.y / u_view.y * 2.0, 0.0, 1.0);",
         "}"
       ].join("\n");
@@ -6308,11 +6342,11 @@
         "precision mediump float;",
         "#endif",
         "uniform sampler2D u_tex; uniform vec2 u_dark[6]; uniform float u_dpr; uniform float u_vh;",
-        "varying vec2 v_uv; varying float v_a; varying float v_blur; varying float v_acc; varying float v_gain;",
+        "varying vec2 v_uv; varying float v_a; varying float v_blur; varying float v_acc; varying float v_gain; varying float v_glow;",
         "void main() {",
         "  float s0 = texture2D(u_tex, v_uv, -0.4).a;",
         "  float s1 = texture2D(u_tex, v_uv + vec2(0.0, 0.5)).a;",
-        "  float cov = min(1.0, mix(s0, s1, v_blur) * v_gain) * v_a;",
+        "  float cov = min(1.0, mix(s0, s1, v_blur) * v_gain + s1 * v_glow) * v_a;",
         "  if (cov < 0.003) discard;",
         "  float y = (u_vh - gl_FragCoord.y) / u_dpr;",
         "  float dark = 0.0;",
@@ -6325,10 +6359,11 @@
 
       var prog = null, tex = null, cornerBuf = null, instBuf = null, dynBuf = null, U = {}, ready = false, lost = false;
       var STRIDE = 32; /* floats per figure: 8 vec4 */
-      var ATTRS = ["a_seed", "a_glyph", "a_hero", "a_pa", "a_pb", "a_pc", "a_fin"];
+      var ATTRS = ["a_seed", "a_glyph", "a_hero", "a_pa", "a_pb", "a_pc", "a_fin", "a_fx"];
       var UNIS = ["u_view", "u_time", "u_motion", "u_vel", "u_n", "u_amb", "u_ptr", "u_heroR", "u_av", "u_heroW",
         "u_procR", "u_procW", "u_procT", "u_procFont", "u_totalV", "u_drum", "u_finR", "u_finW", "u_finFont", "u_baseFont", "u_shortW",
-        "u_tex", "u_dark", "u_dpr", "u_vh"];
+        "u_tex", "u_dark", "u_dpr", "u_vh", "u_rip", "u_seam", "u_seamF", "u_win", "u_sign", "u_heroFont"];
+      var ARR_UNIS = { u_dark: 1, u_av: 1, u_rip: 1, u_seam: 1 };
 
       var lineProg = null, lineBuf = null, lineU = {}, figLocs = [];
       var LVS = "precision highp float; attribute vec3 a_l; uniform vec2 u_view; varying float v_a;" +
@@ -6360,7 +6395,7 @@
         gl.linkProgram(prog);
         if (!gl.getProgramParameter(prog, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error("field link: " + gl.getProgramInfoLog(prog));
         gl.useProgram(prog);
-        UNIS.forEach(function (n) { U[n] = gl.getUniformLocation(prog, n === "u_dark" || n === "u_av" ? n + "[0]" : n); });
+        UNIS.forEach(function (n) { U[n] = gl.getUniformLocation(prog, ARR_UNIS[n] ? n + "[0]" : n); });
         cornerBuf = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, cornerBuf);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
@@ -6429,14 +6464,14 @@
         var x0 = Math.max(0, Math.min(iw - cw, 0.503 * iw - cw / 2));
         var X0 = Math.floor(x0), Y0 = Math.floor(y0), CWp = Math.floor(cw), CHp = Math.floor(ch);
         var n = CWp * CHp;
-        var cls = new Uint8Array(n), lum = new Float32Array(n), bl = [];
+        var cls = new Uint8Array(n), lum = new Float32Array(n), bmr = new Int16Array(n), bl = [];
         var bx0 = 452 * kx, bx1 = 842 * kx, by0 = 214 * ky, by1 = 735 * ky;
         for (var yy = 0; yy < CHp; yy++) {
           for (var xx = 0; xx < CWp; xx++) {
             var X = X0 + xx, Y = Y0 + yy, o = (Y * iw + X) * 4;
             var r = d[o], g = d[o + 1], b = d[o + 2], i = yy * CWp + xx;
             var L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-            lum[i] = L;
+            lum[i] = L; bmr[i] = b - r;
             if (b - r > 22 && b > 140) cls[i] = 1;
             else if (X > bx0 && X < bx1 && Y > by0 && Y < by1 && ((L < 64 && b - r < 5) || (r - g > 30 && r > 70))) cls[i] = 2;
             else { cls[i] = 0; if ((i & 3) === 0) bl.push(L); }
@@ -6447,12 +6482,12 @@
         function hash(k) { var v = Math.sin(k * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); }
         function cells(rh) {
           var rows = Math.max(8, Math.round(H / rh)), cols = Math.max(12, Math.round(W / (rh * 1.05)));
-          var m = rows * cols, cnt = new Float32Array(m), sky = new Float32Array(m), brick = new Float32Array(m), bs = new Float32Array(m), bn = new Float32Array(m);
+          var m = rows * cols, cnt = new Float32Array(m), sky = new Float32Array(m), brick = new Float32Array(m), bs = new Float32Array(m), bn = new Float32Array(m), aL = new Float32Array(m), aB = new Float32Array(m);
           for (var yy2 = 0; yy2 < CHp; yy2++) {
             var row = Math.min(rows - 1, Math.floor(yy2 / CHp * rows)) * cols;
             for (var xx2 = 0; xx2 < CWp; xx2++) {
               var j = yy2 * CWp + xx2, cI = row + Math.min(cols - 1, Math.floor(xx2 / CWp * cols));
-              cnt[cI]++;
+              cnt[cI]++; aL[cI] += lum[j]; aB[cI] += bmr[j];
               if (cls[j] === 1) sky[cI]++;
               else if (cls[j] === 2) brick[cI]++;
               else { bs[cI] += lum[j]; bn[cI]++; }
@@ -6464,10 +6499,15 @@
             var fs = sky[k] / cnt[k], fb = brick[k] / cnt[k];
             var u = ((k % cols) + 0.5) / cols, v = (Math.floor(k / cols) + 0.5) / rows;
             if (fs > 0.5) continue;
-            if (fb > 0.42) { out.push([u, v, 0.6 + 0.35 * fb, 1]); continue; }
+            /* photo position in the 1280 x 942 frame */
+            var PX = (X0 + u * CWp) / kx, PY = (Y0 + v * CHp) / ky;
+            if (PX > SIGN_R[0] && PX < SIGN_R[2] && PY > SIGN_R[1] && PY < SIGN_R[3]) continue;
+            var wu = windowUnit(PX, PY, aL[k] / cnt[k], aB[k] / cnt[k]);
+            if (wu >= 0) { out.push([u, v, 1, 0, wu, -1]); continue; }
+            if (fb > 0.42) { out.push([u, v, 0.6 + 0.35 * fb, 1, -1, -1]); continue; }
             var mb = bn[k] ? Math.min(1, Math.max(0, (bs[k] / bn[k] - lo) / (hi - lo))) : 0;
             var br = Math.pow(mb, 1.25) * (1 - fs);
-            if (br > 0.06 || hash(k) < 0.35) out.push([u, v, 0.14 + 0.84 * br, 0]);
+            if (br > 0.06 || hash(k) < 0.35) out.push([u, v, 0.14 + 0.84 * br, 0, -1, -1]);
           }
           return { cells: out, rh: rh };
         }
@@ -6477,12 +6517,46 @@
           if (res.cells.length > budget) a = mid; else { b2 = mid; best = res; }
         }
         if (!best) best = cells(b2);
-        return { cells: best.cells, font: best.rh / 1.16 };
+        var outC = best.cells;
+        /* windows light in a seeded order, one window at a time */
+        var units = [], seen = {};
+        outC.forEach(function (c) { if (c[4] >= 0 && !seen[c[4]]) { seen[c[4]] = 1; units.push(c[4]); } });
+        var wr = rng(5150);
+        for (var ui = units.length - 1; ui > 0; ui--) { var uj = Math.floor(wr() * (ui + 1)), ut = units[ui]; units[ui] = units[uj]; units[uj] = ut; }
+        var ord = {};
+        units.forEach(function (id, i) { ord[id] = i / Math.max(1, units.length); });
+        outC.forEach(function (c) { if (c[4] >= 0) c[4] = ord[c[4]]; });
+        /* the sign: W U R L I T Z E R where the red lettering sits on the tower's cream cap */
+        var sc = W / CWp, pitch0 = 13.25 * kx * sc;
+        var sf = Math.max(10, Math.min(24, pitch0 * 0.9 / (charW / AF)));
+        var pitch = Math.max(pitch0, sf * charW / AF / 0.86);
+        for (var li = 0; li < SIGN.length; li++) {
+          var LX = 643 * kx + (li - 4) * pitch / sc;
+          outC.push([(LX - X0) / CWp, (255 * ky - Y0) / CHp, 1, 1, -1, LETTERS.indexOf(SIGN.charAt(li))]);
+        }
+        return { cells: outC, font: best.rh / 1.16, signFont: sf };
+      }
+
+      /* window panes in the 1280 x 942 frame: the tower's arched band, its three tall openings, the small
+         windows below the ornament and the bay; the wings' ground-floor glazing is found by tone */
+      var SIGN_R = [579, 241, 707, 270];
+      var WIN_R = [];
+      [[594, 617], [627, 657], [667, 692]].forEach(function (x) { WIN_R.push([x[0], 284, x[1], 320]); });
+      [[594, 619], [628, 658], [667, 693]].forEach(function (x) {
+        [[351, 376], [380, 416], [420, 457]].forEach(function (y) { WIN_R.push([x[0], y[0], x[1], y[1]]); });
+      });
+      [[599, 616], [635, 655], [674, 691]].forEach(function (x) { [[485, 502], [528, 544]].forEach(function (y) { WIN_R.push([x[0], y[0], x[1], y[1]]); }); });
+      [[601, 614], [619, 633], [637, 652], [656, 671], [676, 687]].forEach(function (x) { [[565, 600], [620, 657]].forEach(function (y) { WIN_R.push([x[0], y[0], x[1], y[1]]); }); });
+      function windowUnit(x, y, L, bmrv) {
+        for (var i = 0; i < WIN_R.length; i++) { var r = WIN_R[i]; if (x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]) return i; }
+        if (y >= 633 && y <= 657 && (x < 562 || x > 724) && (L < 82 || (bmrv > 18 && L < 150))) return 100 + Math.floor(x / 34);
+        return -1;
       }
 
       /* ---- shared layout state ---- */
       var N = 0, instData = null, dynData = null, phone = false, baseFont = 12, procFont = 13, totalV = 0.8, finFont = 8, finReady = false;
       var ambSmall = 0, ambBig = 0, gutL = 0, gutR = 0, HMAX = 0, heroCount = 0;
+      var NB = 0, SPARKS = 64, SEAMMAX = 100, SPARK0 = 0, SEAM0 = 0, seamFont = 12, seamCount = 0, seamPitch = 0, signFont = 16;
       var drum = { cx: 0.5, R: 100, dth: TAU / 8 };
       var H = { streams: [], garnish: [], v0: 24, font: 12 };
 
@@ -6579,7 +6653,7 @@
         var rows = rowEls.map(function (e) { var r = rel(e.getBoundingClientRect()); return (r.t + r.b) / 2; });
         var rules = rowEls.map(function (e) { var r = rel(e.getBoundingClientRect()); return Math.round(r.b) - 0.5; });
         var W = hr.width;
-        H.font = phone ? 10 : vw >= 1081 ? 12.5 : 11.5;
+        H.font = phone ? 10 : vw >= 1081 ? 14 : 11.5;
         var half = 5 * charW / AF * H.font * 0.5;
         var m = phone ? 12 : 18;
         var D = Math.round(2 * half + (phone ? 10 : 14));
@@ -6724,10 +6798,14 @@
         }
         if (phone) {
           if (!reduced) {
-            var ccx = (live.l + live.r) / 2;
+            /* the shower ends in the card's lanes: each drop swings to a lane mouth at the screen edge and runs in along the row */
+            var vis = rows.filter(function (y) { return y + hr.top < innerHeight - 96; });
+            if (!vis.length) vis = rows.slice(0, 1);
             for (var rn = 0; rn < 56; rn++) {
-              var rx = 10 + R() * (W - 20);
-              H.rain.push({ x0: rx, y0: -30 - R() * 240, x1: ccx + (rx - ccx) * 0.3, y1: card.t + 16, t0: R() * 0.75, dur: 0.85 + R() * 0.25, a: 0.18 + R() * 0.17 });
+              var rx = 10 + R() * (W - 20), dirL = rx < W / 2;
+              var ly = vis[rn % vis.length], mouth = dirL ? Math.max(18, live.l * 0.5) : W - Math.max(18, (W - live.r) * 0.5);
+              H.rain.push({ x0: rx, y0: -30 - R() * 240, cx: rx + (mouth - rx) * 0.15, cy: ly - 70 - R() * 60, x1: mouth, y1: ly,
+                x2: dirL ? live.l + 30 + R() * 20 : live.r - 30 - R() * 20, t0: 0.05 + R() * 0.9, dur: 1.2 + R() * 0.3, a: 0.26 + R() * 0.16 });
             }
           }
         } else {
@@ -6742,6 +6820,116 @@
           free.slice(40, 44).forEach(function (pt) { H.garnish.push({ x: pt[0], y: pt[1], z: 0.95, a: 0.07, ph: R() * TAU, amp: 16 }); });
         }
         H.texts = texts;
+        buildStorm(W, hr.height, texts, card, proof, R);
+      }
+
+      /* ---- the opening: a storm of figures captured into the threads ---- */
+      var introDur = 2.4;
+      try { if (sessionStorage.getItem("nicastroFieldIntro")) introDur = 1.2; } catch (err) { /* storage blocked */ }
+      function rectClear(x, y, hw, hh, rs) {
+        var m = 1e4;
+        for (var i = 0; i < rs.length; i++) {
+          var R = rs[i];
+          var ex = Math.max(R.l - (x + hw), 0, (x - hw) - R.r), ey = Math.max(R.t - (y + hh), 0, (y - hh) - R.b);
+          var d = ex > 0 || ey > 0 ? Math.sqrt(ex * ex + ey * ey) : 0;
+          if (d < m) m = d;
+        }
+        return m;
+      }
+      function buildStorm(W, Hh, texts, card, proof, R) {
+        H.storm = null;
+        if (phone || reduced) return;
+        /* the type, the card, the proof strip, the header's edge and the left rule stay clear */
+        var stormAvoid = texts.concat([card, { l: -1e4, t: proof.t - 6, r: 1e4, b: 1e5 }, { l: -1e4, t: -1e4, r: 1e4, b: 16 }, { l: -1e4, t: -1e4, r: 46, b: 1e5 }]);
+        var nStream = 0;
+        H.streams.forEach(function (st) { nStream += st.count; });
+        var nG = H.garnish.length, nX = Math.max(0, HMAX - nStream - nG);
+        var n = nStream + nG + nX;
+        var S = { n: n, nStream: nStream, nG: nG, nX: nX, cx: W * 0.54, cy: Hh * 0.47, avoid: stormAvoid, texts: texts,
+          r0: new Float32Array(n), th0: new Float32Array(n), om: new Float32Array(n), lay: new Uint8Array(n), al: new Float32Array(n),
+          z: new Float32Array(n), rank: new Float32Array(n), ph: new Float32Array(n), bend: new Float32Array(n) };
+        function spots(cw, ch, hw, hh, pad) {
+          var out = [];
+          for (var y = ch / 2; y < Hh; y += ch) {
+            for (var x = cw / 2; x < W; x += cw) {
+              var px = x + (R() - 0.5) * cw * 0.6, py = y + (R() - 0.5) * ch * 0.5;
+              if (rectClear(px, py, hw, hh, stormAvoid) > pad) out.push([px, py]);
+            }
+          }
+          for (var f = out.length - 1; f > 0; f--) { var g = Math.floor(R() * (f + 1)), tmp = out[f]; out[f] = out[g]; out[g] = tmp; }
+          return out;
+        }
+        var fs = H.font, hw = 2.6 * charW / AF * fs;
+        var focal = spots(104, 50, hw, fs * 0.4, 8);
+        var far = spots(42, 21, hw * 0.55, fs * 0.25, 3);
+        var near = spots(260, 200, 0, 0, 30);
+        var fi = 0, ri = 0, ni = 0;
+        function place(k, pt, lay, al, z) {
+          var dx = pt[0] - S.cx, dy = (pt[1] - S.cy) / 0.8, r = Math.sqrt(dx * dx + dy * dy);
+          S.r0[k] = r; S.th0[k] = Math.atan2(dy, dx); S.lay[k] = lay; S.al[k] = al; S.z[k] = z;
+          S.om[k] = 0.3 + 0.22 * (1 - Math.min(1, r / (W * 0.6))) + 0.05 * R();
+          S.rank[k] = R(); S.ph[k] = R() * TAU; S.bend[k] = 0.16 + 0.14 * R();
+        }
+        /* stream figures form the sparse focal layer; any without a spot simply fade in on their thread */
+        var order = [];
+        for (var k = 0; k < nStream; k++) order.push(k);
+        for (var f2 = order.length - 1; f2 > 0; f2--) { var g2 = Math.floor(R() * (f2 + 1)), t2 = order[f2]; order[f2] = order[g2]; order[g2] = t2; }
+        order.forEach(function (k2) {
+          if (fi < focal.length) place(k2, focal[fi++], 1, 0.46 + 0.16 * R(), -0.28 + 0.36 * R());
+          else { place(k2, [S.cx, S.cy], 3, 0, 0); }
+        });
+        /* garnish: far and near storm figures that come to rest where the steady garnish sits */
+        for (var gI = 0; gI < nG; gI++) {
+          var gg = H.garnish[gI], big = gg.z > 0.5, src = big ? near[ni++] : far[ri++];
+          place(nStream + gI, src || [R() * W, R() * Hh], big ? 2 : 0, big ? 0.15 : 0.22, gg.z);
+        }
+        /* extras: the bulk of the far and near layers; they thin out as the storm is captured */
+        for (var xI = 0; xI < nX; xI++) {
+          var isNear = xI < 5, pt = isNear ? near[ni++] : far[ri++];
+          if (!pt) { S.lay[nStream + nG + xI] = 4; continue; }
+          place(nStream + nG + xI, pt, isNear ? 2 : 0, isNear ? 0.15 : 0.16 + 0.16 * R(), isNear ? 0.9 : -0.5 - 0.25 * R());
+        }
+        H.storm = S;
+      }
+      var spTmp = [0, 0];
+      function stormPos(S, k, tI) {
+        var th = S.th0[k] + S.om[k] * tI;
+        var r = S.r0[k] * (1 + 0.04 * Math.sin(tI * 1.3 + S.ph[k]));
+        spTmp[0] = S.cx + r * Math.cos(th) + 6 * Math.sin(tI * 0.9 + S.ph[k] * 2);
+        spTmp[1] = S.cy + r * Math.sin(th) * 0.8 + 5 * Math.cos(tI * 0.8 + S.ph[k]);
+      }
+      function introLines(tI) { return eio3((tI - 0.2 * introDur) / (0.66 * introDur)); }
+      function eio3(x) { x = clamp01(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+      function applyStorm(tI) {
+        var S = H.storm, D = introDur, fs = H.font, fadeIn = sstep(0, D * 0.06, tI);
+        for (var k = 0; k < S.n && k < HMAX; k++) {
+          var o = k * 4, lay = S.lay[k];
+          if (lay === 4) { dynData[o + 2] = 0; continue; }
+          if (lay === 3) continue; /* no storm spot: rides in on its thread as the hairline draws on */
+          stormPos(S, k, tI);
+          var sx = spTmp[0], sy = spTmp[1];
+          var hw = (lay === 2 ? 3.2 : lay === 0 ? 1.4 : 2.6) * charW / AF * fs, hh = fs * (lay === 2 ? 0.7 : 0.4);
+          var aS = S.al[k] * sstep(4, 26, rectClear(sx, sy, hw, hh, S.avoid));
+          if (k >= S.nStream + S.nG) {
+            /* extras thin out and are drawn toward the thread sources as they go */
+            var c0 = D * (0.18 + 0.3 * S.rank[k]), ef = eio3((tI - c0) / (D * 0.32));
+            dynData[o] = sx + (-90 - sx) * ef * 0.35;
+            dynData[o + 1] = sy - sy * 0.6 * ef * 0.35;
+            dynData[o + 2] = aS * (1 - ef) * fadeIn;
+            dynData[o + 3] = S.z[k];
+            pri[k] = 2e6 + k;
+            continue;
+          }
+          /* stream figures and garnish accelerate along a curved path into their place */
+          var tc0 = D * (0.2 + 0.3 * S.rank[k]), e = eio3((tI - tc0) / (D * 0.45));
+          var fx = dynData[o], fy = dynData[o + 1], fa = dynData[o + 2], fz = dynData[o + 3];
+          var dx = fx - sx, dy = fy - sy, L = Math.sqrt(dx * dx + dy * dy) || 1, bulge = Math.sin(Math.PI * e) * S.bend[k] * L;
+          var px = sx + dx * e - dy / L * bulge, py = sy + dy * e + dx / L * bulge;
+          /* in transit a figure carries a little extra weight, so the capture reads */
+          var a = aS * (1 - e) + fa * e + 0.18 * Math.sin(Math.PI * e) * (aS > 0 ? 1 : 0), ce = e * e * e;
+          a *= ce + (1 - ce) * sstep(4, 22, rectClear(px, py, hw, hh, S.avoid));
+          dynData[o] = px; dynData[o + 1] = py; dynData[o + 2] = a * fadeIn; dynData[o + 3] = S.z[k] + (fz - S.z[k]) * e;
+        }
       }
 
       function wobAt(st, d, x, bw, t) {
@@ -6766,21 +6954,23 @@
 
       var tmpPt = { x: 0, y: 0, d: 0, nx: 0, ny: 0, amp: 0, bw: 0, vis: 1 };
       var pri = new Float32Array(600), ovI = new Int32Array(600), ovX0 = new Float32Array(600), ovX1 = new Float32Array(600), ovY0 = new Float32Array(600), ovY1 = new Float32Array(600);
-      function updateHero(t, intro) {
+      function updateHero(t, tI) {
         if (!dynData) return;
-        var k = 0, ie = 1 - Math.pow(1 - clamp01(intro), 3);
+        var storming = !!H.storm && tI < introDur;
+        var k = 0, ie = H.storm ? 1 : 1 - Math.pow(1 - clamp01(tI / 1.4), 3);
         for (var s = 0; s < H.streams.length && k < HMAX; s++) {
           var st = H.streams[s], period = st.count * st.dtau;
           for (var c = 0; c < st.count && k < HMAX; c++, k++) {
             var o = k * 4;
             var tau = (((c + st.j / st.n) * st.dtau - t) % period + period) % period;
-            if (!evalStream(st, tau, tmpPt)) { dynData[o + 2] = 0; continue; }
+            if (!evalStream(st, tau, tmpPt)) { dynData[o] = st.xs[0]; dynData[o + 1] = st.ys[0]; dynData[o + 2] = 0; dynData[o + 3] = 0; pri[k] = 1e5; continue; }
             var d = tmpPt.d, ph = st.seed;
             var wob = wobAt(st, d, tmpPt.x, tmpPt.bw, t);
             var q = 1 - sstep(st.ls, st.ls + 460, d);
             var fromSrc = st.L - d;
             var al = (H.side ? (0.4 + 0.22 * q) * tmpPt.vis : 0.26 + 0.38 * q) * clamp01(fromSrc / 90) * sstep(0, 22, d);
             if (ie < 1) al *= sstep(ie * st.L + 1, ie * st.L - 70, fromSrc);
+            else if (storming && H.storm.lay[k] === 3) { var il = introLines(tI); al *= sstep(il * st.L + 1, il * st.L - 70, fromSrc); }
             dynData[o] = tmpPt.x + tmpPt.nx * tmpPt.amp * wob;
             var fz = H.side ? -0.35 * (1 - q) : -0.8 * (1 - q);
             dynData[o + 1] = tmpPt.y + tmpPt.ny * tmpPt.amp * wob - (H.side ? 0.42 * H.font * (1 + 0.55 * fz) : 0);
@@ -6798,16 +6988,27 @@
           pri[k] = 1e6 + g;
         }
         for (var rr = 0; rr < H.rain.length && k < HMAX; rr++, k++) {
-          var rd = H.rain[rr], ro = k * 4, rp = (t - rd.t0) / rd.dur;
+          /* phone shower: falls, swings into a card lane, then runs along it into the card */
+          var rd = H.rain[rr], ro = k * 4, rp = (tI - rd.t0) / rd.dur;
           if (rp <= 0 || rp >= 1) { dynData[ro + 2] = 0; continue; }
-          var fall = rp * rp * (3 - 2 * rp) * 0.5 + rp * 0.5;
-          dynData[ro] = rd.x0 + (rd.x1 - rd.x0) * fall * fall;
-          dynData[ro + 1] = rd.y0 + (rd.y1 - rd.y0) * fall;
-          dynData[ro + 2] = rd.a * Math.sin(Math.PI * rp);
+          var KN = 0.6;
+          if (rp < KN) {
+            var fs2 = rp / KN, fall = fs2 * fs2 * (3 - 2 * fs2) * 0.35 + fs2 * 0.65, mf = 1 - fall;
+            dynData[ro] = mf * mf * rd.x0 + 2 * mf * fall * rd.cx + fall * fall * rd.x1;
+            dynData[ro + 1] = mf * mf * rd.y0 + 2 * mf * fall * rd.cy + fall * fall * rd.y1;
+          } else {
+            var ls2 = (rp - KN) / (1 - KN);
+            dynData[ro] = rd.x1 + (rd.x2 - rd.x1) * ls2 * (2 - ls2);
+            dynData[ro + 1] = rd.y1;
+          }
+          dynData[ro + 2] = rd.a * sstep(0, 0.12, rp) * (1 - sstep(0.8, 1, rp));
           dynData[ro + 3] = 10 - 0.3;
+          pri[k] = 3e6 + rr;
         }
+        if (storming) k = Math.max(k, Math.min(HMAX, H.storm.n));
         heroCount = k;
         for (; k < HMAX; k++) dynData[k * 4 + 2] = 0;
+        if (storming) applyStorm(tI);
         /* no figure ever overlaps another: where two touch, the one further from the card gives way, continuously */
         if (H.side && instData) {
           var cnt = 0;
@@ -6842,13 +7043,18 @@
           for (var i = 0; i <= last; i += 2) {
             var d = st.d[i], fromSrc = st.L - d;
             var q = 1 - sstep(st.ls, st.ls + 460, d);
-            var a = (0.06 + 0.16 * q) * clamp01(fromSrc / 120) * w;
+            var a = (0.06 + 0.22 * q) * clamp01(fromSrc / 120) * w;
             if (ie < 1) a *= sstep(ie * st.L + 1, ie * st.L - 90, fromSrc);
             var wob = wobAt(st, d, st.xs[i], st.bw[i], t);
             var x = ox + st.xs[i] + st.nx[i] * st.amp[i] * wob, y = oy + st.ys[i] + st.ny[i] * st.amp[i] * wob;
             if (pz > 0.001) {
               var dx = x - px, dy = y - py, L = Math.sqrt(dx * dx + dy * dy) + 0.001, f = 1 - sstep(0, 140, L);
               x += dx / L * 60 * f * f * pz; y += dy / L * 60 * f * f * pz;
+            }
+            for (var ri = 0; ri < rips.length; ri++) {
+              var rq = ri * 4, rx = x - ripU[rq], ry = y - ripU[rq + 1], rl = Math.sqrt(rx * rx + ry * ry) + 0.001, rz = (rl - ripU[rq + 2] * 900) / 45;
+              var ring = Math.exp(-rz * rz) * ripU[rq + 3];
+              x += rx / rl * 26 * ring; y += ry / rl * 26 * ring;
             }
             if (have && (a > 0.002 || prevA > 0.002) && n + 6 <= lineData.length) {
               lineData[n++] = prevX; lineData[n++] = prevY; lineData[n++] = prevA;
@@ -6865,7 +7071,10 @@
         if (!ready) return;
         var vw = canvas.clientWidth || window.innerWidth;
         phone = vw <= 600;
-        N = vw >= 1081 ? 4800 : vw > 600 ? 2600 : 1400;
+        /* NB figures for the scenes, then a reserved tail: sparks, seam tickers, and the ambient dust at the far end */
+        NB = vw >= 1081 ? 4800 : vw > 600 ? 2600 : 1400;
+        N = NB + 240;
+        SPARK0 = NB + 20; SEAM0 = NB + 20 + SPARKS;
         HMAX = phone ? 160 : vw >= 1081 ? 420 : 300;
         baseFont = phone ? 10 : vw >= 1081 ? 12.5 : 11.5;
         procFont = phone ? 10 : vw >= 1081 ? 13 : 12;
@@ -6893,7 +7102,20 @@
           data[o + 4] = (g % 8) * CW; data[o + 5] = Math.floor(g / 8) * CH; data[o + 6] = widths[g]; data[o + 7] = Math.floor(R() * 16);
           data[o + 11] = i < HMAX ? 1 : -1;
           if (i >= pStart && i < pStart + P) { data[o + 15] = 1; procIdx.push(i); }
+          data[o + 28] = -1; data[o + 29] = -1;
+          if (i >= SPARK0 && i < SEAM0 + SEAMMAX) {
+            var hg = HERO_TOK[Math.floor(R() * HERO_TOK.length)];
+            data[o + 4] = (hg % 8) * CW; data[o + 5] = Math.floor(hg / 8) * CH; data[o + 6] = widths[hg];
+            if (i < SEAM0) data[o + 30] = 3;
+            else { var si = i - SEAM0; data[o + 30] = si < SEAMMAX / 2 ? 1 : 2; data[o + 31] = si % (SEAMMAX / 2); }
+          }
         }
+        /* seam tickers: pitch fits the widest short figure plus a clear gap */
+        seamFont = phone ? 11 : vw >= 1081 ? 14 : 12.5;
+        var seamSpan = Math.max(0, gutR - gutL);
+        var p0 = 5 * charW / AF * seamFont + (phone ? 20 : 30);
+        seamCount = Math.min(SEAMMAX / 2, Math.max(0, Math.floor(seamSpan / p0)));
+        seamPitch = seamCount ? seamSpan / seamCount : 0;
 
         if (procStage && procStage.offsetParent !== null) {
           var sr = procStage.getBoundingClientRect(), W = sr.width, Hs = sr.height;
@@ -6968,15 +7190,16 @@
         if (imgReady && finStage && !finStage.hidden) {
           var fsr = finStage.getBoundingClientRect();
           if (fsr.width > 40) {
-            var res = sampleBuilding(fsr.width, fsr.height, Math.floor(N * 0.94), fsr.width >= 900 ? 11 : fsr.width >= 600 ? 8 : 4.5);
+            var res = sampleBuilding(fsr.width, fsr.height, Math.floor(NB * 0.94), fsr.width >= 900 ? 11 : fsr.width >= 600 ? 8 : 4.5);
             if (tainted && finStage) finStage.classList.add("is-photo");
             if (res && res.cells.length) {
               var cl = res.cells;
               for (var a2 = cl.length - 1; a2 > 0; a2--) { var b3 = Math.floor(R() * (a2 + 1)), t2 = cl[a2]; cl[a2] = cl[b3]; cl[b3] = t2; }
-              for (var f = 0; f < Math.min(N, cl.length); f++) {
+              for (var f = 0; f < Math.min(SPARK0, cl.length); f++) {
                 var of = f * STRIDE + 24; data[of] = cl[f][0]; data[of + 1] = cl[f][1]; data[of + 2] = cl[f][2]; data[of + 3] = cl[f][3];
+                data[of + 4] = cl[f][4]; data[of + 5] = cl[f][5];
               }
-              finFont = res.font;
+              finFont = res.font; signFont = res.signFont;
               finReady = true;
             }
           }
@@ -7001,7 +7224,7 @@
       var raf = 0, t0 = 0, introStart = 0, lastNow = 0, lastY = window.scrollY, drumPhi = 0;
       var sm = { heroW: 1, procW: 0, procT: 0, finW: 0, vel: 0 };
       var ptr = [-9999, -9999, 0], ptrT = [-9999, -9999, 0];
-      var domCache = {}, activeIdx = -1, stampOn = false;
+      var domCache = {}, activeIdx = -1, stampOn = false, winT = -1;
       var OFF = [-1e5, -1e5, 0, 0];
       var darkArr = new Float32Array(12), avBuf = new Float32Array(40);
 
@@ -7023,8 +7246,10 @@
       }
 
       var idleMode = false, lastDraw = 0;
+      var dbgNow = null;
       function frame(now) {
         raf = 0;
+        if (dbgNow != null) now = dbgNow;
         if (!ready || lost || document.hidden) return;
         /* idle (no stage on screen): only the gutter dust drifts, at about 30fps */
         if (idleMode && now - lastDraw < 31) { raf = requestAnimationFrame(frame); return; }
@@ -7035,7 +7260,8 @@
         sizeCanvas();
         var vw = canvas.clientWidth || window.innerWidth, vh = canvas.clientHeight || window.innerHeight;
         var t = motion ? (now - t0) / 1000 : 0;
-        var intro = motion ? Math.min(1, (now - introStart) / 1400) : 1;
+        var tI = motion ? (now - introStart) / 1000 : 99;
+        var intro = motion ? Math.min(1, tI / (phone ? 2.5 : introDur)) : 1;
 
         var hr = rect(hero);
         var heroT = sstep(vh * 0.12, vh * 0.7, hr[1] + hr[3]);
@@ -7089,10 +7315,13 @@
         }
         lastY = y;
 
-        if (sm.heroW > 0.001 && H.side) buildLines(t, 1 - Math.pow(1 - clamp01(intro), 3), hr[0], hr[1], sm.heroW, ptr[0], ptr[1], finePointer && motion ? ptr[2] : 0);
+        var nowS = now / 1000;
+        updateRipples(nowS, vh);
+        var ieL = H.storm ? introLines(tI) : 1 - Math.pow(1 - clamp01(tI / 1.4), 3);
+        if (sm.heroW > 0.001 && H.side) buildLines(t, ieL, hr[0], hr[1], sm.heroW, ptr[0], ptr[1], motion ? ptr[2] : 0);
         else lineCount = 0;
         if (sm.heroW > 0.001) {
-          updateHero(t, intro);
+          updateHero(t, tI);
           gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
           gl.bufferSubData(gl.ARRAY_BUFFER, 0, dynData.subarray(0, HMAX * 4));
         }
@@ -7114,7 +7343,7 @@
             }
           } else activeIdx = -1;
           if (stamp) {
-            if (!stampOn && Ts > 2.9) { stampOn = true; stamp.classList.add("is-in"); }
+            if (!stampOn && Ts > 2.9) { stampOn = true; stamp.classList.add("is-in"); rippleAt(stamp, 280); }
             else if (stampOn && Ts < 2.7) { stampOn = false; stamp.classList.remove("is-in"); }
           }
         }
@@ -7137,7 +7366,7 @@
         gl.uniform1f(U.u_vel, sm.vel);
         gl.uniform1f(U.u_n, N);
         gl.uniform4f(U.u_amb, ambSmall, ambBig, gutL, gutR);
-        gl.uniform3f(U.u_ptr, ptr[0], ptr[1], finePointer && motion ? ptr[2] : 0);
+        gl.uniform3f(U.u_ptr, ptr[0], ptr[1], motion ? ptr[2] : 0);
         gl.uniform4f(U.u_heroR, hr[0], hr[1], hr[2], hr[3]);
         gl.uniform4fv(U.u_av, avBuf);
         gl.uniform1f(U.u_heroW, sm.heroW);
@@ -7155,6 +7384,18 @@
         gl.uniform2fv(U.u_dark, darkArr);
         gl.uniform1f(U.u_dpr, canvas.width / vw);
         gl.uniform1f(U.u_vh, canvas.height);
+        gl.uniform4fv(U.u_rip, ripU);
+        gl.uniform1f(U.u_heroFont, H.font);
+        gl.uniform2f(U.u_sign, signFont, charW);
+        /* windows: the clock starts once the building has assembled and resets when it is scrolled away */
+        if (!motion) winT = 99;
+        else if (sm.finW > 0.93) winT = winT < 0 ? 0 : winT + dt;
+        else if (sm.finW < 0.6) winT = -1;
+        gl.uniform4f(U.u_win, winT, t, 0, 0);
+        var seamLive = updateSeams(vh);
+        gl.uniform4fv(U.u_seam, seamU);
+        gl.uniform4f(U.u_seamF, seamFont, 0.6, glyphDY, 0);
+        var sparkLive = updateSparks(nowS, motion);
         if (lineCount > 1) {
           /* hairlines first, figures on top of them */
           figLocs.forEach(function (l) { gl.disableVertexAttribArray(l); });
@@ -7174,10 +7415,10 @@
 
         if (motion) {
           var busy = sm.heroW > 0.002 || sm.procW > 0.002 || sm.finW > 0.002 || heroT > 0.002 || procT > 0.002 || finT > 0.002 ||
-            Math.abs(sm.vel) > 0.05 || Math.abs(sm.procT - T) > 0.002 || intro < 1;
+            Math.abs(sm.vel) > 0.05 || Math.abs(sm.procT - T) > 0.002 || intro < 1 || rips.length > 0 || sparkLive || Math.abs(ptr[2] - ptrT[2]) > 0.01;
           idleMode = !busy;
-          /* nothing on screen and no gutter dust (phones): stop; scroll, resize and the rail restart it */
-          if (busy || ambSmall > 0 || ambBig > 0) raf = requestAnimationFrame(frame);
+          /* nothing on screen and no gutter dust or seam ticker in view: stop; scroll, resize, taps and the rail restart it */
+          if (busy || ambSmall > 0 || ambBig > 0 || seamLive) raf = requestAnimationFrame(frame);
         }
       }
 
@@ -7192,6 +7433,172 @@
         });
       }
       function kick() { if (!raf && ready && !lost && !document.hidden) raf = requestAnimationFrame(frame); }
+
+      /* ---- ripples: up to three shockwaves, anchored in page coordinates ---- */
+      var rips = [], ripU = new Float32Array(12), RIP_LIFE = 1.1;
+      function addRipple(px, py) {
+        if (!ready || lost || reduced) return;
+        if (rips.length >= 3) rips.shift();
+        rips.push({ x: px, y: py + window.scrollY, t0: performance.now() / 1000 });
+        kick();
+      }
+      function rippleAt(el, delay) {
+        if (!el || reduced) return;
+        setTimeout(function () {
+          var r = el.getBoundingClientRect();
+          if (r.bottom < -200 || r.top > window.innerHeight + 200) return;
+          addRipple(r.left + r.width / 2, r.top + r.height / 2);
+        }, delay || 0);
+      }
+      function updateRipples(nowS) {
+        for (var i = rips.length - 1; i >= 0; i--) if (nowS - rips[i].t0 > RIP_LIFE) rips.splice(i, 1);
+        for (var j = 0; j < 3; j++) {
+          var r = rips[j], q = j * 4;
+          if (!r) { ripU[q] = ripU[q + 1] = ripU[q + 2] = ripU[q + 3] = 0; continue; }
+          var age = Math.max(0, nowS - r.t0), k = 1 - age / RIP_LIFE;
+          ripU[q] = r.x; ripU[q + 1] = r.y - window.scrollY; ripU[q + 2] = age; ripU[q + 3] = k * k;
+        }
+      }
+
+      /* ---- sparks: a pool of figures for one-off bursts, page coordinates, about 700ms each ---- */
+      var sparks = [], sparkDirty = false;
+      function burst(from, to, count, opts) {
+        if (!ready || lost || reduced || !from || !to) return;
+        opts = opts || {};
+        var nowS = performance.now() / 1000, sy = window.scrollY;
+        for (var i = 0; i < count; i++) {
+          if (sparks.length >= SPARKS) sparks.shift();
+          var used = {}, slot = 0;
+          sparks.forEach(function (sp) { used[sp.slot] = 1; });
+          while (used[slot] && slot < SPARKS - 1) slot++;
+          var side = opts.side || (i % 2 ? 1 : -1);
+          sparks.push({ slot: slot, x0: from.x + (Math.random() - 0.5) * from.w, y0: from.y + sy + (Math.random() - 0.5) * from.h,
+            x1: to.x + (Math.random() - 0.5) * to.w, y1: to.y + sy + (Math.random() - 0.5) * to.h,
+            t0: nowS + i * (opts.stagger || 0.028), dur: opts.dur || 0.7, bend: side * (0.06 + Math.random() * 0.16), lift: opts.lift || 0,
+            font: (opts.font || baseFont) * (0.9 + Math.random() * 0.2) });
+        }
+        kick();
+      }
+      function centreOf(el, w, h) {
+        var r = el.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: w, h: h };
+      }
+      function updateSparks(nowS, motion) {
+        if (!dynData || !SPARK0) return false;
+        if (!sparks.length && !sparkDirty) return false;
+        var sy = window.scrollY;
+        for (var z = SPARK0; z < SPARK0 + SPARKS; z++) dynData[z * 4 + 2] = 0;
+        for (var i = sparks.length - 1; i >= 0; i--) {
+          var sp = sparks[i], u = (nowS - sp.t0) / sp.dur;
+          if (u >= 1 || !motion) { sparks.splice(i, 1); continue; }
+          if (u <= 0) continue;
+          var e = eio3(u), dx = sp.x1 - sp.x0, dy = sp.y1 - sp.y0, arc = Math.sin(Math.PI * e);
+          var o = (SPARK0 + sp.slot) * 4;
+          dynData[o] = sp.x0 + dx * e - dy * arc * sp.bend;
+          dynData[o + 1] = sp.y0 + dy * e + dx * arc * sp.bend - arc * sp.lift - sy;
+          dynData[o + 2] = 0.85 * sstep(0, 0.12, u) * (1 - sstep(0.55, 1, u));
+          dynData[o + 3] = sp.font * (1 - 0.2 * e);
+        }
+        gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
+        gl.bufferSubData(gl.ARRAY_BUFFER, SPARK0 * 16, dynData.subarray(SPARK0 * 4, (SPARK0 + SPARKS) * 4));
+        sparkDirty = sparks.length > 0;
+        return sparks.length > 0;
+      }
+
+      /* ---- seam tickers: where a paper section meets a dark one (not the red deadline band) ---- */
+      var seamEls = [], seamU = new Float32Array(8);
+      (function () {
+        var secs = Array.prototype.slice.call(document.querySelectorAll("main > section, body > footer"));
+        for (var i = 1; i < secs.length && seamEls.length < 2; i++) {
+          var a = secs[i - 1], b = secs[i];
+          if (a.classList.contains("deadline-radar") || b.classList.contains("deadline-radar")) continue;
+          if (a.classList.contains("on-dark") !== b.classList.contains("on-dark")) seamEls.push(b);
+        }
+      })();
+      function updateSeams(vh) {
+        var live = false;
+        for (var i = 0; i < 2; i++) {
+          var el = seamEls[i], q = i * 4;
+          seamU[q] = -1e4; seamU[q + 1] = 0; seamU[q + 2] = seamPitch; seamU[q + 3] = 0;
+          if (!el || !seamCount) continue;
+          var y = el.getBoundingClientRect().top;
+          if (y < -30 || y > vh + 30) continue;
+          seamU[q] = y; seamU[q + 1] = gutL; seamU[q + 3] = seamCount;
+          live = true;
+        }
+        return live;
+      }
+
+      /* ---- taps and touch ---- */
+      var tapSkip = "a, button, input, label, summary, select, textarea";
+      function inRect(el, x, y) {
+        if (!el || el.hidden) return false;
+        var r = el.getBoundingClientRect();
+        return r.width > 0 && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+      }
+      function procOn() { return procStage && procStage.offsetParent !== null; }
+      document.addEventListener("click", function (e) {
+        if (!ready || reduced || (e.target && e.target.closest && e.target.closest(tapSkip))) return;
+        var x = e.clientX, y = e.clientY;
+        if (inRect(hero, x, y) || (procOn() && inRect(procStage, x, y)) || inRect(finStage, x, y)) addRipple(x, y);
+      }, { passive: true });
+      var touching = false;
+      function touchStage(x, y) { return (procOn() && inRect(procStage, x, y)) || inRect(finStage, x, y); }
+      window.addEventListener("touchstart", function (e) {
+        var t = e.touches[0];
+        if (!ready || reduced || !t || e.touches.length > 1 || !touchStage(t.clientX, t.clientY)) return;
+        touching = true;
+        ptr[0] = ptrT[0] = t.clientX; ptr[1] = ptrT[1] = t.clientY; ptrT[2] = 1;
+        kick();
+      }, { passive: true });
+      window.addEventListener("touchmove", function (e) {
+        var t = e.touches[0];
+        if (!touching || !t) return;
+        ptrT[0] = t.clientX; ptrT[1] = t.clientY;
+      }, { passive: true });
+      function touchEnd(e) { if (touching && (!e.touches || !e.touches.length)) { touching = false; ptrT[2] = 0; kick(); } }
+      window.addEventListener("touchend", touchEnd, { passive: true });
+      window.addEventListener("touchcancel", touchEnd, { passive: true });
+
+      /* ---- stamps, the checklist and the call-back form ---- */
+      function onClassIn(el, cls, fn) {
+        if (!el || !window.MutationObserver) return;
+        var had = el.classList.contains(cls);
+        new MutationObserver(function () {
+          var has = el.classList.contains(cls);
+          if (has && !had) fn();
+          had = has;
+        }).observe(el, { attributes: true, attributeFilter: ["class"] });
+      }
+      var heroStamp = document.querySelector("[data-stamp]");
+      onClassIn(heroStamp, "is-in", function () { rippleAt(heroStamp, 280); });
+      var cbtStamp = document.querySelector("[data-cbt-stamp]"), cbt = document.querySelector("[data-cb-ticket]"), submitBox = null;
+      onClassIn(cbtStamp, "is-in", function () { rippleAt(cbtStamp, 280); });
+      document.addEventListener("submit", function (e) {
+        var b = e.target && e.target.querySelector && e.target.querySelector("[data-form-submit]");
+        if (b) { var r = b.getBoundingClientRect(), fr = e.target.getBoundingClientRect(); submitBox = { form: e.target, x: r.left + r.width / 2, dy: r.top + r.height / 2 - fr.top, w: r.width * 0.6, h: r.height * 0.4 }; }
+      }, { passive: true, capture: true });
+      if (cbt && cbtStamp && window.MutationObserver) {
+        new MutationObserver(function () {
+          if (cbt.hidden || !submitBox || reduced) return;
+          /* the ticket plays its rows, then the stamp lands: time the sparks to arrive with it */
+          var rowsN = cbt.querySelectorAll(".cbt__row").length, land = 140 + rowsN * 110 + 420 + 260;
+          var from = submitBox;
+          submitBox = null;
+          setTimeout(function () {
+            /* from where the send button sat in the form (the ticket has taken its place) */
+            var fr = from.form.getBoundingClientRect();
+            burst({ x: from.x, y: fr.top + Math.min(from.dy, fr.height - 24), w: from.w, h: from.h }, centreOf(cbtStamp, 28, 10), 14, { dur: 0.72, stagger: 0.012, lift: 90 });
+          }, Math.max(0, land - 720 - 90));
+        }).observe(cbt, { attributes: true, attributeFilter: ["hidden"] });
+      }
+      document.addEventListener("change", function (e) {
+        var inp = e.target;
+        if (!inp || !inp.checked || !inp.closest || !inp.closest("[data-prep-list]")) return;
+        var row = inp.closest(".prep-row"), boxEl = row && row.querySelector(".prep-row__box");
+        var prog = document.querySelector("[data-prep-progress] strong") || document.querySelector("[data-prep-progress]");
+        if (boxEl && prog) burst(centreOf(boxEl, 4, 4), centreOf(prog, 10, 4), 8, { dur: 0.7, stagger: 0.045, side: 1, font: baseFont * 0.95 });
+      }, { passive: true });
 
       /* ---- events ---- */
       window.addEventListener("scroll", kick, { passive: true });
@@ -7216,10 +7623,12 @@
       }, false);
 
       if (/fielddebug/.test(location.search)) {
+        /* verification only: hold the field's clock at a given performance.now() (null releases it) */
+        canvas.fieldFreeze = function (ms) { dbgNow = ms; lastNow = 0; kick(); };
         canvas.fieldDebug = function () {
           var out = [];
           for (var i = 0; i < heroCount; i++) out.push([dynData[i * 4], dynData[i * 4 + 1], dynData[i * 4 + 2], dynData[i * 4 + 3], instData[i * STRIDE + 6]]);
-          return { figs: out, font: H.font };
+          return { figs: out, font: H.font, introStart: introStart, sparkT0: sparks.length ? sparks[0].t0 : null, ripT0: rips.length ? rips[rips.length - 1].t0 : null, tI: (performance.now() - introStart) / 1000, introDur: introDur, rips: rips.length, sparks: sparks.length, winT: winT, seams: seamEls.length, seamCount: seamCount, signFont: signFont };
         };
       }
 
@@ -7240,6 +7649,7 @@
         }
         ready = true;
         t0 = introStart = performance.now();
+        try { sessionStorage.setItem("nicastroFieldIntro", "1"); } catch (err) { /* storage blocked */ }
         sizeCanvas();
         layout();
         setTimeout(measureFade, 1600);
