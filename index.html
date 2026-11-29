@@ -4830,7 +4830,7 @@
 
     @media (max-width: 600px) {
       .finale {
-        margin-top: 2.6rem;
+        margin-top: 1.9rem;
       }
 
       /* phones: the building is drawn large, edge to edge and about 54% of the screen tall, so the frame crops to the
@@ -5064,7 +5064,7 @@
     @media (max-width: 600px) {
       .section,
       .prep {
-        padding: 3.25rem 0;
+        padding: 2.4rem 0;
       }
 
       .section h2,
@@ -5174,7 +5174,8 @@
         flex-direction: column;
         align-items: stretch;
         gap: 0;
-        padding-top: 1.9rem;
+        padding-top: 1.5rem;
+        padding-bottom: 1.4rem;
       }
 
       .hero__copy {
@@ -5311,7 +5312,7 @@
 
       /* --- services --- */
       .service-row summary {
-        min-height: 80px;
+        min-height: 72px;
         scroll-margin-top: 0.25rem;
       }
 
@@ -5346,7 +5347,7 @@
       .standard__notes {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
-        margin-top: 2.2rem;
+        margin-top: 1.6rem;
         border-top: 0;
         border-bottom: 1px solid var(--rule-dark);
       }
@@ -5355,7 +5356,7 @@
         min-height: 0;
         border: 0;
         border-top: 1px solid var(--rule-dark);
-        padding: 0.95rem 0 1rem;
+        padding: 0.8rem 0 0.85rem;
       }
 
       .standard-note:not(.standard-note--lead) + .standard-note {
@@ -5376,7 +5377,7 @@
       }
 
       .process {
-        margin-top: 2.6rem;
+        margin-top: 1.9rem;
       }
 
       .process__head h3 {
@@ -5444,11 +5445,11 @@
       }
 
       .reviews__layout {
-        gap: 2rem;
+        gap: 1.5rem;
       }
 
       .review-feature {
-        padding: 0 0 2rem 1rem;
+        padding: 0 0 1.4rem 1rem;
       }
 
       .review-feature::before {
@@ -5460,7 +5461,7 @@
       }
 
       .review-feature figcaption {
-        margin-top: 1.5rem;
+        margin-top: 1.1rem;
       }
 
       .review-support {
@@ -5476,7 +5477,7 @@
       /* --- prep / checklist --- */
       .prep__head {
         gap: 1rem;
-        margin-bottom: 2rem;
+        margin-bottom: 1.4rem;
       }
 
       .prep-toggles {
@@ -5520,7 +5521,7 @@
 
       /* --- contact --- */
       .contact__layout {
-        gap: 2.5rem;
+        gap: 1.8rem;
       }
 
       .contact-list {
@@ -5563,7 +5564,7 @@
       .office-photos {
         grid-template-columns: 1fr 1fr;
         gap: 10px;
-        margin-top: 1.8rem;
+        margin-top: 1.3rem;
       }
 
       .office-photos img {
@@ -5838,6 +5839,7 @@
       .text-link,
       .footer__contact a,
       .footer__links a,
+      .footer__motion,
       .button,
       .form-note a {
         min-height: 44px;
@@ -9431,6 +9433,7 @@
       if (/fielddebug/.test(location.search)) {
         /* verification only: hold the field's clock at a given performance.now() (null releases it) */
         canvas.fieldFreeze = function (ms) { dbgNow = ms; lastNow = 0; kick(); };
+        canvas.fieldQuality = function (l) { setQuality(l); };
         canvas.fieldDebug = function () {
           var out = [];
           for (var i = 0; i < heroCount; i++) out.push([dynData[i * 4], dynData[i * 4 + 1], dynData[i * 4 + 2], dynData[i * 4 + 3], instData[i * STRIDE + 6]]);
