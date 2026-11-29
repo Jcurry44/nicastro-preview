@@ -3,7 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script>document.documentElement.classList.add("js");</script>
+  <!-- everything comes from this site except the call-back form's request to Formspree -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://formspree.io; form-action https://formspree.io; base-uri 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <script>
+    /* decided before first paint, so CSS lays the page out once: .js (script runs), .motion-off (the visitor paused
+       motion, or this visit fell back to the still presentation), .pin (the process scene pins on this screen) */
+    (function (d) {
+      var c = d.classList, paused = false, fq = null, saveData = false;
+      c.add("js");
+      try { paused = localStorage.getItem("nicastro-motion") === "off"; fq = sessionStorage.getItem("nicastro-fq"); } catch (e) { /* storage blocked */ }
+      var q = /[?&]fq=([0-2])/.exec(location.search);
+      if (q) fq = q[1];
+      var off = paused || fq === "2";
+      if (off) c.add("motion-off");
+      try { saveData = !!(navigator.connection && navigator.connection.saveData); } catch (e) { /* no connection info */ }
+      var mm = window.matchMedia;
+      if (mm && !off && !saveData && !mm("(prefers-reduced-motion: reduce)").matches && window.WebGLRenderingContext &&
+        window.CSS && CSS.supports && CSS.supports("overflow", "clip") &&
+        (mm("(min-width: 1081px) and (min-height: 640px)").matches || mm("(max-width: 1080px) and (min-height: 560px)").matches)) c.add("pin");
+      /* failsafe: if the page script never reaches its reveal set-up (an error, an old browser), the blocks show anyway */
+      d.ownerDocument.addEventListener("DOMContentLoaded", function () {
+        setTimeout(function () { if (!c.contains("reveal-ok")) c.add("reveal-fail"); }, 60);
+      });
+    })(document.documentElement);
+  </script>
   <title>Accountant in North Tonawanda, NY | Nicastro Accounting Services</title>
   <meta name="description" content="Accountant in North Tonawanda, NY. Tax preparation, bookkeeping and payroll for individuals and small businesses. Call (716) 264-4438." />
   <meta name="robots" content="noindex, nofollow" />
@@ -22,9 +46,8 @@
   <link rel="icon" href="assets/favicon.png" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
   <link rel="canonical" href="https://nicastroaccounting.com/" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/manrope-var.woff2" as="font" type="font/woff2" crossorigin />
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -52,6 +75,25 @@
     }
   </script>
   <style>
+    /* typefaces are served from this site (latin subset). Until they arrive the page paints at once in local faces
+       scaled to the same widths and line metrics, so the swap does not move the layout. */
+    @font-face { font-family: "Instrument Serif"; font-style: normal; font-weight: 400; font-display: swap; src: url("assets/fonts/instrument-serif.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; font-display: swap; src: url("assets/fonts/instrument-serif-italic.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: "Manrope"; font-style: normal; font-weight: 200 800; font-display: swap; src: url("assets/fonts/manrope-var.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("assets/fonts/plex-mono-400.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("assets/fonts/plex-mono-500.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    /* metric-matched stand-ins (measured against the web faces: average advance over the site's own copy, ascent, descent) */
+    @font-face { font-family: "Serif Fallback"; font-style: normal; font-weight: 400; src: local("Georgia"); size-adjust: 76.03%; ascent-override: 130.21%; descent-override: 40.77%; line-gap-override: 0%; }
+    @font-face { font-family: "Serif Fallback"; font-style: italic; font-weight: 400; src: local("Georgia Italic"), local("Georgia-Italic"); size-adjust: 78.48%; ascent-override: 126.15%; descent-override: 39.5%; line-gap-override: 0%; }
+    @font-face { font-family: "Serif Fallback 2"; font-style: normal; font-weight: 400; src: local("Times New Roman"), local("TimesNewRomanPSMT"); size-adjust: 82.21%; ascent-override: 120.42%; descent-override: 37.71%; line-gap-override: 0%; }
+    @font-face { font-family: "Serif Fallback 2"; font-style: italic; font-weight: 400; src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT"); size-adjust: 87.52%; ascent-override: 113.12%; descent-override: 35.42%; line-gap-override: 0%; }
+    @font-face { font-family: "Sans Fallback"; font-weight: 200 549; src: local("Segoe UI"), local("SegoeUI"); size-adjust: 101.75%; ascent-override: 105.16%; descent-override: 29.48%; line-gap-override: 0%; }
+    @font-face { font-family: "Sans Fallback"; font-weight: 550 900; src: local("Segoe UI Bold"), local("SegoeUI-Bold"); size-adjust: 100.04%; ascent-override: 106.96%; descent-override: 29.99%; line-gap-override: 0%; }
+    @font-face { font-family: "Sans Fallback 2"; font-weight: 200 549; src: local("Arial"), local("ArialMT"); size-adjust: 101.32%; ascent-override: 105.6%; descent-override: 29.61%; line-gap-override: 0%; }
+    @font-face { font-family: "Sans Fallback 2"; font-weight: 550 900; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 99.38%; ascent-override: 107.67%; descent-override: 30.19%; line-gap-override: 0%; }
+    @font-face { font-family: "Mono Fallback"; font-weight: 200 900; src: local("Consolas"); size-adjust: 109.13%; ascent-override: 94.38%; descent-override: 25.66%; line-gap-override: 0%; }
+    @font-face { font-family: "Mono Fallback 2"; font-weight: 200 900; src: local("Courier New"), local("CourierNewPSMT"); size-adjust: 99.98%; ascent-override: 103.02%; descent-override: 28%; line-gap-override: 0%; }
+
     :root {
       --ink: #071b26;
       --ink-soft: #12313f;
@@ -67,9 +109,9 @@
       --steel: #626b6f;
       --rule: rgba(0, 64, 96, 0.18);
       --rule-dark: rgba(242, 240, 233, 0.18);
-      --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
-      --sans: "Manrope", "Segoe UI", Arial, sans-serif;
-      --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+      --serif: "Instrument Serif", "Serif Fallback", "Serif Fallback 2", Georgia, "Times New Roman", serif;
+      --sans: "Manrope", "Sans Fallback", "Sans Fallback 2", "Segoe UI", Arial, sans-serif;
+      --mono: "IBM Plex Mono", "Mono Fallback", "Mono Fallback 2", "SFMono-Regular", Consolas, monospace;
       --container: 1240px;
       --nav-gutter: 32px;
       --label: 0.8125rem;
@@ -357,6 +399,11 @@
       transform: translateX(-102%);
       background: var(--signal);
       transition: transform 360ms var(--ease);
+    }
+
+    .hero__actions .button {
+      white-space: normal;
+      line-height: 1.25;
     }
 
     .button span,
@@ -1088,6 +1135,8 @@
 
     .service-row__body > div {
       grid-column: 2;
+      min-width: 0;
+      overflow-wrap: break-word;
     }
 
     .service-row__body p {
@@ -1109,6 +1158,8 @@
 
     .service-row__body li {
       position: relative;
+      min-width: 0;
+      overflow-wrap: anywhere;
       border-top: 1px solid var(--rule);
       padding: 0.8rem 0 0 1rem;
       color: var(--ink-soft);
@@ -1533,6 +1584,7 @@
 
     .text-link::after {
       content: "↗";
+      content: "↗" / "";
       color: var(--signal);
       font-size: 0.8rem;
       text-decoration: none;
@@ -1979,6 +2031,7 @@
 
     .contact-list a::after {
       content: "↗";
+      content: "↗" / "";
       color: #ffa3b2;
     }
 
@@ -2095,9 +2148,8 @@
     .field textarea {
       width: 100%;
       border: 0;
-      border-bottom: 1px solid rgba(242, 240, 233, 0.28);
+      border-bottom: 1px solid rgba(242, 240, 233, 0.56);
       border-radius: 0;
-      outline: 0;
       background: transparent;
       color: var(--paper);
       padding: 0.35rem 0 0.85rem;
@@ -2130,6 +2182,14 @@
     .field textarea:focus {
       border-color: #ff7589;
       box-shadow: 0 2px 0 #ff7589;
+      outline: 3px solid #ff5b73;
+      outline-offset: 4px;
+    }
+
+    .field input:focus:not(:focus-visible),
+    .field select:focus:not(:focus-visible),
+    .field textarea:focus:not(:focus-visible) {
+      outline: 0;
     }
 
     .form-submit {
@@ -2525,6 +2585,33 @@
       gap: 0.25rem;
     }
 
+    /* "Pause motion": reads as one of the footer links, but it is a button (it changes the page, it goes nowhere) */
+    .footer__motion {
+      display: inline-flex;
+      width: fit-content;
+      align-items: center;
+      min-height: 32px;
+      border: 0;
+      background: none;
+      padding: 0;
+      color: rgba(242, 240, 233, 0.78);
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      text-decoration: underline;
+      text-decoration-color: rgba(255, 117, 137, 0.5);
+      text-underline-offset: 0.25em;
+      cursor: pointer;
+    }
+
+    .footer__motion:hover {
+      color: var(--paper);
+    }
+
+    .footer__motion[hidden] {
+      display: none;
+    }
+
     .footer__legal {
       grid-column: 1 / -1;
       margin: 1.4rem 0 0;
@@ -2895,7 +2982,7 @@
     }
     .chip input:checked + span { background: #102a43; border-color: #102a43; color: #f7f1e3; }
     .chip input:focus-visible + span { outline: 2px solid #c0392b; outline-offset: 2px; }
-    .on-dark .chip span { border-color: rgba(242, 240, 233, 0.42); color: var(--paper); }
+    .on-dark .chip span { border-color: rgba(242, 240, 233, 0.56); color: var(--paper); }
     @media (hover: hover) { .on-dark .chip:hover span { border-color: rgba(242, 240, 233, 0.75); } }
     .on-dark .chip input:checked + span { background: #f2f0e9; border-color: #f2f0e9; color: #14232b; }
     .on-dark .chip input:focus-visible + span { outline-color: #ff7589; }
@@ -4088,6 +4175,52 @@
       }
     }
 
+    /* "Pause motion" (footer), or the still presentation chosen for a device too slow for the field: the same page as
+       reduced motion */
+    html.motion-off {
+      scroll-behavior: auto;
+    }
+
+    .motion-off *,
+    .motion-off *::before,
+    .motion-off *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.001ms !important;
+    }
+
+    .motion-off [data-reveal] {
+      opacity: 1;
+      transform: none;
+    }
+
+    .motion-off .process__rail::after {
+      animation: none !important;
+      transform: scaleX(1);
+    }
+
+    .motion-off .ledger-live__row,
+    .motion-off .cbt__row {
+      opacity: 1;
+      transform: none;
+    }
+
+    .motion-off .cbt__rule {
+      transform: scaleX(1);
+    }
+
+    .motion-off .radar__pulse::after {
+      animation: none;
+    }
+
+    /* failsafe: the page script stopped before it could reveal the blocks (set by the head script), so they simply show */
+    .reveal-fail [data-reveal],
+    .reveal-fail .ledger-live__row {
+      opacity: 1;
+      transform: none;
+    }
+
     /* landscape phones and short windows: the headline and the call button share the first screen.
        Selectors are one class heavier than the base rules so they win over the mobile pass, which has to stay the last block. */
     @media (max-height: 500px) and (orientation: landscape) {
@@ -4101,7 +4234,7 @@
     }
 
     /* ...and at tablet widths and below the hero copy reads in two columns: headline left, lead and call button right (the ledger drops below the fold) */
-    @media (max-width: 1080px) and (max-height: 500px) and (orientation: landscape) {
+    @media (min-width: 520px) and (max-width: 1080px) and (max-height: 500px) and (orientation: landscape) {
       .hero .hero__layout {
         grid-template-columns: minmax(0, 1fr);
         gap: 1.5rem;
@@ -4275,19 +4408,19 @@
       font-size: 0.86rem;
     }
 
-    /* --- pinned scene (desktop, motion allowed; JS adds .is-pinned) --- */
+    /* --- pinned scene (desktop, motion allowed; the head script adds html.pin) --- */
     @media (min-width: 1081px) {
-      .process.is-pinned {
+      .pin .process {
         height: 202vh;
         margin-top: 1rem;
       }
 
-      .standard:has(.process.is-pinned) {
+      .pin .standard {
         padding-top: clamp(4rem, 5vw, 4.75rem);
         padding-bottom: 1rem;
       }
 
-      .process.is-pinned .process__pin {
+      .pin .process .process__pin {
         position: sticky;
         top: 0;
         display: grid;
@@ -4299,21 +4432,21 @@
         padding: calc(var(--header-height) + 4vh) 0 4vh;
       }
 
-      .process.is-pinned .process__head {
+      .pin .process .process__head {
         display: block;
         grid-area: head;
       }
 
-      .process.is-pinned .process__head h3 {
+      .pin .process .process__head h3 {
         font-size: clamp(2.6rem, min(3.9vw, 6.4vh), 4rem);
       }
 
-      .process.is-pinned .process__head p {
+      .pin .process .process__head p {
         max-width: 400px;
         margin-top: 0.9rem;
       }
 
-      .process.is-pinned .process__stage {
+      .pin .process .process__stage {
         grid-area: stage;
         height: auto;
         min-height: 0;
@@ -4321,7 +4454,7 @@
         margin: 0;
       }
 
-      .process.is-pinned .process__rail {
+      .pin .process .process__rail {
         grid-area: rail;
         grid-template-columns: 1fr;
         align-content: start;
@@ -4329,7 +4462,7 @@
         padding: 0 0 0 1.75rem;
       }
 
-      .process.is-pinned .process__rail::before {
+      .pin .process .process__rail::before {
         top: 0;
         right: auto;
         bottom: 0;
@@ -4337,7 +4470,7 @@
         height: auto;
       }
 
-      .process.is-pinned .process__rail::after {
+      .pin .process .process__rail::after {
         top: 0;
         width: 2px;
         height: 100%;
@@ -4349,44 +4482,44 @@
 
       /* every step stays readable (titles 4.5:1 or better, text 3:1 or better); the step in play is marked by size,
          weight and a filled marker as well as by brightness */
-      .process.is-pinned .process-step {
+      .pin .process .process-step {
         padding: clamp(0.45rem, 1.3vh, 0.8rem) 1rem clamp(0.45rem, 1.3vh, 0.8rem) 0;
         cursor: pointer;
       }
 
-      .process.is-pinned .process-step h4 {
+      .pin .process .process-step h4 {
         color: rgba(242, 240, 233, 0.74);
       }
 
-      .process.is-pinned .process-step p {
+      .pin .process .process-step p {
         color: rgba(242, 240, 233, 0.6);
         transition: color 420ms var(--ease);
       }
 
-      .process.is-pinned .process-step.is-active h4 {
+      .pin .process .process-step.is-active h4 {
         color: var(--paper);
       }
 
-      .process.is-pinned .process-step.is-active p {
+      .pin .process .process-step.is-active p {
         color: rgba(242, 240, 233, 0.84);
       }
 
-      .process.is-pinned .process-step.is-active span {
+      .pin .process .process-step.is-active span {
         font-weight: 600;
       }
 
-      .process.is-pinned .process-step::before {
+      .pin .process .process-step::before {
         top: calc(clamp(0.45rem, 1.3vh, 0.8rem) + 0.22rem);
         left: calc(-1.75rem - 4px);
       }
 
-      .process.is-pinned .process-step.is-active::before {
+      .pin .process .process-step.is-active::before {
         border-color: var(--signal-soft);
         background: var(--signal-soft);
       }
 
       /* the active step carries the scene: its title steps up to the display serif */
-      .process.is-pinned .process-step h4 {
+      .pin .process .process-step h4 {
         margin-top: 0.35rem;
         font-family: var(--serif);
         font-size: 1.3rem;
@@ -4396,31 +4529,31 @@
         transition: font-size 460ms var(--ease);
       }
 
-      .process.is-pinned .process-step.is-active h4 {
+      .pin .process .process-step.is-active h4 {
         font-size: clamp(1.7rem, 3.4vh, 2.1rem);
       }
 
-      .process.is-pinned .process-step p {
+      .pin .process .process-step p {
         max-width: 36ch;
         margin-top: 0.3rem;
       }
 
-      .process.is-pinned .process-step:focus-visible {
+      .pin .process .process-step:focus-visible {
         outline-offset: 6px;
       }
     }
 
-    /* --- pinned scene on phones and tablets held upright (JS adds .is-pinned at 1080px and narrower when the window is
+    /* --- pinned scene on phones and tablets held upright (the head script adds html.pin at 1080px and narrower when the window is
        at least 560px tall). The heading scrolls in and away; then the stage holds the top of the screen under the
        header and the four steps play beneath it as captions, one at a time, over three short screens of scrolling.
-       Every selector carries .process.is-pinned, so these outrank the mobile compression pass that comes later. --- */
+       Every selector carries .pin .process, so these outrank the mobile compression pass that comes later. --- */
     @media (max-width: 1080px) {
-      .process.is-pinned {
+      .pin .process {
         height: calc(var(--pin-off, 0px) + 196vh);
         height: calc(var(--pin-off, 0px) + 100svh + 3 * 32svh);
       }
 
-      .process.is-pinned .process__pin {
+      .pin .process .process__pin {
         position: sticky;
         top: calc(var(--pin-off, 0px) * -1);
         display: grid;
@@ -4430,7 +4563,7 @@
         padding-bottom: 1.25rem;
       }
 
-      .js .process.is-pinned .process__stage {
+      .js.pin .process .process__stage {
         height: calc(48vh - var(--header-height));
         height: calc(48svh - var(--header-height));
         min-height: 220px;
@@ -4438,7 +4571,7 @@
         margin-top: 1.6rem;
       }
 
-      .process.is-pinned .process__rail {
+      .pin .process .process__rail {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
         grid-template-areas: "step";
@@ -4450,13 +4583,13 @@
         overflow: visible;
       }
 
-      .process.is-pinned .process__rail::before,
-      .process.is-pinned .process__rail::after,
-      .process.is-pinned .process-step::before {
+      .pin .process .process__rail::before,
+      .pin .process .process__rail::after,
+      .pin .process .process-step::before {
         display: none;
       }
 
-      .process.is-pinned .process-step {
+      .pin .process .process-step {
         grid-area: step;
         max-width: 38rem;
         border: 0;
@@ -4466,19 +4599,19 @@
         transition: opacity 380ms var(--ease), transform 380ms var(--ease);
       }
 
-      .process.is-pinned .process-step.is-active {
+      .pin .process .process-step.is-active {
         opacity: 1;
         transform: none;
       }
 
-      .process.is-pinned .process-step span {
+      .pin .process .process-step span {
         color: #ff8a9b;
         font-size: 0.875rem;
         font-weight: 600;
         letter-spacing: 0.08em;
       }
 
-      .process.is-pinned .process-step h4 {
+      .pin .process .process-step h4 {
         margin: 0.5rem 0 0;
         color: var(--paper);
         font-family: var(--serif);
@@ -4488,7 +4621,7 @@
         line-height: 1.02;
       }
 
-      .process.is-pinned .process-step p {
+      .pin .process .process-step p {
         max-width: 34rem;
         margin-top: 0.7rem;
         color: rgba(242, 240, 233, 0.82);
@@ -4497,13 +4630,13 @@
       }
 
       /* four ticks: the bar fills as the scene runs through its step; the step in play has the thicker bar and a bright number */
-      .process.is-pinned .process__ticks {
+      .pin .process .process__ticks {
         display: flex;
         gap: 0.6rem;
         margin-top: 0.5rem;
       }
 
-      .process.is-pinned .process__ticks[hidden] {
+      .pin .process .process__ticks[hidden] {
         display: none;
       }
 
@@ -4556,13 +4689,19 @@
       }
     }
 
-    /* phones: the dock sits over the bottom of the screen, so the ticks stop above it */
+    /* phones: the dock sits over the bottom of the screen, so the ticks stop above it; the scene plays over three
+       quarter-screens of scrolling */
     @media (max-width: 600px) {
-      .process.is-pinned .process__pin {
+      .pin .process {
+        height: calc(var(--pin-off, 0px) + 172vh);
+        height: calc(var(--pin-off, 0px) + 100svh + 3 * 24svh);
+      }
+
+      .pin .process .process__pin {
         padding-bottom: 76px;
       }
 
-      .js .process.is-pinned .process__stage {
+      .js.pin .process .process__stage {
         margin-top: 1.2rem;
       }
     }
@@ -4584,22 +4723,22 @@
         padding-top: 0.35rem;
       }
 
-      .process:not(.is-pinned) .process__rail {
+      :where(html:not(.pin)) .process.process .process__rail {
         margin-top: 0.9rem;
         padding-top: 0.4rem;
       }
     }
 
     @media (max-width: 1080px) {
-      .process:not(.is-pinned) .process-step h4 {
+      :where(html:not(.pin)) .process.process .process-step h4 {
         transition: color 300ms ease;
       }
 
-      .process:not(.is-pinned) .process-step.is-active span {
+      :where(html:not(.pin)) .process.process .process-step.is-active span {
         font-weight: 600;
       }
 
-      .process:not(.is-pinned) .process-step.is-active h4 {
+      :where(html:not(.pin)) .process.process .process-step.is-active h4 {
         color: var(--paper);
         text-decoration: underline;
         text-decoration-color: var(--signal-soft);
@@ -4694,12 +4833,12 @@
         margin-top: 2.6rem;
       }
 
-      /* phones: the building is drawn large, edge to edge and about 62% of the screen tall, so the frame crops to the
+      /* phones: the building is drawn large, edge to edge and about 54% of the screen tall, so the frame crops to the
          tower and the near wings, the sign's letters stand 12px or taller and the tower's figures can be read */
       .finale__stage {
         width: auto;
-        height: 62vh;
-        height: 62svh;
+        height: 54vh;
+        height: 54svh;
         min-height: 360px;
         margin-inline: -14px;
         aspect-ratio: auto;
@@ -4728,6 +4867,195 @@
         bottom: 4%;
         padding: 0.5rem 0.75rem;
         font-size: 0.68rem;
+      }
+    }
+
+
+    /* ---- desktop pin: each step title is a button that plays the scene to it; the whole card is its target ---- */
+    .process-step__go {
+      margin: 0;
+      border: 0;
+      background: none;
+      padding: 0;
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    @media (min-width: 1081px) {
+      .pin .process .process-step {
+        position: relative;
+      }
+
+      .pin .process .process-step__go::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
+
+      .pin .process .process-step__go:focus-visible {
+        outline: 3px solid #ff5b73;
+        outline-offset: 6px;
+      }
+    }
+
+    /* ---- Windows contrast themes: chosen chips and toggles show it by system colours and a tick, not by tint ---- */
+    @media (forced-colors: active) {
+      .chip input:checked + span,
+      .on-dark .chip input:checked + span,
+      .ptoggle input:checked + span {
+        forced-color-adjust: none;
+        border-color: Highlight;
+        background: Highlight;
+        color: HighlightText;
+      }
+
+      .chip input:checked + span::before {
+        content: "\2713\00a0";
+      }
+
+      .ptoggle span::before {
+        border-color: CanvasText;
+      }
+
+      .ptoggle input:checked + span::before {
+        forced-color-adjust: none;
+        content: "\2713";
+        width: auto;
+        height: auto;
+        border: 0;
+        background: none;
+        color: HighlightText;
+        line-height: 1;
+      }
+
+      .chip input:focus-visible + span,
+      .ptoggle input:focus-visible + span {
+        outline: 3px solid CanvasText;
+      }
+
+      .ledger-stamp,
+      .button--signal {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    /* ---- more contrast asked for: stronger rules and borders, no see-through text ---- */
+    @media (prefers-contrast: more) {
+      :root {
+        --rule: rgba(0, 64, 96, 0.62);
+        --rule-dark: rgba(242, 240, 233, 0.62);
+        --steel: #3f474b;
+      }
+
+      .contact-list address,
+      .contact__lead,
+      .finale__caption address,
+      .footer__contact,
+      .footer__inner a,
+      .footer__motion,
+      .people__note,
+      .pin .process .process-step h4,
+      .pin .process .process-step p,
+      .process-step p,
+      .process__head p,
+      .process__tick,
+      .pstage__label,
+      .standard-note p,
+      .standard__aside p,
+      .form-heading span,
+      .field > label,
+      .field .label-line,
+      .field .opt {
+        color: var(--paper);
+      }
+
+      .field input,
+      .field select,
+      .field textarea {
+        border-bottom-color: var(--paper);
+      }
+
+      .field input::placeholder,
+      .field textarea::placeholder {
+        color: rgba(242, 240, 233, 0.85);
+      }
+
+      .on-dark .chip span {
+        border-color: var(--paper);
+      }
+
+      .ptoggle span,
+      .button--line {
+        border-color: var(--navy);
+      }
+    }
+
+    /* ---- small and zoomed windows (shorter than about 420px, or very narrow and short: what 400% zoom looks like):
+       the header scrolls away with the page and the phone's call bar becomes a slim bar at the end of the page, so
+       fixed chrome never takes the window. Ordinary phones, a 320px-wide one included, keep the fixed call bar. ---- */
+    @media (max-height: 420px), (max-width: 340px) and (max-height: 520px) {
+      html {
+        scroll-padding-top: 1rem;
+      }
+
+      .site-header {
+        position: relative;
+      }
+
+      .mobile-contact {
+        position: relative;
+        right: auto;
+        bottom: auto;
+        left: auto;
+        min-height: 44px;
+        border-right: 0;
+        border-left: 0;
+        box-shadow: none;
+        backdrop-filter: none;
+      }
+
+      .footer {
+        padding-bottom: 0;
+      }
+    }
+
+    /* ---- large text (the browser's text size at about 150% or more on a phone): the em-based query widens with the
+       text size, so it never fires at ordinary settings. The header drops its Portal box (the menu and the hero keep the
+       portal link) and the hero ledger stacks each label over its amount. ---- */
+    @media (max-width: 19.9em) {
+      .nav__portal {
+        display: none;
+      }
+
+      .hero .ledger-live .ledger-live__row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.1rem;
+        padding: 0.3rem 0;
+      }
+
+      .hero .ledger-live__amt {
+        justify-self: end;
+      }
+
+      .button,
+      .service-note__text a {
+        white-space: normal;
+      }
+
+      .prep .prep-toggles,
+      .reviews .reviews__layout,
+      .reviews .rating-rail {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .ptoggle span,
+      .rating-rail p,
+      .review-feature blockquote,
+      .review-support p {
+        overflow-wrap: anywhere;
       }
     }
 
@@ -5537,7 +5865,7 @@
     <nav class="container nav" aria-label="Primary navigation">
       <a class="brand" href="#top" aria-label="Nicastro Accounting Services home">
         <span class="brand__mark" aria-hidden="true">
-          <img src="assets/nicastro-logo.jpg" alt="" width="710" height="150" />
+          <img src="assets/nicastro-mark.jpg" alt="" width="88" height="88" />
         </span>
         <span class="brand__type">
           <strong>Nicastro</strong>
@@ -5550,7 +5878,7 @@
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 3.5h3.2l1.4 3.8-2 1.6a11.5 11.5 0 0 0 4 4l1.6-2 3.8 1.4v3.2a1.5 1.5 0 0 1-1.6 1.5C8.6 16.5 3.5 11.4 3 5.1a1.5 1.5 0 0 1 1.5-1.6Z" /></svg>
           <span class="nav__call-num">Call (716) 264-4438</span>
         </a>
-        <a class="nav__portal" href="https://nicastro.taxdome.com/" target="_blank" rel="noreferrer">Portal<span aria-hidden="true"> ↗</span></a>
+        <a class="nav__portal" href="https://nicastro.taxdome.com/" target="_blank" rel="noreferrer">Portal<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a>
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-menu" aria-label="Menu" data-menu-toggle>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16" /><path d="M4 16h16" /></svg>
         </button>
@@ -5561,7 +5889,7 @@
         <a href="#standard">Why Nicastro</a>
         <a href="#reviews">Reviews</a>
         <a href="#contact">Contact</a>
-        <a href="https://nicastro.taxdome.com/" target="_blank" rel="noreferrer">Client portal<span aria-hidden="true"> ↗</span></a>
+        <a href="https://nicastro.taxdome.com/" target="_blank" rel="noreferrer">Client portal<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a>
         <a class="nav__menu-cb" href="#callback">Request a call</a>
         <a class="nav__menu-call" href="tel:+17162644438">
           <span>Call (716) 264-4438</span>
@@ -5609,7 +5937,7 @@
             <div class="hero__micro">
               <span>Individuals + small businesses</span>
               <a href="tel:+17162644438">(716) 264-4438</a>
-              <a href="https://nicastro.taxdome.com/" target="_blank" rel="noreferrer">Existing client? Portal ↗</a>
+              <a href="https://nicastro.taxdome.com/" target="_blank" rel="noreferrer">Existing client? Portal<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a>
             </div>
           </div>
 
@@ -5650,14 +5978,14 @@
           </div>
         </div>
 
-        <div class="hero__proof" aria-label="Practice highlights">
+        <div class="hero__proof" role="group" aria-label="Practice highlights">
           <div class="proof">
             <span class="proof__label">Google rating</span>
-            <a href="https://search.google.com/local/reviews?placeid=ChIJX9-w7WNy04kRrgGGvOz3Da4" target="_blank" rel="noreferrer">5.0 · 9 Google reviews</a>
+            <a href="https://search.google.com/local/reviews?placeid=ChIJX9-w7WNy04kRrgGGvOz3Da4" target="_blank" rel="noreferrer">5.0 · 9 Google reviews<span class="sr-only"> (opens in a new tab)</span></a>
           </div>
           <div class="proof">
             <span class="proof__label">Our office</span>
-            <a href="https://www.google.com/maps/place/?q=place_id:ChIJX9-w7WNy04kRrgGGvOz3Da4" target="_blank" rel="noreferrer">908 Niagara Falls Blvd · North Tonawanda</a>
+            <a href="https://www.google.com/maps/place/?q=place_id:ChIJX9-w7WNy04kRrgGGvOz3Da4" target="_blank" rel="noreferrer">908 Niagara Falls Blvd · North Tonawanda<span class="sr-only"> (opens in a new tab)</span></a>
           </div>
           <div class="proof">
             <span class="proof__label">What we do</span>
@@ -5795,7 +6123,7 @@
           </article>
         </div>
 
-        <div class="process" id="process" aria-labelledby="process-title" data-process>
+        <div class="process" id="process" role="group" aria-labelledby="process-title" data-process>
           <div class="process__pin">
           <div class="process__head">
             <h3 id="process-title">From scattered to <em>settled.</em></h3>
@@ -5834,13 +6162,23 @@
           </div>
           </div>
         </div>
+        <script>
+          /* phones and tablets: the pinned scene's height includes its heading, measured here so the page below it lays out
+             once, before first paint (a deep link to a later section lands and stays put) */
+          (function () {
+            var d = document.documentElement, p = document.getElementById("process");
+            if (!p || !d.classList.contains("pin") || !window.matchMedia("(max-width: 1080px)").matches) return;
+            var s = p.querySelector("[data-process-stage]"), h = document.querySelector("[data-header]");
+            p.style.setProperty("--pin-off", Math.max(0, s.offsetTop - (h ? h.offsetHeight : 70) - 8) + "px");
+          })();
+        </script>
       </div>
     </section>
 
     <section class="section reviews" id="reviews" aria-labelledby="reviews-title">
       <h2 class="sr-only" id="reviews-title">What clients say</h2>
       <div class="container reviews__layout">
-        <aside class="rating-rail" data-reveal aria-label="Public review rating">
+        <div class="rating-rail" data-reveal role="group" aria-label="Public review rating">
           <p class="section-index">03 / Reviews</p>
           <div class="rating-rail__score">5.0</div>
           <div class="rating-rail__stars" role="img" aria-label="Rated 5.0 out of 5 from 9 Google reviews">
@@ -5852,9 +6190,9 @@
           </div>
           <p>Average of 9 public Google reviews, as of Nov 2026.</p>
           <div class="rating-rail__links">
-            <a class="text-link" href="https://search.google.com/local/reviews?placeid=ChIJX9-w7WNy04kRrgGGvOz3Da4" target="_blank" rel="noreferrer">Read Google reviews</a>
+            <a class="text-link" href="https://search.google.com/local/reviews?placeid=ChIJX9-w7WNy04kRrgGGvOz3Da4" target="_blank" rel="noreferrer">Read Google reviews<span class="sr-only"> (opens in a new tab)</span></a>
           </div>
-        </aside>
+        </div>
 
         <div class="reviews__quotes">
           <figure class="review-feature" data-reveal>
@@ -5885,7 +6223,7 @@
           </div>
           <div>
             <p>It does not need to be perfect. The first useful step is getting the right documents, questions, and deadlines on the table.</p>
-            <a class="text-link" href="https://nicastro.taxdome.com/" target="_blank" rel="noreferrer">Already a client? Send files via the secure portal</a>
+            <a class="text-link" href="https://nicastro.taxdome.com/" target="_blank" rel="noreferrer">Already a client? Send files via the secure portal<span class="sr-only"> (opens in a new tab)</span></a>
           </div>
         </div>
 
@@ -5925,6 +6263,7 @@
 
           <div class="prep-actions">
             <p class="prep-progress" data-prep-progress aria-live="polite"></p>
+            <p class="sr-only" aria-live="polite" data-prep-say></p>
             <div class="prep-actions__buttons">
               <button class="button button--line button--small" type="button" data-prep-print><span>Print checklist</span></button>
               <button class="button button--line button--small" type="button" data-prep-copy><span>Copy list</span></button>
@@ -5943,9 +6282,9 @@
           <p class="contact__lead">Tell us what is in front of you. We will help you find the right next step for taxes, books, payroll, or advisory support.</p>
         </div>
 
-        <form class="contact-form" id="callback" action="https://formspree.io/f/mrpzbeny" method="POST" novalidate data-contact-form data-reveal>
+        <form class="contact-form" id="callback" action="https://formspree.io/f/mrpzbeny" method="POST" aria-labelledby="form-title" data-contact-form data-reveal>
           <div class="form-heading">
-            <h3 data-form-title>Prefer we call you?</h3>
+            <h3 id="form-title" data-form-title>Prefer we call you?</h3>
             <span data-form-sub>Thirty seconds. Tell us what you need and the office calls you.</span>
           </div>
 
@@ -6006,6 +6345,8 @@
             <span class="form-error__glyph" aria-hidden="true">!</span>
             <span data-form-error-text></span>
           </p>
+
+          <p class="sr-only" role="status" data-form-status></p>
 
           <div class="form-submit">
             <p class="form-bring" data-form-bring hidden>We&rsquo;ll include your checklist so far.</p>
@@ -6092,7 +6433,7 @@
             </a>
             <a href="https://nicastro.taxdome.com/" target="_blank" rel="noreferrer">
               <small>Portal</small>
-              <span>Secure portal for existing clients</span>
+              <span>Secure portal for existing clients</span><span class="sr-only"> (opens in a new tab)</span>
             </a>
             <address>
               <small>Office</small>
@@ -6116,7 +6457,7 @@
         <div class="finale__caption">
           <h3>You'll find us in the Wurlitzer Building.</h3>
           <address>908 Niagara Falls Blvd, Ste 104<br />North Tonawanda, NY 14120</address>
-          <a class="text-link" href="https://www.google.com/maps/place/?q=place_id:ChIJX9-w7WNy04kRrgGGvOz3Da4" target="_blank" rel="noreferrer">Get directions in Google Maps</a>
+          <a class="text-link" href="https://www.google.com/maps/place/?q=place_id:ChIJX9-w7WNy04kRrgGGvOz3Da4" target="_blank" rel="noreferrer">Get directions in Google Maps<span class="sr-only"> (opens in a new tab)</span></a>
         </div>
       </div>
     </section>
@@ -6124,24 +6465,25 @@
 
   <footer class="footer on-dark">
     <div class="container footer__inner">
-      <div class="footer__brand"><span class="footer__mark" aria-hidden="true"><img src="assets/nicastro-logo.jpg" alt="" width="710" height="150" loading="lazy" decoding="async" /></span>Nicastro Accounting Services</div>
+      <div class="footer__brand"><span class="footer__mark" aria-hidden="true"><img src="assets/nicastro-mark.jpg" alt="" width="88" height="88" loading="lazy" decoding="async" /></span>Nicastro Accounting Services</div>
       <address class="footer__contact">
         <span>908 Niagara Falls Blvd Ste 104<br />North Tonawanda, NY 14120</span>
         <a href="tel:+17162644438">(716) 264-4438</a>
         <a href="mailto:admin@nicacct.com">admin@nicacct.com</a>
       </address>
       <nav class="footer__links" aria-label="More from Nicastro">
-        <a href="https://nicastro.taxdome.com/" target="_blank" rel="noreferrer">Client portal ↗</a>
-        <a href="https://www.facebook.com/profile.php?id=100057512377434" target="_blank" rel="noreferrer">Facebook ↗</a>
+        <a href="https://nicastro.taxdome.com/" target="_blank" rel="noreferrer">Client portal<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+        <a href="https://www.facebook.com/profile.php?id=100057512377434" target="_blank" rel="noreferrer">Facebook<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a>
         <a href="privacy/">Privacy</a>
+        <button class="footer__motion" type="button" data-motion-toggle hidden><span>Pause motion</span></button>
       </nav>
       <p class="footer__legal">© <span data-year>2026</span> Nicastro Accounting Services</p>
     </div>
   </footer>
 
-  <div class="mobile-contact" aria-label="Quick contact">
+  <nav class="mobile-contact" aria-label="Quick contact">
     <a href="tel:+17162644438"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 3.5h3.2l1.4 3.8-2 1.6a11.5 11.5 0 0 0 4 4l1.6-2 3.8 1.4v3.2a1.5 1.5 0 0 1-1.6 1.5C8.6 16.5 3.5 11.4 3 5.1a1.5 1.5 0 0 1 1.5-1.6Z" /></svg><span>Call (716) 264-4438</span></a>
-  </div>
+  </nav>
 
   <script>
     (function () {
@@ -6149,7 +6491,12 @@
       var progress = document.querySelector(".scroll-progress");
       var menuButton = document.querySelector("[data-menu-toggle]");
       var menuLinks = document.querySelectorAll("#primary-menu a");
-      var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var docEl = document.documentElement;
+      var reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      // reduced motion: the system setting, or the page's own "Pause motion" (html.motion-off). Read at load for the
+      // one-time set-up and again at the moment of use for everything that can happen later.
+      function motionReduced() { return reducedMq.matches || docEl.classList.contains("motion-off"); }
+      var reducedMotion = motionReduced();
       var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
       var cssScrollProgress = window.CSS && CSS.supports && CSS.supports("animation-timeline: scroll(root)");
       var mobileMq = window.matchMedia("(max-width: 600px)");
@@ -6157,6 +6504,7 @@
       // Smooth scrolling is armed only after load, so a cold /#hash lands exactly instead of animating through a still-shifting layout
       if (!reducedMotion) {
         var armSmooth = function () {
+          if (motionReduced()) return;
           requestAnimationFrame(function () { document.documentElement.classList.add("is-smooth"); });
         };
         if (document.readyState === "complete") armSmooth();
@@ -6193,14 +6541,14 @@
 
       // a service opens and closes over a quarter second. Rows open independently, so only what sits below the
       // tapped row moves; nothing above it shifts under the pointer.
-      if (!reducedMotion && Element.prototype.animate) {
+      if (Element.prototype.animate) {
         serviceRows.forEach(function (row) {
           var summary = row.querySelector("summary");
           var body = row.querySelector(".service-row__body");
           var anim = null, closing = false;
           if (!summary || !body) return;
           summary.addEventListener("click", function (event) {
-            if (printing) return;
+            if (printing || (motionReduced() && !anim)) return;
             event.preventDefault();
             var opening = !row.open || closing;
             if (anim) { anim.cancel(); anim = null; }
@@ -6221,10 +6569,19 @@
         });
       }
 
+      // each part of the page sets itself up on its own: one that fails is reported and the rest carry on
+      function safe(fn) {
+        try { fn(); } catch (err) { if (window.console && console.error) console.error(err); }
+      }
+
       function easeOut(p) { return 1 - Math.pow(1 - p, 3); }
 
+      var finishLedger = null;
+
+      // one formatter for the whole visit (the ledger count-up formats on every frame)
+      var centsFmt = window.Intl && Intl.NumberFormat ? new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : null;
       function fmtCents(cents) {
-        return (cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return centsFmt ? centsFmt.format(cents / 100) : (cents / 100).toFixed(2);
       }
 
       function tween(duration, onFrame, onDone) {
@@ -6308,6 +6665,9 @@
       if (desktopMq.addEventListener) desktopMq.addEventListener("change", syncMenuToViewport);
       else if (desktopMq.addListener) desktopMq.addListener(syncMenuToViewport);
 
+      // a block fades up once its top is well inside the window (a pixel band, not a share of the block, so a very tall
+      // block reveals as surely as a short one). The head script's failsafe shows every block if this never runs.
+      var rail = document.querySelector("[data-process-rail]");
       if (!reducedMotion && "IntersectionObserver" in window) {
         var revealObserver = new IntersectionObserver(function (entries, observer) {
           entries.forEach(function (entry) {
@@ -6316,28 +6676,30 @@
               observer.unobserve(entry.target);
             }
           });
-        }, { threshold: 0.14 });
+        }, { rootMargin: "0px 0px -12% 0px" });
 
         document.querySelectorAll("[data-reveal]").forEach(function (element) {
           revealObserver.observe(element);
         });
 
-        var rail = document.querySelector("[data-process-rail]");
-        var railObserver = new IntersectionObserver(function (entries, observer) {
-          if (entries[0].isIntersecting) {
-            rail.classList.add("is-visible");
-            observer.disconnect();
-          }
-        }, { threshold: 0.35 });
-        railObserver.observe(rail);
+        if (rail) {
+          var railObserver = new IntersectionObserver(function (entries, observer) {
+            if (entries[0].isIntersecting) {
+              rail.classList.add("is-visible");
+              observer.disconnect();
+            }
+          }, { threshold: 0.35 });
+          railObserver.observe(rail);
+        }
       } else {
         document.querySelectorAll("[data-reveal]").forEach(function (element) {
           element.classList.add("is-visible");
         });
-        document.querySelector("[data-process-rail]").classList.add("is-visible");
+        if (rail) rail.classList.add("is-visible");
       }
+      docEl.classList.add("reveal-ok");
 
-      (function initLedger() {
+      safe(function initLedger() {
         var box = document.querySelector("[data-ledger]");
         if (!box) return;
         // phones show a compact ledger (three rows and the difference): only the rows on show count, and the third
@@ -6354,8 +6716,10 @@
         var caret = box.querySelector("[data-caret]");
         var stamp = document.querySelector("[data-stamp]");
         var debit = targets[0];
+        var done = false;
 
-        if (reducedMotion) {
+        function finish() {
+          done = true;
           rows.forEach(function (row) { row.classList.add("is-on"); });
           diffRow.classList.add("is-on");
           amts.forEach(function (el, i) { el.textContent = fmtCents(targets[i]); });
@@ -6363,6 +6727,11 @@
           diffRow.classList.add("is-zero");
           rule.classList.add("is-in");
           stamp.classList.add("is-in");
+        }
+        finishLedger = finish;
+
+        if (reducedMotion) {
+          finish();
           return;
         }
 
@@ -6370,6 +6739,7 @@
         amts.forEach(function (el) { el.textContent = fmtCents(0); });
 
         function runRow(i) {
+          if (done) return;
           if (i >= amts.length) {
             diffRow.classList.add("is-zero");
             rule.classList.add("is-in");
@@ -6383,10 +6753,12 @@
           var creditsBefore = 0;
           for (var j = 1; j < i; j++) creditsBefore += targets[j];
           tween(620, function (eased) {
+            if (done) return;
             var val = Math.round(targets[i] * eased);
             amts[i].textContent = fmtCents(val);
             diffEl.textContent = fmtCents(i === 0 ? val : debit - creditsBefore - val);
           }, function () {
+            if (done) return;
             amts[i].textContent = fmtCents(targets[i]);
             setTimeout(function () { runRow(i + 1); }, 150);
           });
@@ -6411,9 +6783,9 @@
         } else {
           setTimeout(start, 500);
         }
-      })();
+      });
 
-      (function initRadar() {
+      safe(function initRadar() {
         var titleEl = document.querySelector("[data-radar-title]");
         if (!titleEl) return;
         var dateEl = document.querySelector("[data-radar-date]");
@@ -6518,9 +6890,9 @@
         clockEl.innerHTML = daysAway === 0
           ? "<span>Today</span>"
           : "<span>" + daysAway + "<small>" + (daysAway === 1 ? "day" : "days") + "</small></span>";
-      })();
+      });
 
-      (function initFx() {
+      safe(function initFx() {
         if (reducedMotion || !("IntersectionObserver" in window)) return;
 
         var stars = document.querySelector(".rating-rail__stars");
@@ -6528,16 +6900,6 @@
           stars.classList.add("is-primed");
           Array.prototype.forEach.call(stars.children, function (star, i) {
             star.style.transitionDelay = (i * 90) + "ms";
-          });
-        }
-
-        function rollDecimal(el) {
-          var target = parseFloat(el.getAttribute("data-roll-to"));
-          var dec = parseInt(el.getAttribute("data-roll-dec") || "0", 10);
-          tween(850, function (eased) {
-            el.textContent = (target * eased).toFixed(dec);
-          }, function () {
-            el.textContent = target.toFixed(dec);
           });
         }
 
@@ -6559,19 +6921,18 @@
             if (!entry.isIntersecting) return;
             observer.unobserve(entry.target);
             var el = entry.target;
-            if (el.hasAttribute("data-roll-to")) rollDecimal(el);
-            else if (el.classList.contains("section-index")) rollIndex(el);
+            if (el.classList.contains("section-index")) rollIndex(el);
             else if (el.classList.contains("rating-rail__stars")) el.classList.add("is-lit");
           });
         }, { threshold: 0.6 });
 
-        document.querySelectorAll("[data-roll-to], .section-index").forEach(function (el) {
+        document.querySelectorAll(".section-index").forEach(function (el) {
           fxObserver.observe(el);
         });
         if (stars) fxObserver.observe(stars);
-      })();
+      });
 
-      (function initPrep() {
+      safe(function initPrep() {
         var root = document.querySelector("[data-prep]");
         if (!root) return;
         var listEl = root.querySelector("[data-prep-list]");
@@ -6582,6 +6943,13 @@
         var mailLink = root.querySelector("[data-prep-mail]");
         var canShare = typeof navigator.share === "function";
         var bringNote = document.querySelector("[data-form-bring]");
+        var sayEl = root.querySelector("[data-prep-say]");
+        // a polite announcement for screen readers (the button labels change for sighted visitors)
+        function announce(text) {
+          if (!sayEl) return;
+          sayEl.textContent = "";
+          setTimeout(function () { sayEl.textContent = text; }, 60);
+        }
         mailLink.querySelector("span").textContent = canShare ? "Share the list" : "Open in my email";
         if (canShare) mailLink.setAttribute("role", "button");
 
@@ -6695,7 +7063,9 @@
           if (mailLink.getAttribute("aria-disabled") === "true") { event.preventDefault(); return; }
           if (!canShare) return;
           event.preventDefault();
-          navigator.share({ title: "My Nicastro checklist", text: checklistText(activeItems()) }).catch(function () { /* share sheet closed */ });
+          navigator.share({ title: "My Nicastro checklist", text: checklistText(activeItems()) }).then(function () {
+            announce("List shared.");
+          }, function () { /* share sheet closed */ });
         });
 
         function render() {
@@ -6749,17 +7119,20 @@
             label.textContent = message;
             setTimeout(function () { label.textContent = "Copy list"; }, ms);
           }
-          function flash() { say("Copied ✓", 1600); }
+          function flash() { say("Copied ✓", 1600); announce("Checklist copied. You can paste it into a note or a message."); }
           function legacyCopy() {
+            // kept off screen and read-only, so selecting it neither scrolls the page nor opens a keyboard
             var scratch = document.createElement("textarea");
             scratch.value = text;
+            scratch.setAttribute("readonly", "");
+            scratch.style.cssText = "position:fixed;top:0;left:-9999px;opacity:0;";
             document.body.appendChild(scratch);
             scratch.select();
             var ok = false;
             try { ok = document.execCommand("copy"); } catch (err) { /* unsupported */ }
             document.body.removeChild(scratch);
             if (ok) flash();
-            else say("Couldn\u2019t copy", 2400);
+            else { say("Couldn\u2019t copy", 2400); announce("The checklist could not be copied here. Try Print checklist or the email button."); }
           }
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(text).then(flash, legacyCopy);
@@ -6768,21 +7141,34 @@
           }
         });
 
+        // some in-app browsers ignore window.print(): if no print starts, say so
+        var printStarted = false;
+        window.addEventListener("beforeprint", function () { printStarted = true; });
         printBtn.addEventListener("click", function () {
+          printStarted = false;
           document.body.classList.add("print-checklist");
-          window.print();
+          try { window.print(); } catch (err) { /* blocked */ }
+          setTimeout(function () {
+            if (printStarted) return;
+            document.body.classList.remove("print-checklist");
+            var label = printBtn.querySelector("span");
+            label.textContent = "Can\u2019t print here";
+            setTimeout(function () { label.textContent = "Print checklist"; }, 2600);
+            announce("Printing is not available in this browser. Copy the list or send it by email instead.");
+          }, 900);
         });
         window.addEventListener("afterprint", function () {
           document.body.classList.remove("print-checklist");
         });
 
         render();
-      })();
+      });
 
       // buttons lean a little toward a mouse pointer
       if (!reducedMotion && finePointer) {
         document.querySelectorAll(".button").forEach(function (el) {
           el.addEventListener("mousemove", function (event) {
+            if (motionReduced()) { el.style.transform = ""; return; }
             var rect = el.getBoundingClientRect();
             var dx = event.clientX - (rect.left + rect.width / 2);
             var dy = event.clientY - (rect.top + rect.height / 2);
@@ -6797,10 +7183,12 @@
       var FORM_ENDPOINT = "https://formspree.io/f/mrpzbeny";
       var FORM_TIMEOUT = 12000;
 
-      (function initCallbackForm() {
+      safe(function initCallbackForm() {
         var form = document.querySelector("[data-contact-form]");
         if (!form || !window.fetch || !window.Promise) return; // no fetch: the static action posts to Formspree itself
 
+        // the page checks the fields itself (with clear messages); without script the browser's own required checks apply
+        form.noValidate = true;
         var grid = form.querySelector("[data-form-grid]");
         var submitRow = form.querySelector(".form-submit");
         var submitBtn = form.querySelector("[data-form-submit]");
@@ -6817,6 +7205,13 @@
         var trap = form.querySelector('input[name="_gotcha"]');
         var sending = false;
         var errorKind = "";
+        var statusEl = form.querySelector("[data-form-status]");
+        // time trap: a send within 3 seconds of the first touch on the form is a bot's, not a person's
+        var firstTouch = 0, trapNoted = false;
+        function touched() { if (!firstTouch) firstTouch = Date.now(); }
+        form.addEventListener("focusin", touched);
+        form.addEventListener("input", touched);
+        form.addEventListener("pointerdown", touched);
         var vcardUrl = null;
 
         var fields = {
@@ -6902,6 +7297,18 @@
           errorBox.hidden = false;
         }
 
+        // after a timeout the request may still have arrived: the phone comes first, and a second send may duplicate it
+        function showUnsure() {
+          errorKind = "send";
+          errorText.textContent = "We could not confirm that your request reached the office. To be sure, call ";
+          var tel = document.createElement("a");
+          tel.href = "tel:+17162644438";
+          tel.textContent = "(716) 264-4438";
+          errorText.appendChild(tel);
+          errorText.appendChild(document.createTextNode(". If you send it again, the office may get it twice."));
+          errorBox.hidden = false;
+        }
+
         function hideError() {
           errorKind = "";
           errorBox.hidden = true;
@@ -6937,11 +7344,20 @@
           return line();
         }
 
+        function summaryText(bad) {
+          var key = Object.keys(fields).filter(function (k) { return fields[k] === bad[0]; })[0];
+          return bad.length === 1
+            ? "Please check the " + FIELD_WORD[key] + " field above."
+            : "Please check the " + bad.length + " fields marked above.";
+        }
         Object.keys(CHECKS).forEach(function (key) {
           fields[key].addEventListener("input", function () {
             if (!fieldBox(fields[key]).classList.contains("is-invalid")) return;
             checkField(key);
-            if (errorKind === "fields" && !form.querySelector(".field.is-invalid")) hideError();
+            if (errorKind !== "fields") return;
+            var still = Object.keys(CHECKS).filter(function (k) { return fieldBox(fields[k]).classList.contains("is-invalid"); }).map(function (k) { return fields[k]; });
+            if (!still.length) hideError();
+            else if (errorText.textContent !== summaryText(still)) errorText.textContent = summaryText(still);
           });
         });
 
@@ -7028,12 +7444,18 @@
 
           var bad = validate();
           if (bad.length) {
-            var key = Object.keys(fields).filter(function (k) { return fields[k] === bad[0]; })[0];
-            showError("fields", bad.length === 1
-              ? "Please check the " + FIELD_WORD[key] + " field above."
-              : "Please check the " + bad.length + " fields marked above.");
+            showError("fields", summaryText(bad));
             bad[0].focus();
             return;
+          }
+          if (!firstTouch || Date.now() - firstTouch < 3000) {
+            // a person this quick (autofill) is asked once to look it over; the next press sends
+            if (!trapNoted) {
+              trapNoted = true;
+              firstTouch = firstTouch || Date.now() - 3000;
+              showError("check", "Please look over your details, then press Send again.");
+              return;
+            }
           }
           hideError();
 
@@ -7057,18 +7479,20 @@
           if (trap && trap.value) data._gotcha = trap.value;
 
           sending = true;
-          submitBtn.disabled = true;
+          submitBtn.setAttribute("aria-disabled", "true");
           submitBtn.setAttribute("aria-busy", "true");
           submitLabel.textContent = "Sending\u2026";
+          if (statusEl) statusEl.textContent = "Sending your request\u2026";
           var controller = window.AbortController ? new AbortController() : null;
           var timer = setTimeout(function () { if (controller) controller.abort(); }, FORM_TIMEOUT);
 
           function settle() {
             clearTimeout(timer);
             sending = false;
-            submitBtn.disabled = false;
+            submitBtn.removeAttribute("aria-disabled");
             submitBtn.removeAttribute("aria-busy");
             submitLabel.textContent = sendLabel;
+            if (statusEl) statusEl.textContent = "";
           }
 
           fetch(FORM_ENDPOINT, {
@@ -7078,33 +7502,83 @@
             signal: controller ? controller.signal : undefined
           }).then(function (response) {
             if (!response.ok) throw new Error("send-failed");
+            return response.json().then(function (body) {
+              if (!body || body.ok !== true) throw new Error("send-failed");
+            }, function () { throw new Error("send-failed"); });
           }).then(function () {
             settle();
             showTicket(data, bringing);
           }, function (err) {
             settle();
-            showError("send", err && err.name === "AbortError"
-              ? "That took too long and did not go through. Please try again."
-              : "Could not send right now. Please try again.", true);
+            if (err && err.name === "AbortError") showUnsure();
+            else showError("send", "Could not send right now. Please try again.", true);
             errorBox.focus();
           });
         });
-      })();
+      });
 
-      (function initOfficePhotos() {
+      safe(function initOfficePhotos() {
         var block = document.querySelector("[data-office-photos]");
         if (!block) return;
         var imgs = Array.prototype.slice.call(block.querySelectorAll("[data-office-img]"));
-        imgs.forEach(function (img) {
-          var probe = new Image();
-          probe.onload = function () { block.hidden = false; };
-          probe.onerror = function () {
-            var fig = img.closest("figure");
-            if (fig) fig.remove();
-          };
-          probe.src = img.getAttribute("src");
+        function probeAll() {
+          imgs.forEach(function (img) {
+            var probe = new Image();
+            probe.onload = function () { block.hidden = false; };
+            probe.onerror = function () {
+              var fig = img.closest("figure");
+              if (fig) fig.remove();
+            };
+            probe.src = img.getAttribute("src");
+          });
+        }
+        // fetched only when the contact block is within a screen or so, not on every visit
+        var near = block.parentNode;
+        if ("IntersectionObserver" in window && near) {
+          new IntersectionObserver(function (entries, observer) {
+            if (!entries[entries.length - 1].isIntersecting) return;
+            observer.disconnect();
+            probeAll();
+          }, { rootMargin: "150% 0px 150% 0px" }).observe(near);
+        } else {
+          probeAll();
+        }
+      });
+
+      // "Pause motion": the page switches to its reduced-motion presentation (and back); the choice stays on this device
+      safe(function initMotionToggle() {
+        var btn = document.querySelector("[data-motion-toggle]");
+        if (!btn) return;
+        var label = btn.querySelector("span");
+        function sync() {
+          btn.hidden = reducedMq.matches;
+          label.textContent = docEl.classList.contains("motion-off") ? "Play motion" : "Pause motion";
+        }
+        sync();
+        if (reducedMq.addEventListener) reducedMq.addEventListener("change", sync);
+        document.addEventListener("nicastro:motion", function () {
+          if (docEl.classList.contains("motion-off")) settle();
+          sync();
         });
-      })();
+        // one-off animations finish at once when motion stops
+        function settle() {
+          document.querySelectorAll("[data-reveal]").forEach(function (el) { el.classList.add("is-visible"); });
+          var stars = document.querySelector(".rating-rail__stars");
+          if (stars) stars.classList.add("is-lit");
+          if (finishLedger) finishLedger();
+          document.documentElement.classList.remove("is-smooth");
+        }
+        btn.addEventListener("click", function () {
+          var off = !docEl.classList.contains("motion-off");
+          docEl.classList.toggle("motion-off", off);
+          try {
+            localStorage.setItem("nicastro-motion", off ? "off" : "on");
+            if (!off && sessionStorage.getItem("nicastro-fq") === "2") sessionStorage.setItem("nicastro-fq", "1");
+          } catch (err) { /* storage blocked */ }
+          if (!off && !reducedMq.matches) docEl.classList.add("is-smooth");
+          document.dispatchEvent(new CustomEvent("nicastro:motion", { detail: { auto: false } }));
+        });
+      });
 
       document.querySelector("[data-year]").textContent = String(new Date().getFullYear());
       var fyEl = document.querySelector("[data-fy]");
@@ -7124,30 +7598,40 @@
       var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
       var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
       var TAU = Math.PI * 2;
+      var dead = false, modeReady = false;
 
       function disable() {
+        dead = true;
         root.classList.add("no-field");
         root.classList.remove("field-on");
-        var p = document.querySelector("[data-process]");
-        if (p) p.classList.remove("is-pinned");
+        if (modeReady) applyMode();
+        else root.classList.remove("pin");
         if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
       }
 
       if (!canvas || (conn && conn.saveData)) { disable(); return; }
 
+      /* quality: 0 full, 1 half the pixels and figures, 2 the still presentation (as reduced motion). Measured on the first
+         two seconds of each scene and kept for the visit; ?fq=0|1|2 pins a level for testing. */
+      var qForced = /[?&]fq=([0-2])/.exec(location.search), qLevel = 0;
+      try { qLevel = parseInt(sessionStorage.getItem("nicastro-fq") || "0", 10) || 0; } catch (err) { /* storage blocked */ }
+      if (qForced) qLevel = +qForced[1];
+
+      /* the WebGL context is created after first paint, when the page is idle (see boot) */
       var ctxOpts = { alpha: true, premultipliedAlpha: true, antialias: true, depth: false, stencil: false, preserveDrawingBuffer: false, powerPreference: "high-performance" };
       var gl = null, isGL2 = false, inst = null;
-      try {
-        gl = canvas.getContext("webgl2", ctxOpts);
-        isGL2 = !!gl;
-        if (!gl) {
-          gl = canvas.getContext("webgl", ctxOpts) || canvas.getContext("experimental-webgl", ctxOpts);
-          inst = gl && gl.getExtension("ANGLE_instanced_arrays");
-          if (!inst) gl = null;
-        }
-      } catch (err) { gl = null; }
-      if (!gl) { disable(); return; }
-      root.classList.add("field-on");
+      function makeContext() {
+        try {
+          gl = canvas.getContext("webgl2", ctxOpts);
+          isGL2 = !!gl;
+          if (!gl) {
+            gl = canvas.getContext("webgl", ctxOpts);
+            inst = gl && gl.getExtension("ANGLE_instanced_arrays");
+            if (!inst) gl = null;
+          }
+        } catch (err) { gl = null; }
+        return !!gl;
+      }
 
       var hero = document.querySelector(".hero");
       var heroCard = document.querySelector(".ledger-art");
@@ -7162,7 +7646,6 @@
       var stamp = document.querySelector("[data-pstage-stamp]");
       var finStage = document.querySelector("[data-finale-stage]");
       var darkEls = Array.prototype.slice.call(document.querySelectorAll(".on-dark"));
-      var gutterRef = document.querySelector(".services__layout") || document.querySelector(".container");
 
       /* hero type, measured as ranges (inked extent); headline lines slide up on load, so their y comes from the line box */
       var textItems = [];
@@ -7180,10 +7663,10 @@
          top, one step at a time beneath it); landscape phones and short windows keep a static list */
       var pinMq = window.matchMedia("(min-width: 1081px) and (min-height: 640px)");
       var pinMMq = window.matchMedia("(max-width: 1080px) and (min-height: 560px)");
-      var phoneMq = window.matchMedia("(max-width: 600px)");
       var canClip = !!(window.CSS && CSS.supports && CSS.supports("overflow", "clip"));
-      var reduced = reducedMq.matches;
-      var pinned = false, deskPin = false, pinOff = 0, pinH = 0;
+      function motionOff() { return root.classList.contains("motion-off"); }
+      var reduced = reducedMq.matches || motionOff();
+      var pinned = false, deskPin = false, pinOff = 0, pinH = 0, lost = false;
       var pinEl = proc && proc.querySelector(".process__pin");
       var header = document.querySelector("[data-header]");
       var ticksBox = document.querySelector("[data-process-ticks]"), ticks = [];
@@ -7210,33 +7693,51 @@
           var hh = header ? header.offsetHeight : 70;
           pinOff = Math.max(0, procStage.offsetTop - hh - 8);
         }
-        if (proc) proc.style.setProperty("--pin-off", pinOff + "px");
+        var po = pinOff + "px";
+        if (proc && proc.style.getPropertyValue("--pin-off") !== po) proc.style.setProperty("--pin-off", po);
         pinH = pinEl ? pinEl.offsetHeight : 0;
       }
 
+      /* desktop pin: each step's title becomes a real button that plays the scene to that step (the heading stays a heading) */
+      function stepButton(step, i, on) {
+        var h = step.querySelector("h4");
+        if (!h) return;
+        var b = h.querySelector(".process-step__go");
+        if (on && !b) {
+          b = document.createElement("button");
+          b.type = "button";
+          b.className = "process-step__go";
+          while (h.firstChild) b.appendChild(h.firstChild);
+          h.appendChild(b);
+          b.addEventListener("click", function () { if (deskPin) scrollToStep(i); });
+        } else if (!on && b) {
+          while (b.firstChild) h.insertBefore(b.firstChild, b);
+          h.removeChild(b);
+        }
+      }
+
+      /* the html.pin class (set in the head before first paint) lays the scene out; this keeps it in step with the screen */
       function applyMode() {
-        reduced = reducedMq.matches;
-        var ok = !reduced && canClip && !!proc && !!procStage;
+        reduced = reducedMq.matches || motionOff();
+        var ok = !reduced && !lost && !dead && canClip && !!proc && !!procStage;
         var want = ok && (pinMq.matches || pinMMq.matches);
         var wantDesk = want && pinMq.matches;
-        if (want !== pinned || wantDesk !== deskPin) {
+        if (root.classList.contains("pin") !== want) root.classList.toggle("pin", want);
+        if (want !== pinned || wantDesk !== deskPin || !modeReady) {
           pinned = want;
           deskPin = wantDesk;
-          proc.classList.toggle("is-pinned", pinned);
+          if (proc) proc.classList.toggle("is-pinned", pinned);
           if (ticksBox) ticksBox.hidden = !(pinned && !deskPin);
-          steps.forEach(function (step) {
-            step.removeAttribute("aria-current");
+          steps.forEach(function (step, i) {
             step.classList.remove("is-active");
-            if (deskPin) {
-              step.tabIndex = 0;
-              step.setAttribute("role", "button");
-            } else {
-              step.removeAttribute("tabindex");
-              step.removeAttribute("role");
-            }
+            stepButton(step, i, deskPin);
+            var cur = step.querySelector("[aria-current]");
+            if (cur) cur.removeAttribute("aria-current");
+            step.removeAttribute("aria-current");
           });
           activeIdx = -1;
         }
+        modeReady = true;
         measurePin();
       }
 
@@ -7245,13 +7746,6 @@
         var top = window.scrollY + r.top + pinOff + (i / 3) * (r.height - pinH) + 1;
         window.scrollTo({ top: Math.round(top), behavior: reduced ? "auto" : "smooth" });
       }
-      steps.forEach(function (step, i) {
-        step.addEventListener("click", function () { if (deskPin) scrollToStep(i); });
-        step.addEventListener("keydown", function (e) {
-          if (!deskPin) return;
-          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); scrollToStep(i); }
-        });
-      });
       applyMode();
 
       /* ---- figures ---- */
@@ -7270,41 +7764,44 @@
       /* the sign's letters live in the empty right half of the short-token cells (row 6) */
       var SIGN = "WURLITZER", LETTERS = "WURLITZE";
 
-      function buildAtlas() {
-        var c = document.createElement("canvas");
+      /* the atlas is drawn in two tasks: the sharp figures (and their measurements), then the blurred copy below them */
+      var ATLAS_FONT = "500 " + AF + 'px "IBM Plex Mono", "SFMono-Regular", Consolas, monospace', ALL_TOK = LONG.concat(SHORT);
+      function atlasPass(x, dy) {
+        x.font = ATLAS_FONT;
+        x.textBaseline = "middle";
+        x.fillStyle = "#fff";
+        ALL_TOK.forEach(function (t, i) { x.fillText(t, (i % 8) * CW + PAD, Math.floor(i / 8) * CH + CH / 2 + dy); });
+        for (var li = 0; li < LETTERS.length; li++) x.fillText(LETTERS.charAt(li), li * CW + 128 + PAD, 6 * CH + CH / 2 + dy);
+      }
+      function atlasSharp() {
+        var c = atlas || document.createElement("canvas");
         c.width = AW; c.height = AH;
         var x = c.getContext("2d");
-        var font = "500 " + AF + 'px "IBM Plex Mono", "SFMono-Regular", Consolas, monospace';
-        var all = LONG.concat(SHORT);
-        function pass(dy) {
-          x.font = font;
-          x.textBaseline = "middle";
-          x.fillStyle = "#fff";
-          all.forEach(function (t, i) { x.fillText(t, (i % 8) * CW + PAD, Math.floor(i / 8) * CH + CH / 2 + dy); });
-          for (var li = 0; li < LETTERS.length; li++) x.fillText(LETTERS.charAt(li), li * CW + 128 + PAD, 6 * CH + CH / 2 + dy);
-        }
-        x.font = font;
+        x.font = ATLAS_FONT;
         x.textBaseline = "middle";
-        widths = all.map(function (t) { return Math.ceil(x.measureText(t).width); });
+        widths = ALL_TOK.map(function (t) { return Math.ceil(x.measureText(t).width); });
         charW = x.measureText("0").width;
         var gm = x.measureText("0");
         /* visual centre of a figure relative to the quad centre, in em */
         if (gm.actualBoundingBoxAscent != null) glyphDY = (gm.actualBoundingBoxDescent - gm.actualBoundingBoxAscent) / 2 / AF;
         shortW = widths[LONG.length];
-        pass(0);
+        atlasPass(x, 0);
+        atlas = c;
+      }
+      function atlasBlur() {
+        var x = atlas.getContext("2d");
         if (typeof x.filter === "string") {
           x.filter = "blur(4.5px)";
-          pass(AH / 2);
+          atlasPass(x, AH / 2);
           x.filter = "none";
         } else {
           x.globalAlpha = 0.11;
           for (var k = 0; k < 9; k++) {
             var ang = k / 9 * TAU;
-            x.save(); x.translate(Math.cos(ang) * 3.5, Math.sin(ang) * 3.5); pass(AH / 2); x.restore();
+            x.save(); x.translate(Math.cos(ang) * 3.5, Math.sin(ang) * 3.5); atlasPass(x, AH / 2); x.restore();
           }
           x.globalAlpha = 1;
         }
-        atlas = c;
       }
 
       /* ---- shaders ---- */
@@ -7313,8 +7810,8 @@
         "attribute vec2 a_corner; attribute vec4 a_seed; attribute vec4 a_glyph; attribute vec4 a_hero;",
         "attribute vec4 a_pa; attribute vec4 a_pb; attribute vec4 a_pc; attribute vec4 a_fin; attribute vec4 a_fx; attribute vec4 a_dyn;",
         "uniform vec4 u_rip[3]; uniform vec4 u_win; uniform vec2 u_sign; uniform float u_heroFont;",
-        "uniform vec2 u_view; uniform float u_time; uniform float u_motion; uniform float u_vel; uniform float u_n;",
-        "uniform vec4 u_amb; uniform vec4 u_ptr; uniform vec4 u_heroR; uniform vec4 u_av[10]; uniform float u_heroW;",
+        "uniform vec2 u_view; uniform float u_time; uniform float u_motion; uniform float u_vel;",
+        "uniform vec4 u_ptr; uniform vec4 u_heroR; uniform vec4 u_av[10]; uniform float u_heroW;",
         "uniform vec4 u_procR; uniform float u_procW; uniform float u_procT; uniform float u_procFont; uniform float u_totalV; uniform vec4 u_drum;",
         "uniform vec4 u_finR; uniform float u_finW; uniform float u_finFont; uniform float u_baseFont; uniform float u_shortW;",
         "varying vec2 v_uv; varying float v_a; varying float v_blur; varying float v_acc; varying float v_gain; varying float v_glow;",
@@ -7328,16 +7825,11 @@
         "void main() {",
         "  vec4 s = a_seed; float t = u_time;",
         "  float acc = step(0.94, fract(s.x * 7.31 + s.w * 3.7));",
-        /* ambient: small figures only in the page gutters (desktop); nothing large or blurred */
-        "  float isSmall = step(s.w, u_amb.x);",
-        "  float idx = floor(s.w * u_n); float rowsN = max(1.0, ceil(u_amb.x * u_n * 0.5));",
-        "  float gx = mod(idx, 2.0) < 0.5 ? u_amb.z * 0.5 + (s.x - 0.5) * 8.0 : (u_amb.w + u_view.x) * 0.5 + (s.x - 0.5) * 8.0;",
-        "  vec2 pSmall = vec2(gx, (floor(idx * 0.5) + 0.5 + 0.3 * (s.y - 0.5)) / rowsN * u_view.y);",
-        "  vec2 pFree = vec2(0.06 + 0.88 * s.x, 0.06 + 0.88 * s.y) * u_view;",
-        "  vec2 p = mix(pFree, pSmall, isSmall) + drift(s, t * 0.4) * mix(36.0, 5.0, isSmall) * u_motion;",
-        "  float z = mix(s.z * 1.6 - 0.8, -0.3, isSmall);",
-        "  float a = isSmall * (0.08 + 0.06 * fract(s.x * 13.7));",
-        "  float scl = mix(1.0, 0.85, isSmall); float font = u_baseFont; float useShort = 0.0; float scene = 0.0;",
+        /* at rest a figure is invisible: it only shows while a scene (hero, process, finale, sparks) holds it */
+        "  vec2 p = vec2(0.06 + 0.88 * s.x, 0.06 + 0.88 * s.y) * u_view + drift(s, t * 0.4) * 36.0 * u_motion;",
+        "  float z = s.z * 1.6 - 0.8;",
+        "  float a = 0.0;",
+        "  float scl = 1.0; float font = u_baseFont; float useShort = 0.0; float scene = 0.0;",
         "  float sx = 1.0; float bkf = 1.0; float noBox = 0.0; float glow = 0.0; float letter = 0.0; float cpu = 0.0;",
         /* hero: CPU-evaluated streamlines (a_dyn = hero-relative x, y, alpha, depth) */
         "  if (a_hero.w > 0.5 && u_heroW > 0.001) {",
@@ -7451,10 +7943,11 @@
         "}"
       ].join("\n");
 
-      var prog = null, tex = null, cornerBuf = null, instBuf = null, dynBuf = null, U = {}, ready = false, lost = false;
+      /* glReady: context, programs and atlas are set up; ready: the first layout is in and frames may draw */
+      var prog = null, tex = null, cornerBuf = null, instBuf = null, dynBuf = null, U = {}, ready = false, glReady = false;
       var STRIDE = 32; /* floats per figure: 8 vec4 */
       var ATTRS = ["a_seed", "a_glyph", "a_hero", "a_pa", "a_pb", "a_pc", "a_fin", "a_fx"];
-      var UNIS = ["u_view", "u_time", "u_motion", "u_vel", "u_n", "u_amb", "u_ptr", "u_heroR", "u_av", "u_heroW",
+      var UNIS = ["u_view", "u_time", "u_motion", "u_vel", "u_ptr", "u_heroR", "u_av", "u_heroW",
         "u_procR", "u_procW", "u_procT", "u_procFont", "u_totalV", "u_drum", "u_finR", "u_finW", "u_finFont", "u_baseFont", "u_shortW",
         "u_tex", "u_dark", "u_dpr", "u_vh", "u_rip", "u_win", "u_sign", "u_heroFont"];
       var ARR_UNIS = { u_dark: 1, u_av: 1, u_rip: 1 };
@@ -7465,11 +7958,14 @@
       var LFS = "precision mediump float; varying float v_a; void main() { gl_FragColor = vec4(vec3(0.027, 0.106, 0.149) * v_a, v_a); }";
       function divisor(loc, d) { if (isGL2) gl.vertexAttribDivisor(loc, d); else inst.vertexAttribDivisorANGLE(loc, d); }
 
-      function setupGL() {
+      /* set-up runs over three tasks: compile and link (the driver may finish linking in the background), then the
+         buffers and attribute layout, then the atlas texture */
+      var parallel = null;
+      function setupCompile() {
+        parallel = gl.getExtension("KHR_parallel_shader_compile");
         function sh(type, src) {
           var o = gl.createShader(type);
           gl.shaderSource(o, src); gl.compileShader(o);
-          if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) { throw new Error("field shader: " + gl.getShaderInfoLog(o)); }
           return o;
         }
         figLocs = [];
@@ -7478,16 +7974,26 @@
         gl.attachShader(lineProg, sh(gl.FRAGMENT_SHADER, LFS));
         gl.bindAttribLocation(lineProg, 0, "a_l");
         gl.linkProgram(lineProg);
-        lineU.u_view = gl.getUniformLocation(lineProg, "u_view");
-        lineBuf = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, lineData.byteLength, gl.DYNAMIC_DRAW);
         prog = gl.createProgram();
         gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS));
         gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
         gl.bindAttribLocation(prog, 0, "a_corner");
         gl.linkProgram(prog);
-        if (!gl.getProgramParameter(prog, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error("field link: " + gl.getProgramInfoLog(prog));
+      }
+      /* with KHR_parallel_shader_compile the driver links in the background; the page waits a frame at a time, not blocked */
+      function linkDone() {
+        if (!parallel || gl.isContextLost()) return true;
+        return gl.getProgramParameter(prog, parallel.COMPLETION_STATUS_KHR) && gl.getProgramParameter(lineProg, parallel.COMPLETION_STATUS_KHR);
+      }
+      function setupBuffers() {
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS) && !gl.isContextLost()) {
+          var sl = gl.getAttachedShaders(prog) || [];
+          throw new Error("field link: " + gl.getProgramInfoLog(prog) + (sl[0] ? gl.getShaderInfoLog(sl[0]) : ""));
+        }
+        lineU.u_view = gl.getUniformLocation(lineProg, "u_view");
+        lineBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, lineData.byteLength, gl.DYNAMIC_DRAW);
         gl.useProgram(prog);
         UNIS.forEach(function (n) { U[n] = gl.getUniformLocation(prog, ARR_UNIS[n] ? n + "[0]" : n); });
         cornerBuf = gl.createBuffer();
@@ -7517,7 +8023,12 @@
           figLocs.push(dl);
         }
         if (dynData) gl.bufferData(gl.ARRAY_BUFFER, dynData, gl.DYNAMIC_DRAW);
-        tex = gl.createTexture();
+        gl.disable(gl.DEPTH_TEST);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      }
+      function setupTex() {
+        if (!tex) tex = gl.createTexture();
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, tex);
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
@@ -7528,107 +8039,200 @@
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         gl.uniform1i(U.u_tex, 0);
-        gl.disable(gl.DEPTH_TEST);
-        gl.enable(gl.BLEND);
-        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       }
 
-      /* ---- the building, sampled from the photo ---- */
-      var img = new Image(), imgReady = false, pix = null, tainted = false;
-      img.decoding = "async";
-      img.onload = function () { imgReady = true; scheduleLayout(0); };
-      img.onerror = function () { if (finStage) finStage.hidden = true; };
-      img.src = "assets/wurlitzer-front.jpg";
+      /* ---- the building, sampled from the photo ----
+         The photo is fetched only when the finale is within about two screens (at once for a deep link near it), and
+         sampled only within about a screen and a half. The sample is cached per stage size, so the photo's arrival and a
+         phone toolbar never rebuild the field, and the work runs in slices of a few milliseconds. */
+      var img = null, imgReady = false, pix = null, tainted = false, finNear = false;
+      function loadPhoto() {
+        if (img || !finStage) return;
+        img = new Image();
+        img.decoding = "async";
+        img.onload = function () { imgReady = true; finaleChain(); };
+        img.onerror = function () { finStage.hidden = true; };
+        img.src = "assets/wurlitzer-front.jpg";
+      }
+      if (finStage) {
+        if (window.IntersectionObserver) {
+          new IntersectionObserver(function (en, obs) {
+            if (en[en.length - 1].isIntersecting) { loadPhoto(); obs.disconnect(); }
+          }, { rootMargin: "200% 0px 200% 0px" }).observe(finStage);
+          new IntersectionObserver(function (en) {
+            finNear = en[en.length - 1].isIntersecting;
+            if (finNear) finaleChain();
+          }, { rootMargin: "150% 0px 150% 0px" }).observe(finStage);
+        } else {
+          finNear = true;
+          loadPhoto();
+        }
+      }
 
-      function sampleBuilding(W, H, budget, rhMin) {
-        if (!pix) {
-          try {
-            var c = document.createElement("canvas");
-            c.width = img.naturalWidth; c.height = img.naturalHeight;
-            var cx = c.getContext("2d");
-            cx.drawImage(img, 0, 0);
-            pix = cx.getImageData(0, 0, c.width, c.height);
-          } catch (err) { tainted = true; return null; }
-        }
-        var iw = pix.width, ih = pix.height, d = pix.data, kx = iw / 1280, ky = ih / 942;
-        var aspect = W / H;
-        /* top: a little sky over the tower; bottom: the wings' base line, above the parked cars */
-        var y0 = 0.205 * ih, y1 = 0.722 * ih, ch = y1 - y0, cw = ch * aspect;
-        if (cw > iw) { cw = iw; ch = cw / aspect; y0 = y1 - ch; }
-        var x0 = Math.max(0, Math.min(iw - cw, 0.503 * iw - cw / 2));
-        var X0 = Math.floor(x0), Y0 = Math.floor(y0), CWp = Math.floor(cw), CHp = Math.floor(ch);
-        var n = CWp * CHp;
-        var cls = new Uint8Array(n), lum = new Float32Array(n), bmr = new Int16Array(n), bl = [];
-        var bx0 = 452 * kx, bx1 = 842 * kx, by0 = 214 * ky, by1 = 735 * ky;
-        for (var yy = 0; yy < CHp; yy++) {
-          for (var xx = 0; xx < CWp; xx++) {
-            var X = X0 + xx, Y = Y0 + yy, o = (Y * iw + X) * 4;
-            var r = d[o], g = d[o + 1], b = d[o + 2], i = yy * CWp + xx;
-            var L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-            lum[i] = L; bmr[i] = b - r;
-            if (b - r > 22 && b > 140) cls[i] = 1;
-            else if (X > bx0 && X < bx1 && Y > by0 && Y < by1 && ((L < 64 && b - r < 5) || (r - g > 30 && r > 70))) cls[i] = 2;
-            else { cls[i] = 0; if ((i & 3) === 0) bl.push(L); }
-          }
-        }
-        bl.sort(function (p, q) { return p - q; });
-        var lo = bl[Math.floor(bl.length * 0.12)] || 40, hi = bl[Math.floor(bl.length * 0.88)] || 140;
-        function hash(k) { var v = Math.sin(k * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); }
-        function cells(rh) {
-          var rows = Math.max(8, Math.round(H / rh)), cols = Math.max(12, Math.round(W / (rh * 1.05)));
-          var m = rows * cols, cnt = new Float32Array(m), sky = new Float32Array(m), brick = new Float32Array(m), bs = new Float32Array(m), bn = new Float32Array(m), aL = new Float32Array(m), aB = new Float32Array(m);
-          for (var yy2 = 0; yy2 < CHp; yy2++) {
-            var row = Math.min(rows - 1, Math.floor(yy2 / CHp * rows)) * cols;
-            for (var xx2 = 0; xx2 < CWp; xx2++) {
-              var j = yy2 * CWp + xx2, cI = row + Math.min(cols - 1, Math.floor(xx2 / CWp * cols));
-              cnt[cI]++; aL[cI] += lum[j]; aB[cI] += bmr[j];
-              if (cls[j] === 1) sky[cI]++;
-              else if (cls[j] === 2) brick[cI]++;
-              else { bs[cI] += lum[j]; bn[cI]++; }
+      /* one pass over the photo classifies each pixel (sky, brick, other) into summed-area tables; any grid of cells
+         is then summed in constant time per cell, so the search for the cell size that fits the figure budget is cheap */
+      function sampleJob(W, H, budget, rhMin) {
+        var job = { result: null }, phase = 0, yy = 0;
+        var iw, ih, d, kx, ky, X0, Y0, CWp, CHp, st, IS, IB, IM, IBN, IL, IBS, bl, bln = 0, bx0, bx1, by0, by1;
+        job.step = function () {
+          var t0 = performance.now();
+          if (phase === 0) {
+            if (!pix) {
+              try {
+                var c = document.createElement("canvas");
+                c.width = img.naturalWidth; c.height = img.naturalHeight;
+                var cx = c.getContext("2d", { willReadFrequently: true });
+                cx.drawImage(img, 0, 0);
+                pix = cx.getImageData(0, 0, c.width, c.height);
+              } catch (err) { tainted = true; return true; }
             }
+            phase = 1;
+            return false;
           }
-          var out = [];
-          for (var k = 0; k < m; k++) {
-            if (!cnt[k]) continue;
-            var fs = sky[k] / cnt[k], fb = brick[k] / cnt[k];
-            var u = ((k % cols) + 0.5) / cols, v = (Math.floor(k / cols) + 0.5) / rows;
-            if (fs > 0.5) continue;
-            /* photo position in the 1280 x 942 frame */
-            var PX = (X0 + u * CWp) / kx, PY = (Y0 + v * CHp) / ky;
-            if (PX > SIGN_R[0] && PX < SIGN_R[2] && PY > SIGN_R[1] && PY < SIGN_R[3]) continue;
-            var wu = windowUnit(PX, PY, aL[k] / cnt[k], aB[k] / cnt[k]);
-            if (wu >= 0) { out.push([u, v, 1, 0, wu, -1]); continue; }
-            if (fb > 0.42) { out.push([u, v, 0.6 + 0.35 * fb, 1, -1, -1]); continue; }
-            var mb = bn[k] ? Math.min(1, Math.max(0, (bs[k] / bn[k] - lo) / (hi - lo))) : 0;
-            var br = Math.pow(mb, 1.25) * (1 - fs);
-            if (br > 0.06 || hash(k) < 0.35) out.push([u, v, 0.14 + 0.84 * br, 0, -1, -1]);
+          if (phase === 1) {
+            iw = pix.width; ih = pix.height; d = pix.data; kx = iw / 1280; ky = ih / 942;
+            var aspect = W / H;
+            /* top: a little sky over the tower; bottom: the wings' base line, above the parked cars */
+            var y0 = 0.205 * ih, y1 = 0.722 * ih, ch = y1 - y0, cw = ch * aspect;
+            if (cw > iw) { cw = iw; ch = cw / aspect; y0 = y1 - ch; }
+            var x0 = Math.max(0, Math.min(iw - cw, 0.503 * iw - cw / 2));
+            X0 = Math.floor(x0); Y0 = Math.floor(y0); CWp = Math.floor(cw); CHp = Math.floor(ch);
+            st = CWp + 1;
+            var m = st * (CHp + 1);
+            IS = new Int32Array(m); IB = new Int32Array(m); IM = new Int32Array(m); IBN = new Int32Array(m);
+            IL = new Float64Array(m); IBS = new Float64Array(m);
+            bl = new Float64Array((CWp * CHp >> 2) + 4);
+            bx0 = 452 * kx; bx1 = 842 * kx; by0 = 214 * ky; by1 = 735 * ky;
+            phase = 2;
+            return false;
           }
-          return { cells: out, rh: rh };
+          if (phase === 2) {
+            while (yy < CHp) {
+              var Y = Y0 + yy, row = (yy + 1) * st, prev = yy * st, s0 = 0, s1 = 0, s2 = 0, s3 = 0, s4 = 0, s5 = 0;
+              for (var xx = 0; xx < CWp; xx++) {
+                var X = X0 + xx, o = (Y * iw + X) * 4, r = d[o], g = d[o + 1], b = d[o + 2], i = yy * CWp + xx;
+                var L = 0.2126 * r + 0.7152 * g + 0.0722 * b, bm = b - r;
+                s2 += L; s3 += bm;
+                if (bm > 22 && b > 140) s0++;
+                else if (X > bx0 && X < bx1 && Y > by0 && Y < by1 && ((L < 64 && bm < 5) || (r - g > 30 && r > 70))) s1++;
+                else { s4 += L; s5++; if ((i & 3) === 0) bl[bln++] = L; }
+                var q = row + xx + 1, p = prev + xx + 1;
+                IS[q] = IS[p] + s0; IB[q] = IB[p] + s1; IL[q] = IL[p] + s2; IM[q] = IM[p] + s3; IBS[q] = IBS[p] + s4; IBN[q] = IBN[p] + s5;
+              }
+              yy++;
+              if (performance.now() - t0 > 6) return false;
+            }
+            phase = 3;
+            return false;
+          }
+          var srt = bl.subarray(0, bln);
+          srt.sort();
+          var lo = srt[Math.floor(bln * 0.12)] || 40, hi = srt[Math.floor(bln * 0.88)] || 140;
+          function hash(k) { var v = Math.sin(k * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); }
+          /* first pixel of each row (column) band, by the same rounding a per-pixel pass would use */
+          function bands(n, parts) {
+            var out = new Int32Array(parts + 1), j = 0;
+            for (var px = 0; px < n; px++) { var bin = Math.min(parts - 1, Math.floor(px / n * parts)); while (j <= bin) out[j++] = px; }
+            while (j <= parts) out[j++] = n;
+            return out;
+          }
+          function cells(rh) {
+            var rows = Math.max(8, Math.round(H / rh)), cols = Math.max(12, Math.round(W / (rh * 1.05)));
+            var ry = bands(CHp, rows), cx = bands(CWp, cols), m = rows * cols, out = [];
+            for (var k = 0; k < m; k++) {
+              var rr = Math.floor(k / cols), cc = k % cols, ya = ry[rr], yb = ry[rr + 1], xa = cx[cc], xb = cx[cc + 1];
+              var cnt = (yb - ya) * (xb - xa);
+              if (!cnt) continue;
+              var A = ya * st + xa, B = ya * st + xb, C = yb * st + xa, D = yb * st + xb;
+              var sky = IS[D] - IS[B] - IS[C] + IS[A], brick = IB[D] - IB[B] - IB[C] + IB[A];
+              var aL = IL[D] - IL[B] - IL[C] + IL[A], aB = IM[D] - IM[B] - IM[C] + IM[A];
+              var bs = IBS[D] - IBS[B] - IBS[C] + IBS[A], bn = IBN[D] - IBN[B] - IBN[C] + IBN[A];
+              var fs = sky / cnt, fb = brick / cnt;
+              var u = (cc + 0.5) / cols, v = (rr + 0.5) / rows;
+              if (fs > 0.5) continue;
+              /* photo position in the 1280 x 942 frame */
+              var PX = (X0 + u * CWp) / kx, PY = (Y0 + v * CHp) / ky;
+              if (PX > SIGN_R[0] && PX < SIGN_R[2] && PY > SIGN_R[1] && PY < SIGN_R[3]) continue;
+              var wu = windowUnit(PX, PY, aL / cnt, aB / cnt);
+              if (wu >= 0) { out.push([u, v, 1, 0, wu, -1]); continue; }
+              if (fb > 0.42) { out.push([u, v, 0.6 + 0.35 * fb, 1, -1, -1]); continue; }
+              var mb = bn ? Math.min(1, Math.max(0, (bs / bn - lo) / (hi - lo))) : 0;
+              var br = Math.pow(mb, 1.25) * (1 - fs);
+              if (br > 0.06 || hash(k) < 0.35) out.push([u, v, 0.14 + 0.84 * br, 0, -1, -1]);
+            }
+            return { cells: out, rh: rh };
+          }
+          var a = rhMin, b2 = 30, best = null;
+          for (var it = 0; it < 16; it++) {
+            var mid = (a + b2) / 2, res = cells(mid);
+            if (res.cells.length > budget) a = mid; else { b2 = mid; best = res; }
+          }
+          if (!best) best = cells(b2);
+          var outC = best.cells;
+          /* windows light in a seeded order, one window at a time */
+          var units = [], seen = {};
+          outC.forEach(function (c) { if (c[4] >= 0 && !seen[c[4]]) { seen[c[4]] = 1; units.push(c[4]); } });
+          var wr = rng(5150);
+          for (var ui = units.length - 1; ui > 0; ui--) { var uj = Math.floor(wr() * (ui + 1)), ut = units[ui]; units[ui] = units[uj]; units[uj] = ut; }
+          var ord = {};
+          units.forEach(function (id, i2) { ord[id] = i2 / Math.max(1, units.length); });
+          outC.forEach(function (c) { if (c[4] >= 0) c[4] = ord[c[4]]; });
+          /* the sign: W U R L I T Z E R where the red lettering sits on the tower's cream cap */
+          var sc = W / CWp, pitch0 = 13.25 * kx * sc;
+          var sf = Math.max(10, Math.min(24, pitch0 * 0.9 / (charW / AF)));
+          var pitch = Math.max(pitch0, sf * charW / AF / 0.86);
+          for (var li = 0; li < SIGN.length; li++) {
+            var LX = 643 * kx + (li - 4) * pitch / sc;
+            outC.push([(LX - X0) / CWp, (255 * ky - Y0) / CHp, 1, 1, -1, LETTERS.indexOf(SIGN.charAt(li))]);
+          }
+          /* every figure takes a random cell, so the building assembles evenly */
+          var R = rng(5311);
+          for (var a2 = outC.length - 1; a2 > 0; a2--) { var b3 = Math.floor(R() * (a2 + 1)), t2 = outC[a2]; outC[a2] = outC[b3]; outC[b3] = t2; }
+          job.result = { cells: outC, font: best.rh / 1.16, signFont: sf };
+          IS = IB = IM = IBN = IL = IBS = bl = null;
+          return true;
+        };
+        return job;
+      }
+
+      /* the finale's targets for the current stage: from the cache when the size is unchanged, else sampled in slices */
+      var finCache = null, finGen = 0, finBusy = "";
+      function finKey() {
+        if (!finStage || finStage.hidden) return "";
+        var r = finStage.getBoundingClientRect();
+        return r.width > 40 ? Math.round(r.width) + "x" + Math.round(r.height) + "x" + NB + "x" + charW.toFixed(2) : "";
+      }
+      function applyFinale(data, fc) {
+        var cl = fc.cells, n = Math.min(SPARK0, cl.length);
+        for (var f = 0; f < SPARK0; f++) {
+          var of = f * STRIDE + 24;
+          if (f < n) { data[of] = cl[f][0]; data[of + 1] = cl[f][1]; data[of + 2] = cl[f][2]; data[of + 3] = cl[f][3]; data[of + 4] = cl[f][4]; data[of + 5] = cl[f][5]; }
+          else { data[of] = data[of + 1] = data[of + 2] = data[of + 3] = 0; data[of + 4] = data[of + 5] = -1; }
         }
-        var a = rhMin, b2 = 30, best = null;
-        for (var it = 0; it < 16; it++) {
-          var mid = (a + b2) / 2, res = cells(mid);
-          if (res.cells.length > budget) a = mid; else { b2 = mid; best = res; }
+        finFont = fc.font; signFont = fc.signFont;
+        finReady = true;
+      }
+      function finaleChain() {
+        if (!ready || lost || dead || !imgReady || !finNear || tainted) return;
+        var key = finKey();
+        if (!key) return;
+        if (finCache && finCache.key === key) {
+          if (!finReady) { applyFinale(instData, finCache); uploadInst(); kick(); }
+          return;
         }
-        if (!best) best = cells(b2);
-        var outC = best.cells;
-        /* windows light in a seeded order, one window at a time */
-        var units = [], seen = {};
-        outC.forEach(function (c) { if (c[4] >= 0 && !seen[c[4]]) { seen[c[4]] = 1; units.push(c[4]); } });
-        var wr = rng(5150);
-        for (var ui = units.length - 1; ui > 0; ui--) { var uj = Math.floor(wr() * (ui + 1)), ut = units[ui]; units[ui] = units[uj]; units[uj] = ut; }
-        var ord = {};
-        units.forEach(function (id, i) { ord[id] = i / Math.max(1, units.length); });
-        outC.forEach(function (c) { if (c[4] >= 0) c[4] = ord[c[4]]; });
-        /* the sign: W U R L I T Z E R where the red lettering sits on the tower's cream cap */
-        var sc = W / CWp, pitch0 = 13.25 * kx * sc;
-        var sf = Math.max(10, Math.min(24, pitch0 * 0.9 / (charW / AF)));
-        var pitch = Math.max(pitch0, sf * charW / AF / 0.86);
-        for (var li = 0; li < SIGN.length; li++) {
-          var LX = 643 * kx + (li - 4) * pitch / sc;
-          outC.push([(LX - X0) / CWp, (255 * ky - Y0) / CHp, 1, 1, -1, LETTERS.indexOf(SIGN.charAt(li))]);
-        }
-        return { cells: outC, font: best.rh / 1.16, signFont: sf };
+        if (finBusy === key) return;
+        var gen = ++finGen, r = finStage.getBoundingClientRect(), W = r.width;
+        var job = sampleJob(W, r.height, Math.floor(NB * 0.94), W >= 900 ? 11 : W >= 600 ? 8 : 4.5);
+        finBusy = key;
+        run([job.step], function () { return gen === finGen && !lost && !dead; }, function () {
+          finBusy = "";
+          if (tainted) { finStage.classList.add("is-photo"); return; }
+          if (!job.result || !job.result.cells.length || finKey() !== key) return;
+          finCache = { key: key, cells: job.result.cells, font: job.result.font, signFont: job.result.signFont };
+          applyFinale(instData, finCache);
+          uploadInst();
+          kick();
+        });
       }
 
       /* window panes in the 1280 x 942 frame: the tower's arched band, its three tall openings, the small
@@ -7649,7 +8253,7 @@
 
       /* ---- shared layout state ---- */
       var N = 0, instData = null, dynData = null, phone = false, baseFont = 12, procFont = 13, totalV = 0.8, finFont = 8, finReady = false;
-      var ambSmall = 0, gutL = 0, gutR = 0, HMAX = 0, heroCount = 0;
+      var HMAX = 0, heroCount = 0;
       var NB = 0, SPARKS = 64, SPARK0 = 0, signFont = 16;
       var drum = { cx: 0.5, R: 100, dth: TAU / 8 };
       var H = { streams: [], garnish: [], v0: 24, font: 12 };
@@ -8191,163 +8795,182 @@
         lineCount = n / 3;
       }
 
-      /* ---- layout: per-figure seeds and targets ---- */
-      function layout() {
-        if (!ready) return;
-        var vw = canvas.clientWidth || window.innerWidth;
-        phone = vw <= 600;
-        /* NB figures for the scenes, then a reserved tail: the sparks, and the gutter dust at the far end */
-        NB = vw >= 1081 ? 4800 : vw > 600 ? 2600 : 1400;
-        SPARK0 = NB + 20;
-        N = SPARK0 + SPARKS + 50;
-        HMAX = phone ? 160 : vw >= 1081 ? 420 : 300;
-        baseFont = phone ? 10 : vw >= 1081 ? 12.5 : 11.5;
-        procFont = phone ? 10 : vw >= 1081 ? 13 : 12;
-        var R = rng(7741);
-        var data = new Float32Array(N * STRIDE);
-        dynData = new Float32Array(N * 4);
-        buildHero(vw, rng(99));
-
-        /* ambient: small figures in the page gutters only (desktop) */
-        var gr = gutterRef ? gutterRef.getBoundingClientRect() : { left: 0, right: vw };
-        gutL = gr.left; gutR = gr.right;
-        ambSmall = !phone && gutL >= 70 ? Math.min(44, Math.floor(innerHeight / 40) * 2) / N : 0;
-        measureFade();
-
-        var P = phone ? 170 : vw >= 1081 ? 300 : 240;
-        var pStart = HMAX, procIdx = [], glyphOf = new Int16Array(N);
-        for (var i = 0; i < N; i++) {
-          var o = i * STRIDE;
-          data[o] = R(); data[o + 1] = R(); data[o + 2] = R();
-          /* ambient roles are taken from the far end so they never collide with hero or process figures */
-          data[o + 3] = (N - 1 - i + 0.5) / N;
-          var g = i < HMAX ? HERO_TOK[Math.floor(R() * HERO_TOK.length)] : Math.floor(R() * LONG.length);
-          glyphOf[i] = g;
-          data[o + 4] = (g % 8) * CW; data[o + 5] = Math.floor(g / 8) * CH; data[o + 6] = widths[g]; data[o + 7] = Math.floor(R() * 16);
-          data[o + 11] = i < HMAX ? 1 : -1;
-          if (i >= pStart && i < pStart + P) { data[o + 15] = 1; procIdx.push(i); }
-          data[o + 28] = -1; data[o + 29] = -1;
-          if (i >= SPARK0 && i < SPARK0 + SPARKS) {
-            var hg = HERO_TOK[Math.floor(R() * HERO_TOK.length)];
-            data[o + 4] = (hg % 8) * CW; data[o + 5] = Math.floor(hg / 8) * CH; data[o + 6] = widths[hg];
-            data[o + 30] = 3;
-          }
+      /* ---- task chains: set-up and rebuilds run as a series of short tasks, never one long one ---- */
+      var mc = window.MessageChannel ? new MessageChannel() : null, mcQ = [];
+      if (mc) mc.port1.onmessage = function () { var f = mcQ.shift(); if (f) f(); };
+      function later(fn) { if (mc) { mcQ.push(fn); mc.port2.postMessage(0); } else setTimeout(fn, 0); }
+      /* steps run one per task; a step that returns false is called again (it does its work in slices), and one that
+         returns "wait" is called again a frame later (it is waiting on the GPU) */
+      function run(list, live, done) {
+        var i = 0;
+        function next() {
+          if (!live()) return;
+          if (i >= list.length) { if (done) done(); return; }
+          var r;
+          try { r = list[i](); } catch (err) { disable(); return; }
+          if (r === "wait") { setTimeout(next, 16); return; }
+          if (r !== false) i++;
+          later(next);
         }
-
-        if (procStage && procStage.offsetParent !== null) {
-          var sr = procStage.getBoundingClientRect(), W = sr.width, Hs = sr.height;
-          var rowH = Math.round(procFont * 2.05);
-          var tokW = widths[0] / AF * procFont;
-          var K = 12, dth = TAU / K;
-          var colSp = Math.min(150, (W * 0.92 - tokW) / 3);
-          drum = { cx: 0.5, R: colSp / dth, dth: dth };
-          var cx = W / 2;
-          var payH = procTotal ? procTotal.offsetHeight : 160;
-          var rowsTop = Math.round(Hs * 0.05), totalTop = Math.round(Hs - payH - (phone ? 6 : 14));
-          var rows = Math.max(3, Math.floor((totalTop - rowsTop - 4) / rowH));
-          var ledL = cx - 1.5 * colSp - tokW / 2 - 14, ledW = 3 * colSp + tokW + 28;
-          for (var m = procIdx.length - 1; m > 0; m--) { var j = Math.floor(R() * (m + 1)), tmp = procIdx[m]; procIdx[m] = procIdx[j]; procIdx[j] = tmp; }
-          /* drum cells: K around, one ring per ledger row; the four front slots become the ledger columns */
-          var pool = procIdx.slice(), used = new Uint8Array(N);
-          function take(pred) {
-            for (var q = 0; q < pool.length; q++) { var id = pool[q]; if (!used[id] && pred(glyphOf[id])) { used[id] = 1; return id; } }
-            for (var q2 = 0; q2 < pool.length; q2++) { var id2 = pool[q2]; if (!used[id2]) { used[id2] = 1; return id2; } }
-            return -1;
-          }
-          for (var r = 0; r < rows; r++) {
-            var v = (rowsTop + (r + 0.5) * rowH) / Hs, ord = 1 - r / Math.max(1, rows - 1);
-            for (var k = 0; k < K; k++) {
-              var col = k - (K / 2 - 2);
-              var inCol = col >= 0 && col < 4;
-              var id = take(inCol ? (col === 0 ? function (gi) { return !isAmt[gi]; } : function (gi) { return isAmt[gi] && widths[gi] > 3 * charW; }) : function () { return true; });
-              if (id < 0) continue;
-              var oo = id * STRIDE;
-              var flatC = cx + (k - K / 2 + 0.5) * colSp;
-              data[oo + 16] = inCol ? (flatC + tokW / 2) / W : 0; data[oo + 17] = v; data[oo + 18] = ord; data[oo + 19] = inCol ? 1 : 0;
-              data[oo + 20] = k; data[oo + 21] = 1; data[oo + 22] = flatC / W;
-            }
-          }
-          procIdx.forEach(function (id) {
-            if (used[id]) return;
-            var oo = id * STRIDE;
-            data[oo + 17] = 0.5; data[oo + 18] = R(); data[oo + 22] = 0.5;
-          });
-          /* step 1: a sparse deep cloud with enforced separation (jittered grids, one figure per cell) */
-          var cellW = tokW + (phone ? 18 : 28), cellH = rowH * 1.6;
-          var layers = [[0, 0, 0.5, 0.0, 0.62], [0.5, 0.5, 0.42, -0.42, 0.3], [0.25, 0.75, 0.3, -0.68, 0.16]];
-          /* every spot is checked against all spots already taken, nearer layers first, so no two figures ever
-             print over one another (a deep figure under a near one reads as a double strike) */
-          var spots = [], taken = [];
-          layers.forEach(function (L) {
-            var cw2 = L[3] < 0 ? cellW * (1 + 0.55 * L[3]) + 10 : cellW, ch2 = L[3] < 0 ? cellH * 0.85 : cellH;
-            var gx = Math.floor(W / cw2), gy = Math.floor(Hs / ch2);
-            var offx = (W - gx * cw2) / 2, offy = (Hs - gy * ch2) / 2;
-            for (var yy = 0; yy < gy; yy++) for (var xx = 0; xx < gx; xx++) {
-              if (R() > L[2]) continue;
-              var zs = L[3] + (R() - 0.5) * 0.08, k5 = 1 + 0.55 * zs;
-              var jx = (R() - 0.5) * (cw2 - tokW * (1 + 0.55 * L[3])) * 0.7, jy = (R() - 0.5) * (ch2 - rowH * 0.7) * 0.6;
-              var sxp = offx + (xx + 0.5) * cw2 + jx, syp = offy + (yy + 0.5) * ch2 + jy;
-              /* the box a figure can sweep while it drifts (up to 9px in the deep layers) */
-              var bw = tokW * k5 / 2 + 4 + mix9(zs), bh = procFont * 0.42 * k5 + 2 + mix9(zs) * 0.7, clear = true;
-              for (var tq = 0; tq < taken.length && clear; tq++) {
-                var tb = taken[tq];
-                if (Math.abs(tb[0] - sxp) < tb[2] + bw && Math.abs(tb[1] - syp) < tb[3] + bh) clear = false;
-              }
-              if (!clear) continue;
-              taken.push([sxp, syp, bw, bh]);
-              spots.push([sxp / W, syp / Hs, zs, L[4]]);
-            }
-          });
-          for (var sI = spots.length - 1; sI > 0; sI--) { var sj = Math.floor(R() * (sI + 1)), st = spots[sI]; spots[sI] = spots[sj]; spots[sj] = st; }
-          /* focal figures first so every drum ring still has company */
-          spots.sort(function (a, b) { return b[3] - a[3]; });
-          procIdx.forEach(function (id, n) {
-            var oo = id * STRIDE, sp = spots[n];
-            if (sp) { data[oo + 12] = sp[0]; data[oo + 13] = sp[1]; data[oo + 14] = sp[2]; data[oo + 23] = sp[3]; }
-            else { data[oo + 12] = R(); data[oo + 13] = R(); data[oo + 14] = -0.6; data[oo + 23] = 0; }
-          });
-          totalV = totalTop / Hs;
-          var stl = procStage.style;
-          stl.setProperty("--led-l", Math.round(ledL) + "px");
-          stl.setProperty("--led-w", Math.round(ledW) + "px");
-          stl.setProperty("--rows-top", rowsTop + "px");
-          stl.setProperty("--rows-h", rows * rowH + "px");
-          stl.setProperty("--row-h", rowH + "px");
-          stl.setProperty("--total-top", totalTop + "px");
-        }
-        finReady = false;
-        if (imgReady && finStage && !finStage.hidden) {
-          var fsr = finStage.getBoundingClientRect();
-          if (fsr.width > 40) {
-            var res = sampleBuilding(fsr.width, fsr.height, Math.floor(NB * 0.94), fsr.width >= 900 ? 11 : fsr.width >= 600 ? 8 : 4.5);
-            if (tainted && finStage) finStage.classList.add("is-photo");
-            if (res && res.cells.length) {
-              var cl = res.cells;
-              for (var a2 = cl.length - 1; a2 > 0; a2--) { var b3 = Math.floor(R() * (a2 + 1)), t2 = cl[a2]; cl[a2] = cl[b3]; cl[b3] = t2; }
-              for (var f = 0; f < Math.min(SPARK0, cl.length); f++) {
-                var of = f * STRIDE + 24; data[of] = cl[f][0]; data[of + 1] = cl[f][1]; data[of + 2] = cl[f][2]; data[of + 3] = cl[f][3];
-                data[of + 4] = cl[f][4]; data[of + 5] = cl[f][5];
-              }
-              finFont = res.font; signFont = res.signFont;
-              finReady = true;
-            }
-          }
-        }
-        instData = data;
-        measurePin();
-        if (!lost) {
-          gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
-          gl.bufferData(gl.ARRAY_BUFFER, instData, gl.DYNAMIC_DRAW);
-          gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
-          gl.bufferData(gl.ARRAY_BUFFER, dynData, gl.DYNAMIC_DRAW);
-        }
-        kick();
+        later(next);
       }
 
-      var layoutTimer = 0;
-      function scheduleLayout(ms) {
-        clearTimeout(layoutTimer);
-        layoutTimer = setTimeout(layout, ms);
+      function uploadInst() {
+        if (lost || !instData) return;
+        gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, instData, gl.DYNAMIC_DRAW);
+      }
+
+      /* ---- layout: per-figure seeds and targets, built off to the side and swapped in whole ---- */
+      var layoutGen = 0, built = { w: -1, h: -1 };
+      function layoutChain() {
+        if (!glReady || lost || dead) return;
+        var gen = ++layoutGen, S = {}, R = rng(7741);
+        run([
+          function () {
+            /* sizes, then the hero's streamlines (measured from the hero's type) */
+            var vw = cvW || window.innerWidth;
+            S.vw = vw; S.phone = vw <= 600;
+            /* NB figures for the scenes, then a reserved tail: the sparks, and 50 spare slots that keep every figure's seed
+               as it has always been */
+            S.NB = Math.round((vw >= 1081 ? 4800 : vw > 600 ? 2600 : 1400) * (qLevel >= 1 ? 0.5 : 1));
+            S.SPARK0 = S.NB + 20;
+            S.N = S.SPARK0 + SPARKS + 50;
+            S.HMAX = S.phone ? 160 : vw >= 1081 ? 420 : 300;
+            S.baseFont = S.phone ? 10 : vw >= 1081 ? 12.5 : 11.5;
+            S.procFont = S.phone ? 10 : vw >= 1081 ? 13 : 12;
+            var keepH = H, keepPhone = phone, keepHMAX = HMAX;
+            H = { streams: [], garnish: [], v0: 24, font: 12 }; phone = S.phone; HMAX = S.HMAX;
+            try { buildHero(vw, rng(99)); S.H = H; } finally { H = keepH; phone = keepPhone; HMAX = keepHMAX; }
+          },
+          function () {
+            /* per-figure seeds, glyphs and roles */
+            var N2 = S.N, HM = S.HMAX, P = Math.round((S.phone ? 170 : S.vw >= 1081 ? 300 : 240) * (qLevel >= 1 ? 0.5 : 1));
+            var data = S.data = new Float32Array(N2 * STRIDE), glyphOf = S.glyphOf = new Int16Array(N2), procIdx = S.procIdx = [];
+            for (var i = 0; i < N2; i++) {
+              var o = i * STRIDE;
+              data[o] = R(); data[o + 1] = R(); data[o + 2] = R();
+              data[o + 3] = (N2 - 1 - i + 0.5) / N2;
+              var g = i < HM ? HERO_TOK[Math.floor(R() * HERO_TOK.length)] : Math.floor(R() * LONG.length);
+              glyphOf[i] = g;
+              data[o + 4] = (g % 8) * CW; data[o + 5] = Math.floor(g / 8) * CH; data[o + 6] = widths[g]; data[o + 7] = Math.floor(R() * 16);
+              data[o + 11] = i < HM ? 1 : -1;
+              if (i >= HM && i < HM + P) { data[o + 15] = 1; procIdx.push(i); }
+              data[o + 28] = -1; data[o + 29] = -1;
+              if (i >= S.SPARK0 && i < S.SPARK0 + SPARKS) {
+                var hg = HERO_TOK[Math.floor(R() * HERO_TOK.length)];
+                data[o + 4] = (hg % 8) * CW; data[o + 5] = Math.floor(hg / 8) * CH; data[o + 6] = widths[hg];
+                data[o + 30] = 3;
+              }
+            }
+          },
+          function () {
+            /* the process scene: drum cells, ledger columns and the scattered cloud, on the stage as it is now */
+            if (!procStage || procStage.offsetParent === null) return;
+            var data = S.data, glyphOf = S.glyphOf, procIdx = S.procIdx, N2 = S.N, procFont2 = S.procFont, ph = S.phone;
+            var sr = procStage.getBoundingClientRect(), W = sr.width, Hs = sr.height;
+            var rowH = Math.round(procFont2 * 2.05);
+            var tokW = widths[0] / AF * procFont2;
+            var K = 12, dth = TAU / K;
+            var colSp = Math.min(150, (W * 0.92 - tokW) / 3);
+            S.drum = { cx: 0.5, R: colSp / dth, dth: dth };
+            var cx = W / 2;
+            var payH = procTotal ? procTotal.offsetHeight : 160;
+            var rowsTop = Math.round(Hs * 0.05), totalTop = Math.round(Hs - payH - (ph ? 6 : 14));
+            var rows = Math.max(3, Math.floor((totalTop - rowsTop - 4) / rowH));
+            var ledL = cx - 1.5 * colSp - tokW / 2 - 14, ledW = 3 * colSp + tokW + 28;
+            for (var m = procIdx.length - 1; m > 0; m--) { var j = Math.floor(R() * (m + 1)), tmp = procIdx[m]; procIdx[m] = procIdx[j]; procIdx[j] = tmp; }
+            /* drum cells: K around, one ring per ledger row; the four front slots become the ledger columns */
+            var pool = procIdx.slice(), used = new Uint8Array(N2);
+            function take(pred) {
+              for (var q = 0; q < pool.length; q++) { var id = pool[q]; if (!used[id] && pred(glyphOf[id])) { used[id] = 1; return id; } }
+              for (var q2 = 0; q2 < pool.length; q2++) { var id2 = pool[q2]; if (!used[id2]) { used[id2] = 1; return id2; } }
+              return -1;
+            }
+            for (var r = 0; r < rows; r++) {
+              var v = (rowsTop + (r + 0.5) * rowH) / Hs, ord = 1 - r / Math.max(1, rows - 1);
+              for (var k = 0; k < K; k++) {
+                var col = k - (K / 2 - 2);
+                var inCol = col >= 0 && col < 4;
+                var id = take(inCol ? (col === 0 ? function (gi) { return !isAmt[gi]; } : function (gi) { return isAmt[gi] && widths[gi] > 3 * charW; }) : function () { return true; });
+                if (id < 0) continue;
+                var oo = id * STRIDE;
+                var flatC = cx + (k - K / 2 + 0.5) * colSp;
+                data[oo + 16] = inCol ? (flatC + tokW / 2) / W : 0; data[oo + 17] = v; data[oo + 18] = ord; data[oo + 19] = inCol ? 1 : 0;
+                data[oo + 20] = k; data[oo + 21] = 1; data[oo + 22] = flatC / W;
+              }
+            }
+            procIdx.forEach(function (id) {
+              if (used[id]) return;
+              var oo = id * STRIDE;
+              data[oo + 17] = 0.5; data[oo + 18] = R(); data[oo + 22] = 0.5;
+            });
+            /* step 1: a sparse deep cloud with enforced separation (jittered grids, one figure per cell) */
+            var cellW = tokW + (ph ? 18 : 28), cellH = rowH * 1.6;
+            var layers = [[0, 0, 0.5, 0.0, 0.62], [0.5, 0.5, 0.42, -0.42, 0.3], [0.25, 0.75, 0.3, -0.68, 0.16]];
+            /* every spot is checked against all spots already taken, nearer layers first, so no two figures ever
+               print over one another (a deep figure under a near one reads as a double strike) */
+            var spots = [], taken = [];
+            layers.forEach(function (L) {
+              var cw2 = L[3] < 0 ? cellW * (1 + 0.55 * L[3]) + 10 : cellW, ch2 = L[3] < 0 ? cellH * 0.85 : cellH;
+              var gx = Math.floor(W / cw2), gy = Math.floor(Hs / ch2);
+              var offx = (W - gx * cw2) / 2, offy = (Hs - gy * ch2) / 2;
+              for (var yy = 0; yy < gy; yy++) for (var xx = 0; xx < gx; xx++) {
+                if (R() > L[2]) continue;
+                var zs = L[3] + (R() - 0.5) * 0.08, k5 = 1 + 0.55 * zs;
+                var jx = (R() - 0.5) * (cw2 - tokW * (1 + 0.55 * L[3])) * 0.7, jy = (R() - 0.5) * (ch2 - rowH * 0.7) * 0.6;
+                var sxp = offx + (xx + 0.5) * cw2 + jx, syp = offy + (yy + 0.5) * ch2 + jy;
+                /* the box a figure can sweep while it drifts (up to 9px in the deep layers) */
+                var bw = tokW * k5 / 2 + 4 + mix9(zs), bh = procFont2 * 0.42 * k5 + 2 + mix9(zs) * 0.7, clear = true;
+                for (var tq = 0; tq < taken.length && clear; tq++) {
+                  var tb = taken[tq];
+                  if (Math.abs(tb[0] - sxp) < tb[2] + bw && Math.abs(tb[1] - syp) < tb[3] + bh) clear = false;
+                }
+                if (!clear) continue;
+                taken.push([sxp, syp, bw, bh]);
+                spots.push([sxp / W, syp / Hs, zs, L[4]]);
+              }
+            });
+            for (var sI = spots.length - 1; sI > 0; sI--) { var sj = Math.floor(R() * (sI + 1)), st = spots[sI]; spots[sI] = spots[sj]; spots[sj] = st; }
+            /* focal figures first so every drum ring still has company */
+            spots.sort(function (a, b) { return b[3] - a[3]; });
+            procIdx.forEach(function (id, n) {
+              var oo = id * STRIDE, sp = spots[n];
+              if (sp) { data[oo + 12] = sp[0]; data[oo + 13] = sp[1]; data[oo + 14] = sp[2]; data[oo + 23] = sp[3]; }
+              else { data[oo + 12] = R(); data[oo + 13] = R(); data[oo + 14] = -0.6; data[oo + 23] = 0; }
+            });
+            S.totalV = totalTop / Hs;
+            S.css = [["--led-l", Math.round(ledL) + "px"], ["--led-w", Math.round(ledW) + "px"], ["--rows-top", rowsTop + "px"],
+              ["--rows-h", rows * rowH + "px"], ["--row-h", rowH + "px"], ["--total-top", totalTop + "px"]];
+          },
+          function () {
+            /* commit: swap the new layout in whole */
+            phone = S.phone; NB = S.NB; SPARK0 = S.SPARK0; N = S.N; HMAX = S.HMAX; baseFont = S.baseFont; procFont = S.procFont;
+            H = S.H; instData = S.data; dynData = new Float32Array(N * 4);
+            sparks.length = 0;
+            if (S.drum) { drum = S.drum; totalV = S.totalV; }
+            if (S.css) S.css.forEach(function (kv) { if (procStage.style.getPropertyValue(kv[0]) !== kv[1]) procStage.style.setProperty(kv[0], kv[1]); });
+            finReady = false;
+            var fk = finKey();
+            if (fk && finCache && finCache.key === fk) applyFinale(instData, finCache);
+            uploadInst();
+            if (!lost) {
+              gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
+              gl.bufferData(gl.ARRAY_BUFFER, dynData, gl.DYNAMIC_DRAW);
+            }
+            built.w = window.innerWidth; built.h = window.innerHeight;
+            measureFade();
+            measurePin();
+            if (!ready) {
+              ready = true;
+              t0 = introStart = performance.now();
+              try { sessionStorage.setItem("nicastroFieldIntro", "1"); } catch (err) { /* storage blocked */ }
+              setTimeout(measureFade, 1600);
+            }
+            kick();
+            if (!finReady) finaleChain();
+          }
+        ], function () { return gen === layoutGen && !lost && !dead; });
       }
 
       /* ---- frame ---- */
@@ -8367,28 +8990,33 @@
       function plateau(sv) { if (sv >= 3) return 3; if (sv <= 0) return 0; var k = Math.floor(sv); return k + sstep(0.18, 0.82, sv - k); }
       function setVar(el, name, val) { var key = name + (el === proc ? "p" : "s"); if (domCache[key] !== val) { domCache[key] = val; el.style.setProperty(name, val); } }
 
+      /* the canvas size is read once per change (ResizeObserver), never per frame */
+      var cvW = 0, cvH = 0;
+      function readCanvasSize() { cvW = canvas.clientWidth || window.innerWidth; cvH = canvas.clientHeight || window.innerHeight; }
+      readCanvasSize();
+      if (window.ResizeObserver) new ResizeObserver(function () { readCanvasSize(); kick(); }).observe(canvas);
       function sizeCanvas() {
-        var vw = canvas.clientWidth || window.innerWidth, vh = canvas.clientHeight || window.innerHeight;
-        var dpr = Math.min(window.devicePixelRatio || 1, vw <= 600 ? 1.5 : 2);
-        var w = Math.round(vw * dpr), h = Math.round(vh * dpr);
+        var dpr = Math.min(window.devicePixelRatio || 1, cvW <= 600 ? 1.5 : 2) * (qLevel >= 1 ? 0.5 : 1);
+        var w = Math.round(cvW * dpr), h = Math.round(cvH * dpr);
         if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
         return dpr;
       }
 
-      var idleMode = false, lastDraw = 0;
+      /* drawing is capped at 60 a second on faster displays */
+      var nextDraw = 0, FRAME_MS = 1000 / 60;
       var dbgNow = null;
       function frame(now) {
         raf = 0;
         if (dbgNow != null) now = dbgNow;
-        if (!ready || lost || document.hidden) return;
-        /* idle (no stage on screen): only the gutter dust drifts, at about 30fps */
-        if (idleMode && now - lastDraw < 31) { raf = requestAnimationFrame(frame); return; }
-        lastDraw = now;
+        if (!ready || lost || dead || document.hidden) return;
+        if (dbgNow == null && nextDraw && now < nextDraw - 2) { raf = requestAnimationFrame(frame); return; }
+        nextDraw = now - nextDraw > FRAME_MS ? now + FRAME_MS : nextDraw + FRAME_MS;
         var motion = !reduced;
         var dt = lastNow ? Math.min(0.1, (now - lastNow) / 1000) : 0.016;
+        var gap = lastNow ? now - lastNow : 0;
         lastNow = now;
         sizeCanvas();
-        var vw = canvas.clientWidth || window.innerWidth, vh = canvas.clientHeight || window.innerHeight;
+        var vw = cvW, vh = cvH;
         var t = motion ? (now - t0) / 1000 : 0;
         var tI = motion ? (now - introStart) / 1000 : 99;
         var intro = motion ? Math.min(1, tI / (phone ? 2.5 : introDur)) : 1;
@@ -8430,7 +9058,10 @@
           if (Math.abs(finT - sm.finW) < 0.004) sm.finW = finT;
           if (Math.abs(procT - sm.procW) < 0.004) sm.procW = procT;
           sm.procT += (T - sm.procT) * k2;
-          sm.vel += (Math.max(-60, Math.min(60, y - lastY)) - sm.vel) * (1 - Math.exp(-dt * 10));
+          /* the lean follows scroll speed in px per second (scaled to the per-frame delta of a 60Hz screen), so it reads the
+             same at 60, 120 or 144Hz */
+          var vps = gap > 0 ? (y - lastY) / (gap / 1000) / 60 : 0;
+          sm.vel += (Math.max(-60, Math.min(60, vps)) - sm.vel) * (1 - Math.exp(-dt * 10));
           var kp = 1 - Math.exp(-dt * 9);
           ptr[0] += (ptrT[0] - ptr[0]) * kp; ptr[1] += (ptrT[1] - ptr[1]) * kp; ptr[2] += (ptrT[2] - ptr[2]) * (1 - Math.exp(-dt * 4));
           /* the drum turns, then winds home to its start angle before it unrolls */
@@ -8471,7 +9102,9 @@
               activeIdx = ai;
               steps.forEach(function (s, i) {
                 s.classList.toggle("is-active", i === ai);
-                if (i === ai) s.setAttribute("aria-current", "step"); else s.removeAttribute("aria-current");
+                /* the step's own button carries the state when it has one (desktop pin) */
+                var tgt = s.querySelector(".process-step__go") || s;
+                if (i === ai) tgt.setAttribute("aria-current", "step"); else tgt.removeAttribute("aria-current");
               });
               ticks.forEach(function (b, i) {
                 b.classList.toggle("is-now", i === ai);
@@ -8503,8 +9136,6 @@
         gl.uniform1f(U.u_time, t);
         gl.uniform1f(U.u_motion, motion ? 1 : 0);
         gl.uniform1f(U.u_vel, sm.vel);
-        gl.uniform1f(U.u_n, N);
-        gl.uniform4f(U.u_amb, ambSmall, 0, gutL, gutR);
         /* a finger on a phone parts a smaller patch: the building there is a third of the width */
         gl.uniform4f(U.u_ptr, ptr[0], ptr[1], motion ? ptr[2] : 0, touchScale);
         gl.uniform4f(U.u_heroR, hr[0], hr[1], hr[2], hr[3]);
@@ -8553,9 +9184,40 @@
         if (motion) {
           var busy = sm.heroW > 0.002 || sm.procW > 0.002 || sm.finW > 0.002 || heroT > 0.002 || procT > 0.002 || finT > 0.002 ||
             Math.abs(sm.vel) > 0.05 || Math.abs(sm.procT - T) > 0.002 || intro < 1 || rips.length > 0 || sparkLive || Math.abs(ptr[2] - ptrT[2]) > 0.01;
-          idleMode = !busy;
-          /* nothing on screen and no gutter dust: stop; scroll, resize and taps restart it */
-          if (busy || ambSmall > 0) raf = requestAnimationFrame(frame);
+          /* the scene in play, for the quality watch */
+          qualityWatch(now, gap, intro < 1 ? "intro" : sm.finW > 0.05 ? "fin" : sm.procW > 0.05 ? "proc" : sm.heroW > 0.05 ? "hero" : "");
+          /* nothing in play: stop; scroll, resize and taps restart it */
+          if (busy) raf = requestAnimationFrame(frame);
+          else { nextDraw = 0; lastNow = 0; }
+        }
+      }
+
+      /* ---- adaptive quality: the first two seconds of each scene are timed; slow drawing steps the field down ---- */
+      var qs = null, qSeen = {};
+      function qualityWatch(now, gap, scene) {
+        if (qForced || reduced || !scene) { qs = null; return; }
+        if (!qs || qs.scene !== scene) {
+          qs = qSeen[scene + qLevel] ? null : { scene: scene, t0: now, n: 0, sum: 0 };
+          return;
+        }
+        if (now - qs.t0 > 250 && gap > 0 && gap < 1000) { qs.n++; qs.sum += gap; }
+        if (now - qs.t0 >= 2250 && qs.n >= 10) {
+          var avg = qs.sum / qs.n;
+          qSeen[qs.scene + qLevel] = 1;
+          qs = null;
+          if (avg > 32 && qLevel >= 1) setQuality(2);
+          else if (avg > 24 && qLevel === 0) setQuality(1);
+        }
+      }
+      function setQuality(l) {
+        qLevel = l;
+        try { sessionStorage.setItem("nicastro-fq", String(l)); } catch (err) { /* storage blocked */ }
+        if (l >= 2) {
+          root.classList.add("motion-off");
+          document.dispatchEvent(new CustomEvent("nicastro:motion", { detail: { auto: true } }));
+        } else {
+          sizeCanvas();
+          layoutChain();
         }
       }
 
@@ -8716,11 +9378,27 @@
 
       /* ---- events ---- */
       window.addEventListener("scroll", kick, { passive: true });
-      window.addEventListener("resize", function () { applyMode(); kick(); scheduleLayout(160); });
+      /* a rebuild only when the width changes, or the height by more than 120px: a phone toolbar showing or hiding only
+         resizes the canvas. On a desktop window (fine pointer, no toolbar) any height change rebuilds, so the pinned
+         stage's ledger rows stay on their rules. */
+      var resizeT = 0;
+      window.addEventListener("resize", function () {
+        applyMode();
+        if (!window.ResizeObserver) readCanvasSize();
+        kick();
+        clearTimeout(resizeT);
+        resizeT = setTimeout(function () {
+          var w = window.innerWidth, h = window.innerHeight, dh = Math.abs(h - built.h);
+          if (w !== built.w || dh > 120 || (finePointer && dh > 0)) layoutChain();
+          else finaleChain();
+        }, 160);
+      });
       document.addEventListener("visibilitychange", function () { lastNow = 0; kick(); });
-      function onReduceChange() { applyMode(); scheduleLayout(0); }
+      /* reduced motion, the page's Pause motion button, or the still presentation chosen for a slow device */
+      function onReduceChange() { applyMode(); layoutChain(); kick(); }
       if (reducedMq.addEventListener) reducedMq.addEventListener("change", onReduceChange);
       else if (reducedMq.addListener) reducedMq.addListener(onReduceChange);
+      document.addEventListener("nicastro:motion", onReduceChange);
       if (finePointer) {
         window.addEventListener("pointermove", function (e) {
           if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
@@ -8729,10 +9407,25 @@
         }, { passive: true });
         document.addEventListener("mouseout", function (e) { if (!e.relatedTarget) ptrT[2] = 0; });
       }
-      canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); lost = true; if (raf) cancelAnimationFrame(raf); raf = 0; }, false);
+      /* a lost context shows the no-WebGL page at once (the photo, the steps as a list); a restored one brings the field back */
+      canvas.addEventListener("webglcontextlost", function (e) {
+        e.preventDefault();
+        lost = true;
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+        layoutGen++; finGen++; finBusy = "";
+        root.classList.add("no-field");
+        root.classList.remove("field-on");
+        applyMode();
+      }, false);
       canvas.addEventListener("webglcontextrestored", function () {
         lost = false;
-        try { setupGL(); kick(); } catch (err) { disable(); }
+        try { setupCompile(); setupBuffers(); setupTex(); } catch (err) { disable(); return; }
+        root.classList.remove("no-field");
+        root.classList.add("field-on");
+        finReady = false;
+        applyMode();
+        layoutChain();
       }, false);
 
       if (/fielddebug/.test(location.search)) {
@@ -8741,31 +9434,45 @@
         canvas.fieldDebug = function () {
           var out = [];
           for (var i = 0; i < heroCount; i++) out.push([dynData[i * 4], dynData[i * 4 + 1], dynData[i * 4 + 2], dynData[i * 4 + 3], instData[i * STRIDE + 6]]);
-          return { figs: out, font: H.font, introStart: introStart, sparkT0: sparks.length ? sparks[0].t0 : null, ripT0: rips.length ? rips[rips.length - 1].t0 : null, tI: (performance.now() - introStart) / 1000, introDur: introDur, rips: rips.length, sparks: sparks.length, winT: winT, signFont: signFont, finFont: finFont, N: N, pinned: pinned, deskPin: deskPin, pinOff: pinOff, procT: sm.procT, finW: sm.finW, running: !!raf, side: !!H.side };
+          return { figs: out, font: H.font, introStart: introStart, sparkT0: sparks.length ? sparks[0].t0 : null, ripT0: rips.length ? rips[rips.length - 1].t0 : null, tI: (performance.now() - introStart) / 1000, introDur: introDur, rips: rips.length, sparks: sparks.length, winT: winT, signFont: signFont, finFont: finFont, N: N, pinned: pinned, deskPin: deskPin, pinOff: pinOff, procT: sm.procT, finW: sm.finW, running: !!raf, side: !!H.side, qLevel: qLevel, ready: ready, finReady: finReady, charW: charW };
         };
       }
 
-      /* ---- start once the mono face is ready ---- */
-      var fontsP = document.fonts && document.fonts.load
-        ? Promise.all([document.fonts.load('500 40px "IBM Plex Mono"'), document.fonts.ready])
-        : Promise.resolve();
-      Promise.race([fontsP, new Promise(function (r) { setTimeout(r, 2500); })]).then(start, start);
+      /* ---- start: after first paint, when the page is idle, in short tasks ----
+         The mono face is requested now; the atlas waits for it up to 2.5s. If it arrives later, however late, the atlas
+         is redrawn once and the figures change face. */
+      var monoP = document.fonts && document.fonts.load ? document.fonts.load('500 40px "IBM Plex Mono"') : Promise.resolve();
+      var monoIn = false;
+      function monoLoaded() { try { return !document.fonts || document.fonts.check('500 40px "IBM Plex Mono"'); } catch (err) { return true; } }
+      function boot() {
+        requestAnimationFrame(function () {
+          setTimeout(function () {
+            if (window.requestIdleCallback) requestIdleCallback(start, { timeout: 1200 });
+            else setTimeout(start, 50);
+          }, 0);
+        });
+      }
+      Promise.race([monoP, new Promise(function (r) { setTimeout(r, 2500); })]).then(boot, boot);
 
       function start() {
-        if (ready) return;
-        try {
-          buildAtlas();
-          setupGL();
-        } catch (err) {
-          disable();
-          return;
-        }
-        ready = true;
-        t0 = introStart = performance.now();
-        try { sessionStorage.setItem("nicastroFieldIntro", "1"); } catch (err) { /* storage blocked */ }
-        sizeCanvas();
-        layout();
-        setTimeout(measureFade, 1600);
+        if (glReady || dead) return;
+        run([
+          function () { if (!makeContext()) throw new Error("no webgl"); root.classList.add("field-on"); },
+          function () { monoIn = monoLoaded(); atlasSharp(); },
+          atlasBlur,
+          setupCompile,
+          function linkWait() { return linkDone() ? true : "wait"; },
+          setupBuffers,
+          setupTex
+        ], function () { return !dead; }, function () {
+          glReady = true;
+          layoutChain();
+          if (!monoIn && document.fonts) monoP.then(function () {
+            if (monoIn || !monoLoaded() || dead) return;
+            monoIn = true;
+            run([atlasSharp, atlasBlur, function () { if (!lost) setupTex(); }], function () { return !dead && !lost; }, layoutChain);
+          }, function () { /* the face never came: keep the stand-in */ });
+        });
       }
     })();
   </script>
