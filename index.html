@@ -3470,6 +3470,357 @@
       }
     }
 
+    /* ============ figure field: "From scattered to settled" ============
+       One fixed WebGL canvas of live figures. It paints ABOVE section backgrounds and BELOW section
+       content: sections never form stacking contexts; their content wrappers sit at z 2.
+       Fixed chrome (header, dock, menu, cursor, tape) keeps its higher z. Kept before the mobile
+       compression pass on purpose; phone rules for this block live inside it. */
+    #field {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .no-field #field {
+      display: none;
+    }
+
+    .hero {
+      isolation: auto;
+    }
+
+    .hero::before {
+      z-index: 0;
+    }
+
+    /* the concentric rings are replaced by the field */
+    .hero::after {
+      display: none;
+    }
+
+    main > section > .container,
+    .footer > .container {
+      position: relative;
+      z-index: 2;
+    }
+
+    .deadline-radar {
+      position: relative;
+      z-index: 2;
+    }
+
+    .footer {
+      z-index: auto;
+    }
+
+    /* clip (not hidden) so the pinned process scene can stick */
+    .standard {
+      overflow: clip;
+    }
+
+    /* --- process stage: the field performs here --- */
+    .process__stage {
+      display: none;
+    }
+
+    .js:not(.no-field) .process__stage {
+      position: relative;
+      display: block;
+      height: 46vh;
+      min-height: 260px;
+      max-height: 520px;
+      margin-top: clamp(1.6rem, 4vw, 2.6rem);
+    }
+
+    .pstage__rules {
+      position: absolute;
+      top: var(--rows-top, 8%);
+      left: var(--led-l, 5%);
+      width: var(--led-w, 90%);
+      height: var(--rows-h, 70%);
+      border-top: 1px solid rgba(242, 240, 233, 0.2);
+      background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--row-h, 27px) - 1px), rgba(242, 240, 233, 0.09) calc(var(--row-h, 27px) - 1px) var(--row-h, 27px));
+      opacity: var(--rules, 0);
+      pointer-events: none;
+    }
+
+    .pstage__total {
+      position: absolute;
+      top: var(--total-top, 80%);
+      left: var(--led-l, 5%);
+      width: var(--led-w, 90%);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-top: 0.75rem;
+      border-top: 4px double rgba(242, 240, 233, 0.78);
+      opacity: var(--total, 0);
+      transform: translateY(calc((1 - var(--total, 0)) * 14px));
+      pointer-events: none;
+    }
+
+    .pstage__label {
+      color: rgba(242, 240, 233, 0.64);
+      font-family: var(--mono);
+      font-size: var(--label);
+      letter-spacing: 0.06em;
+    }
+
+    .pstage__zero {
+      color: var(--paper);
+      font-family: var(--serif);
+      font-size: clamp(3rem, 5vw, 5.2rem);
+      letter-spacing: -0.04em;
+      line-height: 0.9;
+    }
+
+    .pstage__total .pstage__stamp {
+      top: calc(100% + 0.9rem);
+      right: -1%;
+      bottom: auto;
+    }
+
+    /* --- pinned scene (desktop, motion allowed; JS adds .is-pinned) --- */
+    @media (min-width: 1081px) {
+      .process.is-pinned {
+        height: 280vh;
+        margin-top: clamp(2.5rem, 4vw, 4rem);
+      }
+
+      .standard:has(.process.is-pinned) {
+        padding-bottom: clamp(2rem, 4vw, 3.5rem);
+      }
+
+      .process.is-pinned .process__pin {
+        position: sticky;
+        top: 0;
+        display: grid;
+        height: 100vh;
+        grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        grid-template-areas: "head stage" "rail stage";
+        column-gap: clamp(3rem, 6vw, 6.5rem);
+        padding: calc(var(--header-height) + 4vh) 0 5vh;
+      }
+
+      .process.is-pinned .process__head {
+        display: block;
+        grid-area: head;
+      }
+
+      .process.is-pinned .process__head h3 {
+        font-size: clamp(2.6rem, min(3.9vw, 6.4vh), 4rem);
+      }
+
+      .process.is-pinned .process__head p {
+        max-width: 400px;
+        margin-top: 0.9rem;
+      }
+
+      .process.is-pinned .process__stage {
+        grid-area: stage;
+        height: auto;
+        min-height: 0;
+        max-height: none;
+        margin: 0;
+      }
+
+      .process.is-pinned .process__rail {
+        grid-area: rail;
+        grid-template-columns: 1fr;
+        align-content: start;
+        margin-top: clamp(1.2rem, 4vh, 2.4rem);
+        padding: 0 0 0 1.75rem;
+      }
+
+      .process.is-pinned .process__rail::before {
+        top: 0;
+        right: auto;
+        bottom: 0;
+        width: 1px;
+        height: auto;
+      }
+
+      .process.is-pinned .process__rail::after {
+        top: 0;
+        width: 2px;
+        height: 100%;
+        transform: scaleY(var(--pin-p, 0));
+        transform-origin: top;
+        animation: none;
+        transition: none;
+      }
+
+      .process.is-pinned .process-step {
+        padding: clamp(0.5rem, 1.5vh, 0.95rem) 6rem clamp(0.5rem, 1.5vh, 0.95rem) 0;
+        cursor: pointer;
+        opacity: 0.35;
+        transition: opacity 420ms var(--ease);
+      }
+
+      .process.is-pinned .process-step.is-active {
+        opacity: 1;
+      }
+
+      .process.is-pinned .process-step::before {
+        top: calc(clamp(0.5rem, 1.5vh, 0.95rem) + 0.22rem);
+        left: calc(-1.75rem - 4px);
+      }
+
+      .process.is-pinned .process-step.is-active::before {
+        background: var(--signal);
+      }
+
+      .process.is-pinned .process-step h4 {
+        margin-top: 0.4rem;
+        font-size: 1.02rem;
+      }
+
+      .process.is-pinned .process-step p {
+        max-width: 36ch;
+        margin-top: 0.3rem;
+      }
+
+      .process.is-pinned .process-step::after {
+        content: attr(data-n);
+        position: absolute;
+        top: 50%;
+        right: 0;
+        color: var(--paper);
+        font-family: var(--serif);
+        font-size: clamp(3.4rem, 7vh, 5rem);
+        letter-spacing: -0.04em;
+        line-height: 1;
+        opacity: 0;
+        transform: translate(0.6rem, -50%);
+        transition: opacity 420ms var(--ease), transform 560ms var(--ease);
+      }
+
+      .process.is-pinned .process-step.is-active::after {
+        opacity: 1;
+        transform: translate(0, -50%);
+      }
+
+      .process.is-pinned .process-step:focus-visible {
+        outline-offset: 6px;
+      }
+    }
+
+    /* --- finale: the Wurlitzer Building in figures; the caption sits in the open sky --- */
+    .finale {
+      position: relative;
+      margin-top: clamp(4rem, 7vw, 6rem);
+      padding-top: clamp(1.6rem, 2.6vw, 2.4rem);
+      border-top: 1px solid var(--rule-dark);
+    }
+
+    .finale__stage {
+      position: relative;
+      width: min(100%, calc(56vh * 2.1));
+      aspect-ratio: 2.1 / 1;
+    }
+
+    .finale__stage[hidden] {
+      display: none;
+    }
+
+    .finale__photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 44%;
+      transition: opacity 600ms var(--ease);
+    }
+
+    .field-on .finale__photo {
+      opacity: 0;
+    }
+
+    /* with a photo (no WebGL) the caption sits beside it; with the field it floats in the open sky */
+    .finale__caption {
+      width: min(300px, 30%);
+    }
+
+    @media (min-width: 861px) {
+      html:not(.field-on) .finale {
+        display: flex;
+        gap: clamp(2rem, 4vw, 4rem);
+        align-items: flex-end;
+      }
+
+      html:not(.field-on) .finale__stage {
+        flex: 1;
+      }
+
+      .field-on .finale__caption {
+        position: absolute;
+        top: calc(clamp(1.6rem, 2.6vw, 2.4rem) + 0.4rem);
+        right: 0;
+      }
+    }
+
+    .finale__caption h3 {
+      margin: 0;
+      color: var(--paper);
+      font-family: var(--serif);
+      font-size: clamp(2rem, 2.8vw, 2.7rem);
+      font-weight: 400;
+      letter-spacing: -0.035em;
+      line-height: 1;
+    }
+
+    .finale__caption address {
+      margin: 1.1rem 0 1.2rem;
+      color: rgba(242, 240, 233, 0.74);
+      font-size: 0.92rem;
+      font-style: normal;
+      line-height: 1.7;
+    }
+
+    .finale__caption .text-link {
+      color: var(--paper);
+    }
+
+    @media (max-width: 860px) {
+      .finale__stage {
+        width: 100%;
+      }
+
+      .finale__caption {
+        width: auto;
+        margin-top: 1.4rem;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .finale {
+        margin-top: 3rem;
+      }
+
+      .finale__stage {
+        aspect-ratio: 1.5 / 1;
+      }
+
+      .js:not(.no-field) .process__stage {
+        min-height: 240px;
+        margin-top: 1.2rem;
+      }
+
+      /* on a phone the stamp lands just above the double rule, clear of the swipe row */
+      .pstage__total .pstage__stamp {
+        top: auto;
+        right: 0;
+        bottom: calc(100% + 0.7rem);
+      }
+    }
+
     /* ============ mobile compression pass (owners: "too much scrolling") ============
        Last block on purpose: must win the cascade over the earlier 600/880 rules. */
     @media (max-width: 600px) {
@@ -4094,6 +4445,7 @@
     </nav>
   </header>
   <div class="nav-scrim" aria-hidden="true"></div>
+  <canvas id="field" aria-hidden="true"></canvas>
 
   <main id="main">
     <section class="hero" id="top" aria-labelledby="hero-title">
@@ -4300,36 +4652,46 @@
           </article>
         </div>
 
-        <div class="process" id="process" aria-labelledby="process-title">
+        <div class="process" id="process" aria-labelledby="process-title" data-process>
+          <div class="process__pin">
           <div class="process__head">
             <h3 id="process-title">From scattered to <em>settled.</em></h3>
             <p>A simple four-part path keeps documents, deadlines, questions, and follow-through from drifting apart.</p>
+          </div>
+          <div class="process__stage" data-process-stage aria-hidden="true">
+            <div class="pstage__rules"></div>
+            <div class="pstage__total">
+              <span class="pstage__label">Difference</span>
+              <span class="pstage__zero">0.00</span>
+              <div class="ledger-stamp pstage__stamp" data-pstage-stamp>Balanced &#10003;</div>
+            </div>
           </div>
           <div class="m-rail-progressrow" aria-hidden="true">
             <div class="m-rail-progress" data-rail-progress><span></span></div>
             <span class="m-rail-swipe">swipe</span>
           </div>
           <div class="process__rail" data-process-rail role="region" aria-label="How it works — four steps, scrolls horizontally on small screens">
-            <article class="process-step">
+            <article class="process-step" data-n="01">
               <span>01 / CONSULT</span>
               <h4>Define the need.</h4>
               <p>Review the current situation, deadlines, and fastest path to relief.</p>
             </article>
-            <article class="process-step">
+            <article class="process-step" data-n="02">
               <span>02 / COLLECT</span>
               <h4>Bring it together.</h4>
               <p>Gather documents, records, access details, and open questions in one place.</p>
             </article>
-            <article class="process-step">
+            <article class="process-step" data-n="03">
               <span>03 / PREPARE</span>
               <h4>Do the work carefully.</h4>
               <p>Complete filings, reconciliations, payroll support, reports, or planning.</p>
             </article>
-            <article class="process-step">
+            <article class="process-step" data-n="04">
               <span>04 / ADVISE</span>
               <h4>Know what comes next.</h4>
               <p>Review the result, identify next steps, and stay supported through the year.</p>
             </article>
+          </div>
           </div>
         </div>
       </div>
@@ -4559,14 +4921,21 @@
 
           <div class="office-photos" data-office-photos hidden>
             <figure>
-              <img src="assets/wurlitzer.jpg" alt="The historic Wurlitzer Building at 908 Niagara Falls Boulevard" loading="lazy" data-office-img />
-              <figcaption>The historic Wurlitzer Building</figcaption>
-            </figure>
-            <figure>
               <img src="assets/office-front.jpg" alt="The Nicastro Accounting street-level office window" loading="lazy" data-office-img />
               <figcaption>Street level · look for the window</figcaption>
             </figure>
           </div>
+        </div>
+      </div>
+
+      <div class="container finale" data-finale>
+        <div class="finale__stage" data-finale-stage>
+          <img class="finale__photo" src="assets/wurlitzer-front.jpg" alt="The Wurlitzer Building on Niagara Falls Boulevard, North Tonawanda" width="1280" height="942" loading="lazy" decoding="async" />
+        </div>
+        <div class="finale__caption">
+          <h3>You'll find us in the Wurlitzer Building.</h3>
+          <address>908 Niagara Falls Blvd, Ste 104<br />North Tonawanda, NY 14120</address>
+          <a class="text-link" href="https://www.google.com/maps/place/?q=place_id:ChIJX9-w7WNy04kRrgGGvOz3Da4" target="_blank" rel="noreferrer">Get directions in Google Maps</a>
         </div>
       </div>
     </section>
@@ -5680,6 +6049,742 @@
       })();
 
       document.querySelector("[data-year]").textContent = String(new Date().getFullYear());
+    })();
+  </script>
+  <script>
+    /* ============ figure field: "From scattered to settled" ============
+       One fixed canvas, one instanced draw call. Every figure's position is a pure function of its
+       seeds and targets plus uniforms (time, scroll-derived weights, DOM rects, smoothed pointer). */
+    (function figureField() {
+      "use strict";
+      var root = document.documentElement;
+      var canvas = document.getElementById("field");
+      var reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+
+      function disable() {
+        root.classList.add("no-field");
+        root.classList.remove("field-on");
+        var p = document.querySelector("[data-process]");
+        if (p) p.classList.remove("is-pinned");
+        if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
+      }
+
+      if (!canvas || (conn && conn.saveData)) { disable(); return; }
+
+      var ctxOpts = { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false, powerPreference: "high-performance" };
+      var gl = null, isGL2 = false, inst = null;
+      try {
+        gl = canvas.getContext("webgl2", ctxOpts);
+        isGL2 = !!gl;
+        if (!gl) {
+          gl = canvas.getContext("webgl", ctxOpts) || canvas.getContext("experimental-webgl", ctxOpts);
+          inst = gl && gl.getExtension("ANGLE_instanced_arrays");
+          if (!inst) gl = null;
+        }
+      } catch (err) { gl = null; }
+      if (!gl) { disable(); return; }
+      root.classList.add("field-on");
+
+      var hero = document.querySelector(".hero");
+      var heroCopy = document.querySelector(".hero__copy");
+      var heroCard = document.querySelector(".ledger-art");
+      var heroBox = document.querySelector(".ledger-live");
+      var heroProof = document.querySelector(".hero__proof");
+      /* avoid zones: each piece of hero type separately, so figures can flow into the gaps around it */
+      var avoidEls = [];
+      var avoidPad = [];
+      /* text runs are measured as ranges (their inked extent), boxes as elements */
+      [[".hero .eyebrow", 22, 8, 1], [".hero h1 .line > span", 20, 8, 1], [".hero__lead", 22, 8, 1], [".hero__actions .button", 20, 8, 0],
+        [".hero__micro", 18, 6, 1], [".ledger-art", 52, 14, 0], [".hero__proof", 30, 6, 0]].forEach(function (d) {
+        Array.prototype.forEach.call(document.querySelectorAll(d[0]), function (el) {
+          if (avoidEls.length >= 10) return;
+          var item = el;
+          if (d[3] && document.createRange) {
+            var rg = document.createRange();
+            rg.selectNodeContents(el);
+            /* headline lines slide up on load; their parent line box does not move */
+            item = { range: rg, yEl: el.parentNode && el.parentNode.classList.contains("line") ? el.parentNode : null };
+          }
+          avoidEls.push(item); avoidPad.push([d[1], d[2]]);
+        });
+      });
+      var avBuf = new Float32Array(40), avM = new Float32Array(10);
+      var proc = document.querySelector("[data-process]");
+      var procStage = document.querySelector("[data-process-stage]");
+      var procRail = document.querySelector("[data-process-rail]");
+      var steps = procRail ? Array.prototype.slice.call(procRail.querySelectorAll(".process-step")) : [];
+      var stamp = document.querySelector("[data-pstage-stamp]");
+      var finStage = document.querySelector("[data-finale-stage]");
+      var darkEls = Array.prototype.slice.call(document.querySelectorAll(".on-dark"));
+
+      var pinMq = window.matchMedia("(min-width: 1081px) and (min-height: 640px)");
+      var phoneMq = window.matchMedia("(max-width: 600px)");
+      var canClip = !!(window.CSS && CSS.supports && CSS.supports("overflow", "clip"));
+      var reduced = reducedMq.matches;
+      var pinned = false;
+
+      function applyMode() {
+        reduced = reducedMq.matches;
+        var want = !reduced && pinMq.matches && canClip && !!proc && !!procStage;
+        if (want === pinned) return;
+        pinned = want;
+        proc.classList.toggle("is-pinned", pinned);
+        steps.forEach(function (step) {
+          if (pinned) {
+            step.tabIndex = 0;
+            step.setAttribute("role", "button");
+          } else {
+            step.removeAttribute("tabindex");
+            step.removeAttribute("role");
+            step.removeAttribute("aria-current");
+            step.classList.remove("is-active");
+          }
+        });
+      }
+      applyMode();
+
+      function scrollToStep(i) {
+        var r = proc.getBoundingClientRect();
+        var top = window.scrollY + r.top + (i / 3) * (r.height - window.innerHeight) + 1;
+        window.scrollTo({ top: Math.round(top), behavior: reduced ? "auto" : "smooth" });
+      }
+      steps.forEach(function (step, i) {
+        step.addEventListener("click", function () { if (pinned) scrollToStep(i); });
+        step.addEventListener("keydown", function (e) {
+          if (!pinned) return;
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); scrollToStep(i); }
+        });
+      });
+
+      /* ---- figures ---- */
+      var LONG = ["1,204.50", "88.12", "W-2", "1099", "412.18", "K-1", "941", "4/15",
+        "2,310.00", "0.00", "1040", "W-9", "6/15", "9/15", "1/15", "7,927.29",
+        "3,106.25", "1,441.25", "310.62", "144.12", "56.40", "940", "W-3", "1120-S",
+        "1065", "990", "IT-201", "NYS-45", "8879", "Q1", "Q4", "12/31",
+        "3/15", "10/15", "25.00", "1,000.00", "618.90", "72.04", "0.01", "5,000.00",
+        "19.99", "263.70", "4,552.71", "450.00", "37.50", "1,875.00", "2026", "1099-K"];
+      var SHORT = ["00", "04", "12", "15", "18", "20", "26", "31", "41", "50", "62", "75", "88", "90", "94", "99"];
+      var isAmt = LONG.map(function (t) { return t.indexOf(".") >= 0; });
+      var widths = [], shortW = 48, atlas = null;
+      var AF = 40, PAD = 16, CW = 256, CH = 64, AW = 2048, AH = 1024;
+
+      function buildAtlas() {
+        var c = document.createElement("canvas");
+        c.width = AW; c.height = AH;
+        var x = c.getContext("2d");
+        var font = "500 " + AF + 'px "IBM Plex Mono", "SFMono-Regular", Consolas, monospace';
+        var all = LONG.concat(SHORT);
+        function pass(dy) {
+          x.font = font;
+          x.textBaseline = "middle";
+          x.fillStyle = "#fff";
+          all.forEach(function (t, i) { x.fillText(t, (i % 8) * CW + PAD, Math.floor(i / 8) * CH + CH / 2 + dy); });
+        }
+        x.font = font;
+        widths = all.map(function (t) { return Math.ceil(x.measureText(t).width); });
+        shortW = widths[LONG.length];
+        pass(0);
+        if (typeof x.filter === "string") {
+          x.filter = "blur(4.5px)";
+          pass(AH / 2);
+          x.filter = "none";
+        } else {
+          x.globalAlpha = 0.11;
+          for (var k = 0; k < 9; k++) {
+            var ang = k / 9 * Math.PI * 2;
+            x.save(); x.translate(Math.cos(ang) * 3.5, Math.sin(ang) * 3.5); pass(AH / 2); x.restore();
+          }
+          x.globalAlpha = 1;
+        }
+        atlas = c;
+      }
+
+      /* ---- shaders ---- */
+      var VS = [
+        "precision highp float;",
+        "attribute vec2 a_corner; attribute vec4 a_seed; attribute vec4 a_glyph; attribute vec4 a_hero;",
+        "attribute vec4 a_pa; attribute vec4 a_pb; attribute vec4 a_fin;",
+        "uniform vec2 u_view; uniform float u_time; uniform float u_motion; uniform float u_intro; uniform float u_amb; uniform float u_vel;",
+        "uniform vec3 u_ptr; uniform vec4 u_heroR; uniform vec4 u_card; uniform vec4 u_av[10]; uniform float u_avm[10]; uniform float u_heroW;",
+        "uniform vec4 u_procR; uniform float u_procW; uniform float u_procT; uniform float u_procFont; uniform float u_totalV;",
+        "uniform vec4 u_finR; uniform float u_finW; uniform float u_finFont; uniform float u_baseFont; uniform float u_shortW;",
+        "varying vec2 v_uv; varying float v_a; varying float v_blur; varying float v_acc; varying float v_gain;",
+        "float eio(float t) { return t < 0.5 ? 4.0 * t * t * t : 1.0 - pow(-2.0 * t + 2.0, 3.0) * 0.5; }",
+        "float stag(float w, float r, float sp) { return clamp(w * (1.0 + sp) - r * sp, 0.0, 1.0); }",
+        "vec2 drift(vec4 s, float t) {",
+        "  return vec2(sin(t * (0.13 + 0.09 * s.x) + s.y * 6.2832) + 0.5 * sin(t * (0.29 + 0.11 * s.z) + s.w * 12.566),",
+        "              cos(t * (0.11 + 0.08 * s.y) + s.z * 6.2832) + 0.5 * cos(t * (0.23 + 0.10 * s.w) + s.x * 12.566)) / 1.5;",
+        "}",
+        "float inBox(vec2 p, vec4 r) { vec2 d = min(p - r.xy, r.xy + r.zw - p); return r.z > 0.0 ? smoothstep(-2.0, 10.0, min(d.x, d.y)) : 0.0; }",
+        "vec2 boxOut(vec2 p, vec4 r, float m) {",
+        "  vec2 lo = r.xy - m; vec2 hi = r.xy + r.zw + m;",
+        "  if (r.z > 0.0 && p.x > lo.x && p.x < hi.x && p.y > lo.y && p.y < hi.y) {",
+        "    vec2 dl = p - lo; vec2 dh = hi - p;",
+        "    if (min(dl.x, dh.x) < min(dl.y, dh.y)) p.x = dl.x < dh.x ? lo.x : hi.x; else p.y = dl.y < dh.y ? lo.y : hi.y;",
+        "  }",
+        "  return p;",
+        "}",
+        "void main() {",
+        "  vec4 s = a_seed; float t = u_time;",
+        "  float acc = step(0.94, fract(s.x * 7.31 + s.w * 3.7));",
+        "  float big = step(s.w, u_amb * 0.12);",
+        "  float z = mix(s.z * 1.6 - 0.8, 0.95, big);",
+        "  vec2 p = vec2(0.03 + 0.94 * s.x, 0.03 + 0.94 * fract(s.y + s.w * 3.1)) * u_view + drift(s, t * 0.45) * 34.0 * u_motion;",
+        "  float a = step(s.w, u_amb) * mix(0.04 + 0.06 * fract(s.x * 13.7), 0.09, big);",
+        "  float scl = 1.0 + big * 1.4; float font = u_baseFont; float useShort = 0.0; float scene = 0.0;",
+        /* hero: the storm */
+        "  if (a_hero.w > -0.5 && u_heroW > 0.001) {",
+        "    float zH = a_hero.z;",
+        "    vec2 home = u_heroR.xy + a_hero.xy * u_heroR.zw + drift(s, t) * (8.0 + 16.0 * abs(zH)) * u_motion;",
+        "    for (int i = 0; i < 10; i++) home = boxOut(home, u_av[i], u_avm[i]);",
+        "    float aH = mix(0.06, 0.32, 1.0 - abs(zH)); float sH = 1.0;",
+        "    if (a_hero.w > 0.5) {",
+        "      float ph = fract(t / (7.0 + 6.0 * s.z) + s.y);",
+        "      vec2 end = vec2(u_card.x + (0.14 + 0.8 * s.x) * u_card.z, u_card.y + u_card.w * 0.04 + 2.0);",
+        "      vec2 ctl = vec2(mix(home.x, end.x, 0.25 * s.w), max(u_heroR.y + 40.0, min(home.y, end.y) - 30.0 - 40.0 * s.x));",
+        "      float k = pow(ph, 1.7);",
+        "      home = mix(mix(home, ctl, k), mix(ctl, end, k), k);",
+        "      zH = mix(zH, 0.0, smoothstep(0.0, 0.7, k)); sH = mix(1.0, 0.45, k * k);",
+        "      aH = mix(aH, 0.42, k) * smoothstep(0.0, 0.12, ph) * (1.0 - smoothstep(0.8, 0.99, ph));",
+        "    }",
+        "    float ki = eio(stag(u_intro, s.x, 0.75));",
+        "    vec2 vp = u_heroR.xy + vec2(0.7, 0.42) * u_heroR.zw;",
+        "    home = mix(vp + (home - vp) * 0.3, home, ki); zH = mix(-1.0, zH, ki); sH *= ki; aH *= ki;",
+        "    float e = eio(stag(u_heroW, s.y, 0.5));",
+        "    p = mix(p, home, e); a = mix(a, aH, e); z = mix(z, zH, e); scl = mix(scl, sH, e); scene = max(scene, e);",
+        "  }",
+        /* process: scattered, gathered, aligned, settled */
+        "  if (a_pa.w > 0.5 && u_procW > 0.001) {",
+        "    vec2 R0 = u_procR.xy; vec2 RS = u_procR.zw; float T = u_procT;",
+        "    float e1 = eio(stag(clamp(T, 0.0, 1.0), s.x, 0.6));",
+        "    float e2 = eio(stag(clamp(T - 1.0, 0.0, 1.0), s.y, 0.6));",
+        "    float e3 = eio(stag(clamp(T - 2.0, 0.0, 1.0), a_pb.z, 0.9));",
+        "    float z1 = a_pa.z;",
+        "    vec2 p1 = R0 + a_pa.xy * RS + drift(s, t * 1.7) * (16.0 + 28.0 * abs(z1)) * u_motion;",
+        "    float rad = min(RS.x, RS.y) * 0.29;",
+        "    float th = s.x * 6.2832 + t * 0.14 * u_motion; float cph = s.y * 2.0 - 1.0; float sph = sqrt(max(0.0, 1.0 - cph * cph));",
+        "    float rr = rad * pow(s.z, 0.5);",
+        "    vec3 c3 = vec3(rr * sph * cos(th), rr * cph, rr * sph * sin(th));",
+        "    vec2 p2 = R0 + RS * vec2(0.5, 0.45) + c3.xy; float z2 = c3.z / rad * 0.9;",
+        "    float tw3 = a_glyph.z * u_procFont / 40.0;",
+        "    vec2 p3 = R0 + vec2(a_pb.x * RS.x - tw3 * 0.5, a_pb.y * RS.y);",
+        "    vec2 p4 = vec2(p3.x, R0.y + u_totalV * RS.y);",
+        "    vec2 pp = mix(mix(mix(p1, p2, e1), p3, e2), p4, e3);",
+        "    float zz = mix(mix(z1, z2, e1), 0.0, e2);",
+        "    float aa = mix(mix(mix(0.2, 0.46, 1.0 - abs(z1)), 0.5, e1), 0.9 * a_pb.w, e2) * (1.0 - e3);",
+        "    float ss = mix(mix(1.0, 0.82, e1), 1.0, e2);",
+        "    float w = eio(stag(u_procW, s.z, 0.5));",
+        "    p = mix(p, pp, w); a = mix(a, aa, w); z = mix(z, zz, w); scl = mix(scl, ss, w); font = mix(font, u_procFont, w); scene = max(scene, w);",
+        "  }",
+        /* finale: the building */
+        "  if (a_fin.z > 0.0 && u_finW > 0.001) {",
+        "    float e = eio(stag(u_finW, s.y, 0.75));",
+        "    vec2 tgt = u_finR.xy + a_fin.xy * u_finR.zw + vec2(sin(t * 0.7 + s.z * 30.0), cos(t * 0.6 + s.x * 30.0)) * 0.45 * u_motion;",
+        "    float sh = 0.5 + 0.5 * sin(t * 0.8 - a_fin.x * 7.0 + s.x * 1.5);",
+        "    float aF = a_fin.z * mix(1.0, 0.8 + 0.2 * sh, u_motion);",
+        "    vec2 mid = mix(p, tgt, 0.5) + vec2(70.0 * (s.z - 0.5), -50.0 - 70.0 * s.x);",
+        "    p = mix(mix(p, mid, e), mix(mid, tgt, e), e);",
+        "    a = mix(a, aF, e); z = mix(z, 0.0, e); scl = mix(scl, 0.86 + 0.22 * a_fin.z, e); font = mix(font, u_finFont, e);",
+        "    useShort = step(0.4, e); acc = mix(acc, a_fin.w, step(0.4, e)); scene = max(scene, e);",
+        "  }",
+        "  a *= 1.0 - 0.75 * max(u_procW, u_finW) * (1.0 - scene);",
+        "  for (int i = 0; i < 10; i++) a *= 1.0 - inBox(p, u_av[i]);",
+        "  p.y -= u_vel * z * 0.5;",
+        "  vec2 dd = p - u_ptr.xy; float L = length(dd) + 0.001; float f = 1.0 - smoothstep(0.0, 140.0, L);",
+        "  p += dd / L * 60.0 * f * f * u_ptr.z;",
+        "  float blur = smoothstep(0.2, 0.85, abs(z));",
+        "  float sc = scl * (1.0 + 0.55 * z) * font / 40.0;",
+        "  a *= mix(1.0, 0.55, blur);",
+        "  vec2 cell; float tw;",
+        "  if (useShort > 0.5) { cell = vec2(mod(a_glyph.w, 8.0) * 256.0, (6.0 + floor(a_glyph.w / 8.0)) * 64.0); tw = u_shortW; }",
+        "  else { cell = a_glyph.xy; tw = a_glyph.z; }",
+        "  vec2 q = vec2(tw + 32.0, 64.0); vec2 local = a_corner * q;",
+        "  vec2 pos = p + (local - q * 0.5) * sc;",
+        "  v_uv = (cell + local) / vec2(2048.0, 1024.0); v_a = clamp(a, 0.0, 1.0); v_blur = blur; v_acc = acc;",
+        "  v_gain = mix(1.0, clamp(11.0 / (font * scl), 1.0, 2.0), 1.0 - blur);",
+        "  gl_Position = v_a < 0.004 ? vec4(2.0, 2.0, 2.0, 1.0) : vec4(pos.x / u_view.x * 2.0 - 1.0, 1.0 - pos.y / u_view.y * 2.0, 0.0, 1.0);",
+        "}"
+      ].join("\n");
+
+      var FS = [
+        "#ifdef GL_FRAGMENT_PRECISION_HIGH",
+        "precision highp float;",
+        "#else",
+        "precision mediump float;",
+        "#endif",
+        "uniform sampler2D u_tex; uniform vec2 u_dark[6]; uniform float u_dpr; uniform float u_vh;",
+        "varying vec2 v_uv; varying float v_a; varying float v_blur; varying float v_acc; varying float v_gain;",
+        "void main() {",
+        "  float s0 = texture2D(u_tex, v_uv, -0.4).a;",
+        "  float s1 = texture2D(u_tex, v_uv + vec2(0.0, 0.5)).a;",
+        "  float cov = min(1.0, mix(s0, s1, v_blur) * v_gain) * v_a;",
+        "  if (cov < 0.003) discard;",
+        "  float y = (u_vh - gl_FragCoord.y) / u_dpr;",
+        "  float dark = 0.0;",
+        "  for (int i = 0; i < 6; i++) { if (y >= u_dark[i].x && y < u_dark[i].y) dark = 1.0; }",
+        "  vec3 onPaper = mix(vec3(0.027, 0.106, 0.149), vec3(0.816, 0.063, 0.188), v_acc);",
+        "  vec3 onDark = mix(vec3(0.949, 0.941, 0.914), vec3(1.0, 0.459, 0.537), v_acc);",
+        "  gl_FragColor = vec4(mix(onPaper, onDark, dark) * cov, cov);",
+        "}"
+      ].join("\n");
+
+      var prog = null, tex = null, cornerBuf = null, instBuf = null, U = {}, ready = false, lost = false;
+      var ATTRS = ["a_seed", "a_glyph", "a_hero", "a_pa", "a_pb", "a_fin"];
+      var UNIS = ["u_view", "u_time", "u_motion", "u_intro", "u_amb", "u_vel", "u_ptr", "u_heroR", "u_card", "u_av", "u_avm", "u_heroW",
+        "u_procR", "u_procW", "u_procT", "u_procFont", "u_totalV", "u_finR", "u_finW", "u_finFont", "u_baseFont", "u_shortW", "u_tex", "u_dark", "u_dpr", "u_vh"];
+
+      function divisor(loc, d) { if (isGL2) gl.vertexAttribDivisor(loc, d); else inst.vertexAttribDivisorANGLE(loc, d); }
+
+      function setupGL() {
+        function sh(type, src) {
+          var o = gl.createShader(type);
+          gl.shaderSource(o, src); gl.compileShader(o);
+          if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) { throw new Error("field shader: " + gl.getShaderInfoLog(o)); }
+          return o;
+        }
+        prog = gl.createProgram();
+        gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS));
+        gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+        gl.bindAttribLocation(prog, 0, "a_corner");
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error("field link: " + gl.getProgramInfoLog(prog));
+        gl.useProgram(prog);
+        UNIS.forEach(function (n) { U[n] = gl.getUniformLocation(prog, n === "u_dark" || n === "u_av" || n === "u_avm" ? n + "[0]" : n); });
+        cornerBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, cornerBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(0);
+        gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+        divisor(0, 0);
+        instBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+        ATTRS.forEach(function (n, i) {
+          var loc = gl.getAttribLocation(prog, n);
+          if (loc < 0) return;
+          gl.enableVertexAttribArray(loc);
+          gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 96, i * 16);
+          divisor(loc, 1);
+        });
+        tex = gl.createTexture();
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.uniform1i(U.u_tex, 0);
+        gl.disable(gl.DEPTH_TEST);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        if (instData) gl.bufferData(gl.ARRAY_BUFFER, instData, gl.DYNAMIC_DRAW);
+      }
+
+      /* ---- the building, sampled from the photo ---- */
+      var img = new Image(), imgReady = false, pix = null;
+      img.decoding = "async";
+      img.onload = function () { imgReady = true; scheduleLayout(0); };
+      img.onerror = function () { if (finStage) finStage.hidden = true; };
+      img.src = "assets/wurlitzer-front.jpg";
+
+      function sampleBuilding(W, H, budget) {
+        if (!pix) {
+          try {
+            var c = document.createElement("canvas");
+            c.width = img.naturalWidth; c.height = img.naturalHeight;
+            var cx = c.getContext("2d");
+            cx.drawImage(img, 0, 0);
+            pix = cx.getImageData(0, 0, c.width, c.height);
+          } catch (err) { return null; }
+        }
+        var iw = pix.width, ih = pix.height, d = pix.data, kx = iw / 1280, ky = ih / 942;
+        var aspect = W / H;
+        var y0 = 0.19 * ih, y1 = 0.745 * ih, ch = y1 - y0, cw = ch * aspect;
+        if (cw > iw) { cw = iw; ch = cw / aspect; y0 = y1 - ch; }
+        var x0 = Math.max(0, Math.min(iw - cw, 0.503 * iw - cw / 2));
+        var X0 = Math.floor(x0), Y0 = Math.floor(y0), CWp = Math.floor(cw), CHp = Math.floor(ch);
+        var n = CWp * CHp;
+        var cls = new Uint8Array(n), lum = new Float32Array(n), bl = [];
+        var bx0 = 452 * kx, bx1 = 842 * kx, by0 = 214 * ky, by1 = 735 * ky;
+        for (var yy = 0; yy < CHp; yy++) {
+          for (var xx = 0; xx < CWp; xx++) {
+            var X = X0 + xx, Y = Y0 + yy, o = (Y * iw + X) * 4;
+            var r = d[o], g = d[o + 1], b = d[o + 2], i = yy * CWp + xx;
+            var L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            lum[i] = L;
+            if (b - r > 22 && b > 140) cls[i] = 1;
+            else if (X > bx0 && X < bx1 && Y > by0 && Y < by1 && ((L < 64 && b - r < 5) || (r - g > 30 && r > 70))) cls[i] = 2;
+            else { cls[i] = 0; if ((i & 3) === 0) bl.push(L); }
+          }
+        }
+        bl.sort(function (p, q) { return p - q; });
+        var lo = bl[Math.floor(bl.length * 0.12)] || 40, hi = bl[Math.floor(bl.length * 0.88)] || 140;
+        function hash(k) { var v = Math.sin(k * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); }
+        function cells(rh) {
+          var rows = Math.max(8, Math.round(H / rh)), cols = Math.max(12, Math.round(W / (rh * 1.05)));
+          var m = rows * cols, cnt = new Float32Array(m), sky = new Float32Array(m), brick = new Float32Array(m), bs = new Float32Array(m), bn = new Float32Array(m);
+          for (var yy2 = 0; yy2 < CHp; yy2++) {
+            var row = Math.min(rows - 1, Math.floor(yy2 / CHp * rows)) * cols;
+            for (var xx2 = 0; xx2 < CWp; xx2++) {
+              var j = yy2 * CWp + xx2, cI = row + Math.min(cols - 1, Math.floor(xx2 / CWp * cols));
+              cnt[cI]++;
+              if (cls[j] === 1) sky[cI]++;
+              else if (cls[j] === 2) brick[cI]++;
+              else { bs[cI] += lum[j]; bn[cI]++; }
+            }
+          }
+          var out = [];
+          for (var k = 0; k < m; k++) {
+            if (!cnt[k]) continue;
+            var fs = sky[k] / cnt[k], fb = brick[k] / cnt[k];
+            var u = ((k % cols) + 0.5) / cols, v = (Math.floor(k / cols) + 0.5) / rows;
+            if (fs > 0.5) continue;
+            if (fb > 0.42) { out.push([u, v, 0.6 + 0.35 * fb, 1]); continue; }
+            var mb = bn[k] ? Math.min(1, Math.max(0, (bs[k] / bn[k] - lo) / (hi - lo))) : 0;
+            var br = Math.pow(mb, 1.25) * (1 - fs);
+            if (br > 0.06 || hash(k) < 0.35) out.push([u, v, 0.14 + 0.84 * br, 0]);
+          }
+          return { cells: out, rh: rh };
+        }
+        var a = W < 600 ? 4.5 : 7, b2 = 30, best = null;
+        for (var it = 0; it < 16; it++) {
+          var mid = (a + b2) / 2, res = cells(mid);
+          if (res.cells.length > budget) a = mid; else { b2 = mid; best = res; }
+        }
+        if (!best) best = cells(b2);
+        return { cells: best.cells, font: best.rh / 1.16 };
+      }
+
+      /* ---- layout: per-figure seeds and targets ---- */
+      var N = 0, instData = null, phone = false, amb = 0.06, baseFont = 12, procFont = 13, totalV = 0.8, finFont = 8, finReady = false;
+
+      function rng(seed) {
+        return function () {
+          seed = (seed + 0x6d2b79f5) | 0;
+          var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function layout() {
+        if (!ready) return;
+        var vw = canvas.clientWidth || window.innerWidth;
+        phone = vw <= 600;
+        N = vw >= 1081 ? 3600 : vw > 600 ? 2200 : 1300;
+        amb = phone ? 0.04 : 0.06;
+        baseFont = phone ? 10 : vw >= 1081 ? 12.5 : 11.5;
+        procFont = phone ? 10.5 : vw >= 1081 ? 13 : 12;
+        var R = rng(7741);
+        var data = new Float32Array(N * 24);
+        var hr = hero.getBoundingClientRect();
+        function nrm(el, m) {
+          if (!el) return null;
+          var r = boxOf(el);
+          if (!r.width) return null;
+          return [(r.left - m - hr.left) / hr.width, (r.top - m - hr.top) / hr.height, (r.right + m - hr.left) / hr.width, (r.bottom + m - hr.top) / hr.height];
+        }
+        var cardN = nrm(heroCard, 0);
+        var avoid = avoidEls.map(function (el, k) { return nrm(el, avoidPad[k][0]); }).filter(Boolean);
+        /* a sliver beside the card is not a place for a cloud; let the card zone run to the edge */
+        avoid.forEach(function (q) { if (q[2] > 0.9) q[2] = 1.2; if (q[0] < 0.1) q[0] = -0.2; });
+        function blocked(u, v) {
+          for (var k = 0; k < avoid.length; k++) { var q = avoid[k]; if (u > q[0] && u < q[2] && v > q[1] && v < q[3]) return true; }
+          return false;
+        }
+        var heroFrac = phone ? 0.2 : vw >= 1081 ? 0.13 : 0.17;
+        var procFrac = Math.min(0.95, (phone ? 260 : vw >= 1081 ? 560 : 420) / N);
+        var procIdx = [], glyphOf = new Int16Array(N);
+        for (var i = 0; i < N; i++) {
+          var o = i * 24;
+          var s3 = (i + R()) / N;
+          data[o] = R(); data[o + 1] = R(); data[o + 2] = R(); data[o + 3] = s3;
+          var g = Math.floor(R() * LONG.length);
+          glyphOf[i] = g;
+          data[o + 4] = (g % 8) * CW; data[o + 5] = Math.floor(g / 8) * CH; data[o + 6] = widths[g]; data[o + 7] = Math.floor(R() * 16);
+          if (s3 < heroFrac) {
+            var stream = R() < 0.3, u, v, k = 0;
+            do {
+              u = stream ? 0.3 + 0.7 * R() : Math.pow(R(), 0.8); v = 0.02 + 0.96 * R(); k++;
+            } while ((blocked(u, v) || (stream && cardN && u > cardN[0] - 0.04 && v > cardN[1] - 0.02)) && k < 60);
+            data[o + 8] = u; data[o + 9] = v; data[o + 10] = stream ? R() * 1.2 - 0.6 : R() * 2 - 1; data[o + 11] = stream ? 1 : 0;
+          } else data[o + 11] = -1;
+          if (s3 < procFrac) {
+            data[o + 12] = 0.04 + 0.92 * R(); data[o + 13] = 0.04 + 0.92 * R(); data[o + 14] = R() * 2 - 1; data[o + 15] = 1;
+            procIdx.push(i);
+          }
+        }
+        if (procStage && procStage.offsetParent !== null) {
+          var sr = procStage.getBoundingClientRect(), W = sr.width, H = sr.height;
+          var rowH = Math.round(procFont * 2.1);
+          var cols = W >= 520 ? 4 : 3;
+          var ledW = Math.min(W * 0.9, cols === 4 ? 600 : 400), ledL = Math.round((W - ledW) / 2);
+          var rowsTop = Math.round(H * 0.07), totalTop = Math.round(H * 0.8);
+          var rows = Math.max(3, Math.floor((totalTop - rowsTop - rowH * 0.5) / rowH));
+          var fr = cols === 4 ? [0.17, 0.46, 0.73, 1] : [0.27, 0.64, 1];
+          var slots = [];
+          for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
+            slots.push([(ledL + ledW * fr[c]) / W, (rowsTop + (r + 0.5) * rowH) / H, 1 - r / Math.max(1, rows - 1), c === 0 ? 1 : 0]);
+          }
+          for (var m = procIdx.length - 1; m > 0; m--) { var j = Math.floor(R() * (m + 1)), tmp = procIdx[m]; procIdx[m] = procIdx[j]; procIdx[j] = tmp; }
+          var taken = new Uint8Array(N);
+          slots.forEach(function (sl) {
+            for (var q = 0; q < procIdx.length; q++) {
+              var id = procIdx[q];
+              if (taken[id]) continue;
+              if ((sl[3] === 1) === !isAmt[glyphOf[id]] && (sl[3] === 1 || widths[glyphOf[id]] > 3 * AF * 0.55)) {
+                taken[id] = 1;
+                var oo = id * 24; data[oo + 16] = sl[0]; data[oo + 17] = sl[1]; data[oo + 18] = sl[2]; data[oo + 19] = 1;
+                return;
+              }
+            }
+          });
+          procIdx.forEach(function (id) {
+            if (taken[id]) return;
+            var sl = slots[Math.floor(R() * slots.length)], oo = id * 24;
+            data[oo + 16] = sl[0]; data[oo + 17] = sl[1]; data[oo + 18] = sl[2]; data[oo + 19] = 0;
+          });
+          totalV = totalTop / H;
+          var st = procStage.style;
+          st.setProperty("--led-l", ledL + "px");
+          st.setProperty("--led-w", Math.round(ledW) + "px");
+          st.setProperty("--rows-top", rowsTop + "px");
+          st.setProperty("--rows-h", rows * rowH + "px");
+          st.setProperty("--row-h", rowH + "px");
+          st.setProperty("--total-top", totalTop + "px");
+        }
+        finReady = false;
+        if (imgReady && finStage && !finStage.hidden) {
+          var fsr = finStage.getBoundingClientRect();
+          if (fsr.width > 40) {
+            var res = sampleBuilding(fsr.width, fsr.height, Math.floor(N * 0.93));
+            if (res && res.cells.length) {
+              var cl = res.cells;
+              for (var a2 = cl.length - 1; a2 > 0; a2--) { var b3 = Math.floor(R() * (a2 + 1)), t2 = cl[a2]; cl[a2] = cl[b3]; cl[b3] = t2; }
+              for (var f = 0; f < Math.min(N, cl.length); f++) {
+                var of = f * 24; data[of + 20] = cl[f][0]; data[of + 21] = cl[f][1]; data[of + 22] = cl[f][2]; data[of + 23] = cl[f][3];
+              }
+              finFont = res.font;
+              finReady = true;
+            }
+          }
+        }
+        instData = data;
+        if (!lost) {
+          gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+          gl.bufferData(gl.ARRAY_BUFFER, instData, gl.DYNAMIC_DRAW);
+        }
+        kick();
+      }
+
+      var layoutTimer = 0;
+      function scheduleLayout(ms) {
+        clearTimeout(layoutTimer);
+        layoutTimer = setTimeout(layout, ms);
+      }
+
+      /* ---- frame ---- */
+      var raf = 0, t0 = 0, introStart = 0, lastNow = 0, lastY = window.scrollY;
+      var sm = { heroW: 1, procW: 0, procT: 0, finW: 0, vel: 0 };
+      var ptr = [-9999, -9999, 0], ptrT = [-9999, -9999, 0];
+      var domCache = {}, activeIdx = -1, stampOn = false;
+      var OFF = [-1e5, -1e5, 0, 0];
+      var darkArr = new Float32Array(12);
+
+      function boxOf(item) {
+        if (!item.range) return item.getBoundingClientRect();
+        var r = item.range.getBoundingClientRect();
+        if (!item.yEl) return r;
+        var y = item.yEl.getBoundingClientRect();
+        return { left: r.left, right: r.right, width: r.width, top: y.top, bottom: y.bottom, height: y.height };
+      }
+      function rect(el) {
+        if (!el) return OFF;
+        var r = boxOf(el);
+        return r.width ? [r.left, r.top, r.width, r.height] : OFF;
+      }
+      function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+      function sstep(a, b, x) { var t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); }
+      function visFrac(r, vh) { var top = Math.max(r[1], 0), bot = Math.min(r[1] + r[3], vh); return r[3] ? Math.max(0, bot - top) / Math.max(1, Math.min(r[3], vh)) : 0; }
+      function plateau(sv) { if (sv >= 3) return 3; if (sv <= 0) return 0; var k = Math.floor(sv); return k + sstep(0.18, 0.82, sv - k); }
+      function setVar(el, name, val) { var key = name + (el === proc ? "p" : "s"); if (domCache[key] !== val) { domCache[key] = val; el.style.setProperty(name, val); } }
+
+      function sizeCanvas() {
+        var vw = canvas.clientWidth || window.innerWidth, vh = canvas.clientHeight || window.innerHeight;
+        var dpr = Math.min(window.devicePixelRatio || 1, vw <= 600 ? 1.5 : 2);
+        var w = Math.round(vw * dpr), h = Math.round(vh * dpr);
+        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+        return dpr;
+      }
+
+      function frame(now) {
+        raf = 0;
+        if (!ready || lost || document.hidden) return;
+        var motion = !reduced;
+        var dt = lastNow ? Math.min(0.1, (now - lastNow) / 1000) : 0.016;
+        lastNow = now;
+        sizeCanvas();
+        var vw = canvas.clientWidth || window.innerWidth, vh = canvas.clientHeight || window.innerHeight;
+        var t = motion ? (now - t0) / 1000 : 0;
+        var intro = motion ? Math.min(1, (now - introStart) / 1600) : 1;
+
+        var hr = rect(hero), crd = rect(heroCard);
+        for (var q = 0; q < 10; q++) {
+          var ar = q < avoidEls.length ? rect(avoidEls[q]) : OFF;
+          avBuf[q * 4] = ar[0]; avBuf[q * 4 + 1] = ar[1]; avBuf[q * 4 + 2] = ar[2]; avBuf[q * 4 + 3] = ar[3];
+          avM[q] = q < avoidEls.length ? avoidPad[q][1] : 0;
+        }
+        var heroT = sstep(vh * 0.12, vh * 0.7, hr[1] + hr[3]);
+        var pr = procStage && procStage.offsetParent !== null ? rect(procStage) : OFF;
+        var procT = sstep(0.12, 0.55, visFrac(pr, vh));
+        var fr = finReady && finStage && !finStage.hidden ? rect(finStage) : OFF;
+        var finT = fr[3] ? clamp01((vh - fr[1]) / (fr[3] + vh * 0.28)) * sstep(0.04, 0.4, visFrac(fr, vh)) : 0;
+        if (!motion && fr[3]) finT = visFrac(fr, vh) > 0 ? 1 : 0;
+
+        var T = 2, pinP = 0;
+        if (motion && proc && procStage) {
+          if (pinned) {
+            var wr = proc.getBoundingClientRect();
+            pinP = clamp01(-wr.top / Math.max(1, wr.height - vh));
+            T = plateau(pinP * 3);
+          } else if (phoneMq.matches && procRail) {
+            var max = procRail.scrollWidth - procRail.clientWidth;
+            T = plateau(max > 0 ? procRail.scrollLeft / max * 3 : 0);
+          } else {
+            var br = proc.getBoundingClientRect();
+            T = plateau(clamp01((vh * 0.72 - br.top) / Math.max(1, br.height * 0.85)) * 3);
+          }
+        }
+
+        var y = window.scrollY;
+        if (motion) {
+          var k1 = 1 - Math.exp(-dt * 6), k2 = 1 - Math.exp(-dt * 5.5);
+          sm.heroW += (heroT - sm.heroW) * k1;
+          sm.procW += (procT - sm.procW) * k1;
+          sm.finW += (finT - sm.finW) * k1;
+          sm.procT += (T - sm.procT) * k2;
+          sm.vel += (Math.max(-60, Math.min(60, y - lastY)) - sm.vel) * (1 - Math.exp(-dt * 10));
+          var kp = 1 - Math.exp(-dt * 9);
+          ptr[0] += (ptrT[0] - ptr[0]) * kp; ptr[1] += (ptrT[1] - ptr[1]) * kp; ptr[2] += (ptrT[2] - ptr[2]) * (1 - Math.exp(-dt * 4));
+        } else {
+          sm.heroW = heroT; sm.procW = procT; sm.finW = finT; sm.procT = T; sm.vel = 0; ptr[2] = 0;
+        }
+        lastY = y;
+
+        /* process DOM: active step, ledger rules, total and stamp */
+        if (proc && procStage) {
+          var Ts = sm.procT;
+          setVar(procStage, "--rules", sstep(1.3, 1.9, Ts).toFixed(3));
+          setVar(procStage, "--total", sstep(2.45, 2.95, Ts).toFixed(3));
+          if (pinned) {
+            setVar(proc, "--pin-p", pinP.toFixed(4));
+            var ai = Math.max(0, Math.min(3, Math.round(Ts)));
+            if (ai !== activeIdx) {
+              activeIdx = ai;
+              steps.forEach(function (s, i) {
+                s.classList.toggle("is-active", i === ai);
+                if (i === ai) s.setAttribute("aria-current", "step"); else s.removeAttribute("aria-current");
+              });
+            }
+          } else activeIdx = -1;
+          if (stamp) {
+            if (!stampOn && Ts > 2.9) { stampOn = true; stamp.classList.add("is-in"); }
+            else if (stampOn && Ts < 2.7) { stampOn = false; stamp.classList.remove("is-in"); }
+          }
+        }
+
+        var di = 0;
+        for (var i = 0; i < 6; i++) { darkArr[i * 2] = -1; darkArr[i * 2 + 1] = -1; }
+        darkEls.forEach(function (el) {
+          if (di >= 6) return;
+          var r = el.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > vh) return;
+          darkArr[di * 2] = r.top; darkArr[di * 2 + 1] = r.bottom; di++;
+        });
+
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.uniform2f(U.u_view, vw, vh);
+        gl.uniform1f(U.u_time, t);
+        gl.uniform1f(U.u_motion, motion ? 1 : 0);
+        gl.uniform1f(U.u_intro, intro);
+        gl.uniform1f(U.u_amb, amb);
+        gl.uniform1f(U.u_vel, sm.vel);
+        gl.uniform3f(U.u_ptr, ptr[0], ptr[1], finePointer && motion ? ptr[2] : 0);
+        gl.uniform4f(U.u_heroR, hr[0], hr[1], hr[2], hr[3]);
+        gl.uniform4f(U.u_card, crd[0], crd[1], crd[2], crd[3]);
+        gl.uniform4fv(U.u_av, avBuf);
+        gl.uniform1fv(U.u_avm, avM);
+        gl.uniform1f(U.u_heroW, sm.heroW);
+        gl.uniform4f(U.u_procR, pr[0], pr[1], pr[2], pr[3]);
+        gl.uniform1f(U.u_procW, pr[3] ? sm.procW : 0);
+        gl.uniform1f(U.u_procT, sm.procT);
+        gl.uniform1f(U.u_procFont, procFont);
+        gl.uniform1f(U.u_totalV, totalV);
+        gl.uniform4f(U.u_finR, fr[0], fr[1], fr[2], fr[3]);
+        gl.uniform1f(U.u_finW, fr[3] ? sm.finW : 0);
+        gl.uniform1f(U.u_finFont, finFont);
+        gl.uniform1f(U.u_baseFont, baseFont);
+        gl.uniform1f(U.u_shortW, shortW);
+        gl.uniform2fv(U.u_dark, darkArr);
+        gl.uniform1f(U.u_dpr, canvas.width / vw);
+        gl.uniform1f(U.u_vh, canvas.height);
+        if (isGL2) gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, N);
+        else inst.drawArraysInstancedANGLE(gl.TRIANGLE_STRIP, 0, 4, N);
+
+        if (motion) raf = requestAnimationFrame(frame);
+      }
+
+      function kick() { if (!raf && ready && !lost && !document.hidden) raf = requestAnimationFrame(frame); }
+
+      /* ---- events ---- */
+      window.addEventListener("scroll", kick, { passive: true });
+      if (procRail) procRail.addEventListener("scroll", kick, { passive: true });
+      window.addEventListener("resize", function () { applyMode(); kick(); scheduleLayout(160); });
+      document.addEventListener("visibilitychange", function () { lastNow = 0; kick(); });
+      function onReduceChange() { applyMode(); scheduleLayout(0); }
+      if (reducedMq.addEventListener) reducedMq.addEventListener("change", onReduceChange);
+      else if (reducedMq.addListener) reducedMq.addListener(onReduceChange);
+      if (finePointer) {
+        window.addEventListener("pointermove", function (e) {
+          if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+          if (ptr[2] < 0.02) { ptr[0] = e.clientX; ptr[1] = e.clientY; }
+          ptrT[0] = e.clientX; ptrT[1] = e.clientY; ptrT[2] = 1;
+        }, { passive: true });
+        document.addEventListener("mouseout", function (e) { if (!e.relatedTarget) ptrT[2] = 0; });
+      }
+      canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); lost = true; if (raf) cancelAnimationFrame(raf); raf = 0; }, false);
+      canvas.addEventListener("webglcontextrestored", function () {
+        lost = false;
+        try { setupGL(); kick(); } catch (err) { disable(); }
+      }, false);
+
+      /* ---- start once the mono face is ready ---- */
+      var fontsP = document.fonts && document.fonts.load
+        ? Promise.all([document.fonts.load('500 40px "IBM Plex Mono"'), document.fonts.ready])
+        : Promise.resolve();
+      Promise.race([fontsP, new Promise(function (r) { setTimeout(r, 2500); })]).then(start, start);
+
+      function start() {
+        if (ready) return;
+        try {
+          buildAtlas();
+          setupGL();
+        } catch (err) {
+          disable();
+          return;
+        }
+        ready = true;
+        t0 = introStart = performance.now();
+        sizeCanvas();
+        layout();
+        /* once the hero's entrance has settled, measure its type again */
+      }
     })();
   </script>
 </body>
