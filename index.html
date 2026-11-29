@@ -6558,7 +6558,14 @@
           }
           amp[r] = Math.min(opts.turb * sstep(ls + 60, ls + 560, dA[r]), Math.max(0, clr - opts.half - 10) * 0.6);
         }
-        return { xs: xs, ys: ys, d: dA, tau: tA, nx: nx, ny: ny, amp: amp, L: Ltot, T: tA[0], ls: ls, seed: opts.seed, lane: opts.lane, j: opts.j, n: opts.n, joinIdx: joinIdx };
+        /* the band above the eyebrow carries threads only: a gentle shared waver, no figures */
+        var bw = new Float32Array(m), vis = new Float32Array(m);
+        for (var b = 0; b < m; b++) {
+          bw[b] = opts.bandB != null ? 1 - sstep(opts.bandB, opts.bandB + 50, ys[b]) : 0;
+          amp[b] = amp[b] * (1 - bw[b]) + Math.min(amp[b], 4) * bw[b];
+          vis[b] = 1;
+        }
+        return { xs: xs, ys: ys, d: dA, tau: tA, nx: nx, ny: ny, amp: amp, bw: bw, vis: vis, L: Ltot, T: tA[0], ls: ls, seed: opts.seed, lane: opts.lane, j: opts.j, n: opts.n, joinIdx: joinIdx };
       }
 
       function buildHero(vw, R) {
@@ -6587,7 +6594,8 @@
         var textTop = Math.min.apply(null, texts.map(function (t) { return t.t; }));
         var textBot = Math.max.apply(null, texts.map(function (t) { return t.b; }));
         var besideX = clearX(card.t, card.b);
-        var side = besideX > -1e3 && live.l - (clearX(rows[0], rows[rows.length - 1]) + m + half) > 200;
+        /* beside the type (desktop) or under it (phones, tablets) */
+        var side = card.t < textBot - 40 && besideX > -1e3;
         H.side = side;
         H.rain = [];
         /* lanes ride the card's own rules; a rule that would graze the lead keeps to its row centre instead */
@@ -6621,7 +6629,9 @@
             var yl = bandT + (r + 0.5) / nTop * Math.max(8, bandB - bandT);
             var ax = Math.max(X + 96, Math.min(laneEnd - 150, X + 110));
             ax = Math.min(ax, laneEnd - 60);
-            plans.push({ r: r, top: true, level: yl, X: X, ctrl: [[X - 70, yl], [X, yl + (rows[r] - yl) * 0.42], [Math.min(X + 46, ax - 40), rows[r]]], A: [ax, rows[r]] });
+            var row = rows[r], R2 = Math.min(70, (row - yl) * 0.4), R1 = Math.max(16, Math.min(60, (row - yl) / 3)), Xt = X - 30;
+            plans.push({ r: r, top: true, level: yl, X: X, ctrl: [[Xt - R1 - 60, yl], [Xt - R1, yl], [Xt - R1 * 0.29, yl + R1 * 0.29], [Xt, yl + R1],
+              [X, row - R2], [X + R2 * 0.29, row - R2 * 0.29], [X + R2, row]], A: [Math.min(laneEnd - 60, Math.max(X + R2 + 40, ax)), row] });
           }
           for (var r2 = nTop; r2 < nRows; r2++) {
             var Xb = best.gb + (r2 - nTop) * sp;
@@ -6640,14 +6650,14 @@
               if (fromTop) {
                 /* emerges from under the header, drops into the band and joins the trunk */
                 var sxp = 0.1 * W + R() * Math.max(40, pl.X - 0.1 * W - 140);
-                src = [[sxp, -40], [sxp + 30, pl.level * 0.5], [sxp + 90, pl.level], [Math.max(sxp + 160, pl.X - 140), pl.level]];
+                src = [[sxp, -40], [sxp + 30, pl.level * 0.5], [sxp + 90, pl.level]];
               } else {
                 var y0 = pl.level + (j % 2 ? -1 : 1) * (pl.top ? 4 : 3) * (j > 0 ? 1 : 0);
-                src = [[-60 - 50 * j, y0], [60 + 40 * j, pl.level], [Math.max(140 + 40 * j, pl.X - 140), pl.level]];
+                src = [[-60 - 50 * j, y0], [60 + 40 * j, pl.level]];
               }
               var curve = src.concat(pl.ctrl);
               /* the first stream of a lane draws the shared trunk; the others draw only up to where they merge */
-              H.streams.push(makeStream(curve, pl.A, E, ls, { texts: texts, half: half, turb: turb, seed: pl.r * 1.7 + 0.3, lane: pl.r, j: j, n: pl.n, joinCtrl: j === 0 ? null : src.length + 1 }));
+              H.streams.push(makeStream(curve, pl.A, E, ls, { texts: texts, half: half, turb: turb, seed: pl.r * 1.7 + 0.3, lane: pl.r, j: j, n: pl.n, joinCtrl: j === 0 ? null : src.length + 1, bandB: bandB }));
             }
           });
         } else {
@@ -6675,6 +6685,28 @@
                 H.streams.push(makeStream(curve, A, E, ls, { texts: texts, half: half, turb: wide >= 150 ? 18 : 0, seed: r * 1.3 + (dir > 0 ? 7 : 0), lane: r * 2 + (dir > 0 ? 1 : 0), j: j, n: n }));
               }
             });
+          });
+        }
+        if (side) {
+          var trunks = H.streams.filter(function (st) { return st.j === 0; });
+          var gap = H.font * 1.5;
+          H.streams.forEach(function (st) {
+            var run = 0;
+            for (var i = 0; i < st.xs.length; i++) {
+              var clear = st.bw[i] < 0.02;
+              if (clear) {
+                for (var q2 = 0; q2 < trunks.length && clear; q2++) {
+                  var o2 = trunks[q2];
+                  if (o2.lane === st.lane) continue;
+                  for (var k2 = 0; k2 < o2.xs.length; k2 += 2) {
+                    var ddx = Math.abs(o2.xs[k2] - st.xs[i]), ddy = Math.abs(o2.ys[k2] - st.ys[i]);
+                    if (ddx < half * 2 + 6 && ddy < gap) { clear = false; break; }
+                  }
+                }
+              }
+              if (i > 0) run = clear ? run + Math.hypot(st.xs[i] - st.xs[i - 1], st.ys[i] - st.ys[i - 1]) : 0;
+              st.vis[i] = sstep(0, 120, run);
+            }
           });
         }
         /* lane timing: streams sharing a lane interleave by time-to-card, so the lane carries one figure every D px */
@@ -6712,6 +6744,12 @@
         H.texts = texts;
       }
 
+      function wobAt(st, d, x, bw, t) {
+        var own = (Math.sin(d * 0.012 + t * 0.33 + st.seed) + 0.5 * Math.sin(d * 0.027 - t * 0.51 + st.seed * 2.3)) / 1.5;
+        var shared = (Math.sin(x * 0.008 + t * 0.22) + 0.4 * Math.sin(x * 0.019 - t * 0.17)) / 1.4;
+        return own + (shared - own) * bw;
+      }
+
       function evalStream(st, tau, out) {
         /* tau: seconds to the card; returns false when the figure is waiting behind its source */
         if (tau > st.T) return false;
@@ -6722,10 +6760,12 @@
         out.y = st.ys[lo] + (st.ys[hi] - st.ys[lo]) * f;
         out.d = st.d[lo] + (st.d[hi] - st.d[lo]) * f;
         out.nx = st.nx[lo]; out.ny = st.ny[lo]; out.amp = st.amp[lo] + (st.amp[hi] - st.amp[lo]) * f;
+        out.bw = st.bw[lo] + (st.bw[hi] - st.bw[lo]) * f; out.vis = st.vis[lo] + (st.vis[hi] - st.vis[lo]) * f;
         return true;
       }
 
-      var tmpPt = { x: 0, y: 0, d: 0, nx: 0, ny: 0, amp: 0 };
+      var tmpPt = { x: 0, y: 0, d: 0, nx: 0, ny: 0, amp: 0, bw: 0, vis: 1 };
+      var pri = new Float32Array(600), ovI = new Int32Array(600), ovX0 = new Float32Array(600), ovX1 = new Float32Array(600), ovY0 = new Float32Array(600), ovY1 = new Float32Array(600);
       function updateHero(t, intro) {
         if (!dynData) return;
         var k = 0, ie = 1 - Math.pow(1 - clamp01(intro), 3);
@@ -6736,16 +6776,17 @@
             var tau = (((c + st.j / st.n) * st.dtau - t) % period + period) % period;
             if (!evalStream(st, tau, tmpPt)) { dynData[o + 2] = 0; continue; }
             var d = tmpPt.d, ph = st.seed;
-            var wob = (Math.sin(d * 0.012 + t * 0.33 + ph) + 0.5 * Math.sin(d * 0.027 - t * 0.51 + ph * 2.3)) / 1.5;
+            var wob = wobAt(st, d, tmpPt.x, tmpPt.bw, t);
             var q = 1 - sstep(st.ls, st.ls + 460, d);
             var fromSrc = st.L - d;
-            var al = (H.side ? 0.4 + 0.22 * q : 0.26 + 0.38 * q) * clamp01(fromSrc / 90) * sstep(0, 22, d);
+            var al = (H.side ? (0.4 + 0.22 * q) * tmpPt.vis : 0.26 + 0.38 * q) * clamp01(fromSrc / 90) * sstep(0, 22, d);
             if (ie < 1) al *= sstep(ie * st.L + 1, ie * st.L - 70, fromSrc);
             dynData[o] = tmpPt.x + tmpPt.nx * tmpPt.amp * wob;
             var fz = H.side ? -0.35 * (1 - q) : -0.8 * (1 - q);
             dynData[o + 1] = tmpPt.y + tmpPt.ny * tmpPt.amp * wob - (H.side ? 0.42 * H.font * (1 + 0.55 * fz) : 0);
             dynData[o + 2] = al;
             dynData[o + 3] = fz;
+            pri[k] = d;
           }
         }
         for (var g = 0; g < H.garnish.length && k < HMAX; g++, k++) {
@@ -6754,6 +6795,7 @@
           dynData[oo + 1] = gg.y + Math.cos(t * 0.09 + gg.ph * 1.7) * gg.amp * 0.5;
           dynData[oo + 2] = gg.a * ie;
           dynData[oo + 3] = gg.z;
+          pri[k] = 1e6 + g;
         }
         for (var rr = 0; rr < H.rain.length && k < HMAX; rr++, k++) {
           var rd = H.rain[rr], ro = k * 4, rp = (t - rd.t0) / rd.dur;
@@ -6766,6 +6808,27 @@
         }
         heroCount = k;
         for (; k < HMAX; k++) dynData[k * 4 + 2] = 0;
+        /* no figure ever overlaps another: where two touch, the one further from the card gives way, continuously */
+        if (H.side && instData) {
+          var cnt = 0;
+          for (var a1 = 0; a1 < heroCount; a1++) {
+            if (dynData[a1 * 4 + 2] < 0.004) continue;
+            var zz = dynData[a1 * 4 + 3], sc = (1 + 0.55 * zz) * H.font / AF;
+            var hw = instData[a1 * STRIDE + 6] * sc * 0.5 + 2, hh = H.font * 0.38 * (1 + 0.55 * zz) + 1;
+            ovI[cnt] = a1; ovX0[cnt] = dynData[a1 * 4] - hw; ovX1[cnt] = dynData[a1 * 4] + hw; ovY0[cnt] = dynData[a1 * 4 + 1] - hh; ovY1[cnt] = dynData[a1 * 4 + 1] + hh; cnt++;
+          }
+          for (var u = 0; u < cnt; u++) {
+            for (var v = u + 1; v < cnt; v++) {
+              var ix = Math.min(ovX1[u], ovX1[v]) - Math.max(ovX0[u], ovX0[v]);
+              if (ix <= 0) continue;
+              var iy = Math.min(ovY1[u], ovY1[v]) - Math.max(ovY0[u], ovY0[v]);
+              if (iy <= 0) continue;
+              var ia = ovI[u], ib = ovI[v], loser = pri[ia] > pri[ib] ? ia : ib;
+              var ov = Math.min(ix / Math.min(ovX1[u] - ovX0[u], ovX1[v] - ovX0[v]), iy / Math.min(ovY1[u] - ovY0[u], ovY1[v] - ovY0[v]));
+              dynData[loser * 4 + 2] *= 1 - sstep(0, 0.12, ov);
+            }
+          }
+        }
       }
 
       var lineData = new Float32Array(240000), lineCount = 0;
@@ -6773,14 +6836,15 @@
         var n = 0;
         if (!H.side) { lineCount = 0; return; }
         for (var s2 = 0; s2 < H.streams.length; s2++) {
-          var st = H.streams[s2], last = st.joinIdx >= 0 ? st.joinIdx : st.xs.length - 1;
+          var st = H.streams[s2], last = st.xs.length - 1;
+          if (st.j !== 0) continue;
           var prevX = 0, prevY = 0, prevA = 0, have = false;
           for (var i = 0; i <= last; i += 2) {
             var d = st.d[i], fromSrc = st.L - d;
             var q = 1 - sstep(st.ls, st.ls + 460, d);
             var a = (0.06 + 0.16 * q) * clamp01(fromSrc / 120) * w;
             if (ie < 1) a *= sstep(ie * st.L + 1, ie * st.L - 90, fromSrc);
-            var wob = (Math.sin(d * 0.012 + t * 0.33 + st.seed) + 0.5 * Math.sin(d * 0.027 - t * 0.51 + st.seed * 2.3)) / 1.5;
+            var wob = wobAt(st, d, st.xs[i], st.bw[i], t);
             var x = ox + st.xs[i] + st.nx[i] * st.amp[i] * wob, y = oy + st.ys[i] + st.ny[i] * st.amp[i] * wob;
             if (pz > 0.001) {
               var dx = x - px, dy = y - py, L = Math.sqrt(dx * dx + dy * dy) + 0.001, f = 1 - sstep(0, 140, L);
@@ -7150,6 +7214,14 @@
         lost = false;
         try { setupGL(); kick(); } catch (err) { disable(); }
       }, false);
+
+      if (/fielddebug/.test(location.search)) {
+        canvas.fieldDebug = function () {
+          var out = [];
+          for (var i = 0; i < heroCount; i++) out.push([dynData[i * 4], dynData[i * 4 + 1], dynData[i * 4 + 2], dynData[i * 4 + 3], instData[i * STRIDE + 6]]);
+          return { figs: out, font: H.font };
+        };
+      }
 
       /* ---- start once the mono face is ready ---- */
       var fontsP = document.fonts && document.fonts.load
