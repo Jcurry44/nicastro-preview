@@ -3675,6 +3675,10 @@
     }
 
     @media print {
+      @page {
+        margin: 0.55in 0.6in;
+      }
+
       body::before,
       #field,
       .skip-link,
@@ -4440,7 +4444,7 @@
         grid-template-areas: "step";
         align-content: start;
         gap: 0;
-        margin: 0.9rem 0 0;
+        margin: 1.5rem 0 0;
         padding: 0;
         border: 0;
         overflow: visible;
@@ -4478,17 +4482,17 @@
         margin: 0.5rem 0 0;
         color: var(--paper);
         font-family: var(--serif);
-        font-size: clamp(1.9rem, 7.4vw, 2.6rem);
+        font-size: clamp(2.15rem, 8.6vw, 3.4rem);
         font-weight: 400;
         letter-spacing: -0.01em;
-        line-height: 1.04;
+        line-height: 1.02;
       }
 
       .process.is-pinned .process-step p {
         max-width: 34rem;
-        margin-top: 0.55rem;
+        margin-top: 0.7rem;
         color: rgba(242, 240, 233, 0.82);
-        font-size: 1rem;
+        font-size: clamp(1.0625rem, 2.3vw, 1.25rem);
         line-height: 1.55;
       }
 
@@ -4567,8 +4571,22 @@
        step in play is marked in the list as the scene runs */
     @media (max-width: 1080px) and (max-height: 559px) {
       .js:not(.no-field) .process__stage {
-        height: 46vh;
-        min-height: 190px;
+        height: 52vh;
+        min-height: 200px;
+        margin-top: 1.2rem;
+      }
+
+      .process .pstage__zero {
+        font-size: 2.8rem;
+      }
+
+      .process .pstage__total {
+        padding-top: 0.35rem;
+      }
+
+      .process:not(.is-pinned) .process__rail {
+        margin-top: 0.9rem;
+        padding-top: 0.4rem;
       }
     }
 
@@ -5009,7 +5027,7 @@
         min-height: 0;
         border: 0;
         border-top: 1px solid var(--rule-dark);
-        padding: 1.15rem 0 1.25rem;
+        padding: 0.95rem 0 1rem;
       }
 
       .standard-note:not(.standard-note--lead) + .standard-note {
@@ -5019,13 +5037,14 @@
       }
 
       .standard-note h3 {
-        margin-top: 0.45rem;
-        font-size: 1.75rem;
+        margin-top: 0.35rem;
+        font-size: 1.65rem;
         line-height: 1.05;
       }
 
       .standard-note p {
-        margin-top: 0.45rem;
+        margin-top: 0.35rem;
+        line-height: 1.55;
       }
 
       .process {
@@ -5158,6 +5177,7 @@
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 8px;
+        width: 100%;
       }
 
       .prep-actions__buttons .button--small {
@@ -5252,7 +5272,7 @@
 
       /* --- call-back ticket --- */
       .cbt__paper {
-        padding: 0 0.9rem 3.1rem;
+        padding: 0 0.9rem 5rem;
       }
 
       .cbt__row {
@@ -5430,8 +5450,9 @@
         letter-spacing: 0.03em;
       }
 
-      .prep-toggles {
-        grid-template-columns: minmax(0, 1fr);
+      .ptoggle span {
+        height: 100%;
+        line-height: 1.25;
       }
 
       .pstage__total .pstage__stamp,
@@ -7364,7 +7385,7 @@
         "    float sh = 0.5 + 0.5 * sin(t * 0.8 - a_fin.x * 7.0 + s.x * 1.5);",
         "    float aF = a_fin.z * mix(1.0, 0.8 + 0.2 * sh, u_motion); float accF = a_fin.w; float fF = u_finFont; float sF = 0.86 + 0.22 * a_fin.z;",
         /* the sign: nine letters at full strength in the accent, shown only as they settle into place */
-        "    if (isL > 0.5) { aF = smoothstep(0.82, 1.0, e); accF = 1.0; fF = u_sign.x; sF = 1.0; letter = step(0.4, e); }",
+        "    if (isL > 0.5) { aF = smoothstep(0.94, 1.0, e); accF = 1.0; fF = u_sign.x; sF = 1.0; letter = step(0.4, e); }",
         /* windows: dim while the building forms, then lit one at a time in a seeded order; a few flicker now and then */
         "    else if (a_fx.x > -0.5) {",
         "      float lit = smoothstep(a_fx.x * 3.0, a_fx.x * 3.0 + 0.3, u_win.x);",
