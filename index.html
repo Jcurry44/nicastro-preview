@@ -72,8 +72,8 @@
       --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
       --container: 1240px;
       --nav-gutter: 32px;
-      --label: 0.72rem;
-      --label-sm: 0.66rem;
+      --label: 0.8125rem;
+      --label-sm: 0.8125rem;
       --header-height: 78px;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -430,6 +430,17 @@
       color: var(--navy);
     }
 
+    .menu-toggle {
+      -webkit-tap-highlight-color: transparent;
+      transition: background 160ms ease, border-color 160ms ease;
+    }
+
+    .menu-toggle:active,
+    .menu-toggle[aria-expanded="true"] {
+      border-color: var(--navy);
+      background: rgba(0, 64, 96, 0.08);
+    }
+
     .menu-toggle svg {
       width: 22px;
       height: 22px;
@@ -585,6 +596,21 @@
       transform-origin: left;
       background: var(--signal);
       animation: rule-in 750ms var(--ease) 850ms forwards;
+    }
+
+    /* the headline leads on a cold load: everything under it waits for the first line */
+    @media (prefers-reduced-motion: no-preference) {
+      .js .hero__lead,
+      .js .hero__actions,
+      .js .hero__micro,
+      .js .hero__proof,
+      .js .hero .ledger-art {
+        animation: hero-follow 640ms var(--ease) 360ms both;
+      }
+    }
+
+    @keyframes hero-follow {
+      from { opacity: 0; }
     }
 
     @keyframes line-in {
@@ -805,14 +831,14 @@
       z-index: 3;
       padding: 0.6rem 0.9rem;
       border: 2px solid var(--signal);
-      background: rgba(251, 250, 246, 0.88);
-      color: var(--signal);
+      background: var(--chalk);
+      color: var(--signal-dark);
       font-family: var(--mono);
-      font-size: 0.68rem;
+      font-size: 0.8125rem;
       font-weight: 500;
       letter-spacing: 0.16em;
       text-transform: uppercase;
-      box-shadow: inset 0 0 0 2px rgba(251, 250, 246, 0.88), inset 0 0 0 3px var(--signal);
+      box-shadow: inset 0 0 0 2px var(--chalk), inset 0 0 0 3px var(--signal);
       transform: rotate(-7deg) scale(0);
       opacity: 0;
     }
@@ -1015,7 +1041,7 @@
       font-family: var(--serif);
       font-size: clamp(2rem, 3.2vw, 3.25rem);
       font-weight: 400;
-      letter-spacing: -0.04em;
+      letter-spacing: -0.02em;
       line-height: 1;
     }
 
@@ -1190,7 +1216,7 @@
     .radar__clock span {
       display: inline-flex;
       align-items: baseline;
-      gap: 2px;
+      gap: 0.4em;
     }
 
     .radar__clock small {
@@ -1295,7 +1321,7 @@
       font-family: var(--serif);
       font-size: 2rem;
       font-weight: 400;
-      letter-spacing: -0.035em;
+      letter-spacing: -0.02em;
     }
 
     .standard-note p {
@@ -1368,7 +1394,7 @@
       width: 100%;
       transform: scaleX(0);
       transform-origin: left;
-      background: var(--signal);
+      background: var(--signal-soft);
       transition: transform 1.15s var(--ease);
     }
 
@@ -1388,7 +1414,7 @@
       left: 0;
       width: 10px;
       height: 10px;
-      border: 2px solid var(--signal);
+      border: 2px solid var(--signal-soft);
       background: var(--ink);
     }
 
@@ -1510,6 +1536,11 @@
       color: var(--signal);
       font-size: 0.8rem;
       text-decoration: none;
+    }
+
+    /* on navy and ink the arrow takes the light accent (4.3:1), not the red (2:1) */
+    .on-dark .text-link::after {
+      color: var(--signal-soft);
     }
 
     .review-feature {
@@ -1772,11 +1803,18 @@
     }
 
     .prep-row__tag {
+      display: none;
       color: var(--steel);
       font-family: var(--mono);
       font-size: var(--label);
       letter-spacing: 0.06em;
       text-transform: uppercase;
+    }
+
+    @media (min-width: 601px) {
+      .prep-list.is-multi .prep-row__tag {
+        display: block;
+      }
     }
 
     .prep-row input:focus-visible ~ .prep-row__box {
@@ -1831,9 +1869,9 @@
     }
 
     .button--small {
-      min-height: 42px;
+      min-height: 44px;
       padding: 0.55rem 0.95rem;
-      font-size: 0.72rem;
+      font-size: 0.8125rem;
     }
 
     .contact {
@@ -2015,7 +2053,7 @@
       font-family: var(--serif);
       font-size: 2.35rem;
       font-weight: 400;
-      letter-spacing: -0.035em;
+      letter-spacing: -0.02em;
     }
 
     .form-heading span {
@@ -2296,7 +2334,7 @@
       margin-top: 0.15rem;
       color: var(--steel);
       font-family: var(--mono);
-      font-size: var(--label-sm);
+      font-size: 0.8125rem;
       font-weight: 400;
       letter-spacing: 0.02em;
     }
@@ -2333,7 +2371,7 @@
     }
 
     .cbt .ledger-stamp small {
-      font-size: 0.56rem;
+      font-size: 0.75rem;
       letter-spacing: 0.14em;
     }
 
@@ -2418,13 +2456,22 @@
       text-transform: none;
     }
 
-    .footer__brand::before {
-      content: "";
-      width: 22px;
-      height: 22px;
-      border: 1px solid #ff7589;
-      background:
-        linear-gradient(52deg, transparent 43%, #ff7589 44%, #ff7589 52%, transparent 53%);
+    /* the header's N mark, as it is: its navy square sits in the navy ground, so the red frame and the white N carry it;
+       a hairline ring keeps its edge clear */
+    .footer__mark {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      overflow: hidden;
+      outline: 1px solid rgba(242, 240, 233, 0.3);
+      outline-offset: 3px;
+    }
+
+    .footer__mark img {
+      width: auto;
+      max-width: none;
+      height: 34px;
     }
 
     .footer__inner a {
@@ -2577,6 +2624,88 @@
       border-top: 0;
     }
 
+    /* desktop and wide tablets: the rating reads as one line across the top, then the featured quote large with the two
+       supporting quotes stacked beside it, so both columns carry type and no band is left empty */
+    @media (min-width: 881px) {
+      .reviews__layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: clamp(2.6rem, 4vw, 3.6rem);
+      }
+
+      .rating-rail {
+        position: static;
+        display: grid;
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
+        align-items: end;
+        column-gap: clamp(1.4rem, 2.6vw, 2.6rem);
+        padding-top: 1.1rem;
+      }
+
+      .rating-rail .section-index {
+        grid-column: 1 / -1;
+        margin-bottom: 1.1rem;
+      }
+
+      .rating-rail__score {
+        font-size: clamp(4.4rem, 6vw, 6rem);
+      }
+
+      .rating-rail__stars {
+        margin: 0 0 0.55rem;
+        font-size: 1.25rem;
+      }
+
+      .rating-rail > p {
+        max-width: 30ch;
+        margin: 0 0 0.45rem;
+        font-size: 0.95rem;
+      }
+
+      .rating-rail__links {
+        margin: 0 0 0.2rem;
+      }
+
+      .reviews__quotes {
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+        grid-template-rows: auto auto 1fr;
+        column-gap: clamp(2.5rem, 5vw, 5rem);
+        align-items: start;
+      }
+
+      .reviews {
+        padding-block: clamp(4.5rem, 7vw, 6.5rem);
+      }
+
+      .reviews__quotes .review-feature {
+        grid-row: 1 / span 3;
+        padding-bottom: 0;
+      }
+
+      .reviews__quotes .review-feature::before {
+        top: -0.12em;
+        left: 0.1em;
+        font-size: clamp(7rem, 11vw, 11rem);
+      }
+
+      .reviews__quotes .review-feature blockquote {
+        font-size: clamp(3rem, 4.7vw, 5.2rem);
+      }
+
+      .reviews__quotes .review-support {
+        grid-column: 2;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.9rem;
+        margin-top: 0;
+        padding: 1.6rem 0;
+      }
+
+      .reviews__quotes .review-support p {
+        font-size: clamp(1.7rem, 2.3vw, 2.3rem);
+        line-height: 1.05;
+      }
+    }
+
     .form-bring {
       flex: 1 0 100%;
       margin: 0;
@@ -2639,7 +2768,7 @@
       font-family: var(--serif);
       font-size: clamp(1.9rem, 2.6vw, 2.4rem);
       font-weight: 400;
-      letter-spacing: -0.03em;
+      letter-spacing: -0.02em;
       line-height: 1;
     }
 
@@ -2786,6 +2915,11 @@
       backdrop-filter: blur(14px);
     }
 
+    /* the open menu carries its own call row, so the dock steps out of the way until it closes */
+    .site-header.menu-open ~ .mobile-contact {
+      visibility: hidden;
+    }
+
     .mobile-contact a {
       display: flex;
       align-items: center;
@@ -2804,9 +2938,6 @@
     .nav__menu-call,
     .nav__menu-cb,
     .nav-scrim,
-    .m-rail-meta,
-    .m-rail-progress,
-    .m-rail-progressrow,
     .standard-note--lead {
       display: none;
     }
@@ -2888,7 +3019,7 @@
         padding: 0 0.95rem;
         color: var(--white);
         font-family: var(--mono);
-        font-size: 0.76rem;
+        font-size: 0.8125rem;
         font-variant-numeric: tabular-nums;
         font-weight: 500;
         letter-spacing: 0.02em;
@@ -3515,97 +3646,6 @@
       }
     }
 
-    .ledger-tape {
-      position: fixed;
-      top: 0;
-      bottom: 0;
-      left: 0;
-      z-index: 50;
-      display: none;
-      width: 30px;
-      overflow: hidden;
-      border-right: 1px solid var(--rule);
-      background: rgba(251, 250, 246, 0.55);
-      pointer-events: none;
-    }
-
-    .ledger-tape::after {
-      content: "";
-      position: absolute;
-      top: 50%;
-      left: 0;
-      width: 15px;
-      height: 2px;
-      background: var(--signal);
-    }
-
-    .ledger-tape__track {
-      position: absolute;
-      top: -96px;
-      right: 0;
-      bottom: -96px;
-      left: 0;
-      background-image:
-        repeating-linear-gradient(to bottom, rgba(0, 64, 96, 0.3) 0 1px, transparent 1px 48px),
-        repeating-linear-gradient(to bottom, rgba(0, 64, 96, 0.14) 0 1px, transparent 1px 12px);
-      background-position: right 6px top, right 6px top;
-      background-repeat: repeat-y;
-      background-size: 12px auto, 6px auto;
-      will-change: transform;
-    }
-
-    .ledger-tape__readout {
-      position: absolute;
-      bottom: 12px;
-      left: 50%;
-      transform: translateX(-50%) rotate(180deg);
-      color: var(--steel);
-      font-family: var(--mono);
-      font-size: var(--label-sm);
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 0.06em;
-      writing-mode: vertical-rl;
-    }
-
-    @media (min-width: 1366px) {
-      .ledger-tape {
-        display: block;
-      }
-    }
-
-    .cursor-dot,
-    .cursor-ring {
-      position: fixed;
-      top: 0;
-      left: 0;
-      z-index: 1500;
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .cursor-dot {
-      width: 6px;
-      height: 6px;
-      margin: -3px 0 0 -3px;
-      background: var(--signal);
-      transition: opacity 200ms ease;
-    }
-
-    .cursor-ring {
-      width: 30px;
-      height: 30px;
-      margin: -15px 0 0 -15px;
-      border: 1px solid rgba(208, 16, 48, 0.55);
-      transition: width 220ms var(--ease), height 220ms var(--ease), margin 220ms var(--ease), border-color 220ms ease, opacity 200ms ease;
-    }
-
-    .cursor-ring.is-active {
-      width: 46px;
-      height: 46px;
-      margin: -23px 0 0 -23px;
-      border-color: var(--signal);
-    }
-
     @supports (animation-timeline: scroll(root)) {
       .scroll-progress {
         width: 100%;
@@ -3636,9 +3676,9 @@
 
     @media print {
       body::before,
-      .ledger-tape,
-      .cursor-dot,
-      .cursor-ring,
+      #field,
+      .skip-link,
+      .nav-scrim,
       .scroll-progress,
       .mobile-contact {
         display: none !important;
@@ -3657,10 +3697,89 @@
         display: none !important;
       }
 
+      /* the checklist on paper: one white page with the firm's name, phone and address, the title, and every row with an
+         empty box to tick by hand (what was ticked on screen is not carried over) */
+      html:has(body.print-checklist),
+      body.print-checklist {
+        color: #000;
+        background: #fff;
+      }
+
+      .print-checklist .print-card {
+        display: block;
+        margin: 0 0 16pt;
+        padding-bottom: 10pt;
+        border-bottom: 2pt solid #000;
+        font-size: 11pt;
+        line-height: 1.45;
+      }
+
+      .print-checklist .print-card__maps,
+      .print-checklist .prep__head p,
+      .print-checklist .prep__head .text-link,
+      .print-checklist .section-index {
+        display: none !important;
+      }
+
       .print-checklist .prep {
-        padding: 1rem 0;
+        padding: 0;
         border: 0;
         background: none;
+      }
+
+      .print-checklist .prep .container {
+        width: 100%;
+      }
+
+      .print-checklist .prep__head {
+        display: block;
+        margin: 0 0 8pt;
+      }
+
+      .print-checklist .prep h2,
+      .print-checklist .prep h2 em {
+        color: #000;
+        font-size: 22pt;
+      }
+
+      .print-checklist .prep-list {
+        border-top: 1.5pt solid #000;
+      }
+
+      .print-checklist .prep-row {
+        grid-template-columns: 20pt 13pt minmax(0, 1fr) auto;
+        gap: 8pt;
+        min-height: 0;
+        padding: 5pt 0;
+        border-bottom: 0.5pt solid #888;
+        break-inside: avoid;
+      }
+
+      .print-checklist .prep-row__num,
+      .print-checklist .prep-row__text,
+      .print-checklist .prep-row.is-done .prep-row__text {
+        color: #000;
+        text-decoration: none;
+      }
+
+      .print-checklist .prep-row__text {
+        font-size: 11pt;
+      }
+
+      .print-checklist .prep-row__tag {
+        color: #444;
+      }
+
+      .print-checklist .prep-row__box,
+      .print-checklist .prep-row.is-done .prep-row__box {
+        width: 11pt;
+        height: 11pt;
+        border: 1pt solid #000;
+        background: none;
+      }
+
+      .print-checklist .prep-row__box::after {
+        display: none;
       }
 
       .print-checklist [data-reveal] {
@@ -3685,9 +3804,15 @@
       body:not(.print-checklist) .nav-scrim,
       body:not(.print-checklist) .hero,
       body:not(.print-checklist) .deadline-radar,
-      body:not(.print-checklist) .standard,
       body:not(.print-checklist) .reviews,
-      body:not(.print-checklist) .contact,
+      body:not(.print-checklist) .standard__aside,
+      body:not(.print-checklist) .process,
+      body:not(.print-checklist) .contact__intro,
+      body:not(.print-checklist) .contact-form,
+      body:not(.print-checklist) .office-photos,
+      body:not(.print-checklist) .finale,
+      body:not(.print-checklist) .contact::before,
+      body:not(.print-checklist) .standard::before,
       body:not(.print-checklist) .footer,
       body:not(.print-checklist) .services::before,
       body:not(.print-checklist) .section-index,
@@ -3836,6 +3961,88 @@
         grid-template-columns: 14pt minmax(0, 1fr) auto;
         gap: 6pt;
       }
+
+      /* dark sections on paper: black on white */
+      body:not(.print-checklist) .standard,
+      body:not(.print-checklist) .contact {
+        margin-top: 14pt;
+        padding: 0;
+        color: #000;
+        background: none;
+        break-inside: avoid;
+      }
+
+      body:not(.print-checklist) .standard h2,
+      body:not(.print-checklist) .standard h2 em,
+      body:not(.print-checklist) .standard-note h3,
+      body:not(.print-checklist) .standard-note p,
+      body:not(.print-checklist) .standard-note span,
+      body:not(.print-checklist) .people h3,
+      body:not(.print-checklist) .person__name,
+      body:not(.print-checklist) .person__line,
+      body:not(.print-checklist) .people__note,
+      body:not(.print-checklist) .contact-list a,
+      body:not(.print-checklist) .contact-list address,
+      body:not(.print-checklist) .contact-list small,
+      body:not(.print-checklist) .person__mark {
+        color: #000;
+      }
+
+      body:not(.print-checklist) .standard__top,
+      body:not(.print-checklist) .contact__layout,
+      body:not(.print-checklist) .contact__details {
+        display: block;
+      }
+
+      body:not(.print-checklist) .standard__notes {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10pt;
+        margin-top: 6pt;
+        border-color: #000;
+      }
+
+      body:not(.print-checklist) .standard-note {
+        min-height: 0;
+        padding: 6pt 0 0;
+        border: 0;
+        border-top: 0.75pt solid #000;
+      }
+
+      body:not(.print-checklist) .standard-note--lead {
+        display: none;
+      }
+
+      body:not(.print-checklist) .standard-note h3 {
+        margin: 3pt 0 0;
+        font-size: 13pt;
+      }
+
+      body:not(.print-checklist) .standard-note p {
+        font-size: 9.5pt;
+      }
+
+      body:not(.print-checklist) .people {
+        margin: 0 0 8pt;
+        padding-top: 6pt;
+        border-top: 0.75pt solid #000;
+      }
+
+      body:not(.print-checklist) .people h3 {
+        font-size: 14pt;
+      }
+
+      body:not(.print-checklist) .person__mark {
+        border-color: #000;
+      }
+
+      body:not(.print-checklist) .person__mark::after {
+        display: none;
+      }
+
+      body:not(.print-checklist) .contact-list {
+        display: none;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -3860,12 +4067,6 @@
       .process__rail::after {
         animation: none !important;
         transform: scaleX(1);
-      }
-
-      .ledger-tape,
-      .cursor-dot,
-      .cursor-ring {
-        display: none !important;
       }
 
       .ledger-live__row,
@@ -3952,7 +4153,7 @@
     /* ============ figure field: "From scattered to settled" ============
        One fixed WebGL canvas of live figures. It paints ABOVE section backgrounds and BELOW section
        content: sections never form stacking contexts; their content wrappers sit at z 2.
-       Fixed chrome (header, dock, menu, cursor, tape) keeps its higher z. Kept before the mobile
+       Fixed chrome (header, dock, menu) keeps its higher z. Kept before the mobile
        compression pass on purpose; phone rules for this block live inside it. */
     /* sized to the large viewport so a collapsing mobile toolbar never uncovers a strip */
     #field {
@@ -4142,15 +4343,32 @@
         transition: none;
       }
 
+      /* every step stays readable (titles 4.5:1 or better, text 3:1 or better); the step in play is marked by size,
+         weight and a filled marker as well as by brightness */
       .process.is-pinned .process-step {
         padding: clamp(0.45rem, 1.3vh, 0.8rem) 1rem clamp(0.45rem, 1.3vh, 0.8rem) 0;
         cursor: pointer;
-        opacity: 0.38;
-        transition: opacity 420ms var(--ease);
       }
 
-      .process.is-pinned .process-step.is-active {
-        opacity: 1;
+      .process.is-pinned .process-step h4 {
+        color: rgba(242, 240, 233, 0.74);
+      }
+
+      .process.is-pinned .process-step p {
+        color: rgba(242, 240, 233, 0.6);
+        transition: color 420ms var(--ease);
+      }
+
+      .process.is-pinned .process-step.is-active h4 {
+        color: var(--paper);
+      }
+
+      .process.is-pinned .process-step.is-active p {
+        color: rgba(242, 240, 233, 0.84);
+      }
+
+      .process.is-pinned .process-step.is-active span {
+        font-weight: 600;
       }
 
       .process.is-pinned .process-step::before {
@@ -4159,7 +4377,8 @@
       }
 
       .process.is-pinned .process-step.is-active::before {
-        background: var(--signal);
+        border-color: var(--signal-soft);
+        background: var(--signal-soft);
       }
 
       /* the active step carries the scene: its title steps up to the display serif */
@@ -4184,6 +4403,190 @@
 
       .process.is-pinned .process-step:focus-visible {
         outline-offset: 6px;
+      }
+    }
+
+    /* --- pinned scene on phones and tablets held upright (JS adds .is-pinned at 1080px and narrower when the window is
+       at least 560px tall). The heading scrolls in and away; then the stage holds the top of the screen under the
+       header and the four steps play beneath it as captions, one at a time, over three short screens of scrolling.
+       Every selector carries .process.is-pinned, so these outrank the mobile compression pass that comes later. --- */
+    @media (max-width: 1080px) {
+      .process.is-pinned {
+        height: calc(var(--pin-off, 0px) + 196vh);
+        height: calc(var(--pin-off, 0px) + 100svh + 3 * 32svh);
+      }
+
+      .process.is-pinned .process__pin {
+        position: sticky;
+        top: calc(var(--pin-off, 0px) * -1);
+        display: grid;
+        height: calc(var(--pin-off, 0px) + 100vh);
+        height: calc(var(--pin-off, 0px) + 100svh);
+        grid-template-rows: auto auto auto minmax(0, 1fr);
+        padding-bottom: 1.25rem;
+      }
+
+      .js .process.is-pinned .process__stage {
+        height: calc(48vh - var(--header-height));
+        height: calc(48svh - var(--header-height));
+        min-height: 220px;
+        max-height: none;
+        margin-top: 1.6rem;
+      }
+
+      .process.is-pinned .process__rail {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "step";
+        align-content: start;
+        gap: 0;
+        margin: 0.9rem 0 0;
+        padding: 0;
+        border: 0;
+        overflow: visible;
+      }
+
+      .process.is-pinned .process__rail::before,
+      .process.is-pinned .process__rail::after,
+      .process.is-pinned .process-step::before {
+        display: none;
+      }
+
+      .process.is-pinned .process-step {
+        grid-area: step;
+        max-width: 38rem;
+        border: 0;
+        padding: 0;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity 380ms var(--ease), transform 380ms var(--ease);
+      }
+
+      .process.is-pinned .process-step.is-active {
+        opacity: 1;
+        transform: none;
+      }
+
+      .process.is-pinned .process-step span {
+        color: #ff8a9b;
+        font-size: 0.875rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+      }
+
+      .process.is-pinned .process-step h4 {
+        margin: 0.5rem 0 0;
+        color: var(--paper);
+        font-family: var(--serif);
+        font-size: clamp(1.9rem, 7.4vw, 2.6rem);
+        font-weight: 400;
+        letter-spacing: -0.01em;
+        line-height: 1.04;
+      }
+
+      .process.is-pinned .process-step p {
+        max-width: 34rem;
+        margin-top: 0.55rem;
+        color: rgba(242, 240, 233, 0.82);
+        font-size: 1rem;
+        line-height: 1.55;
+      }
+
+      /* four ticks: the bar fills as the scene runs through its step; the step in play has the thicker bar and a bright number */
+      .process.is-pinned .process__ticks {
+        display: flex;
+        gap: 0.6rem;
+        margin-top: 0.5rem;
+      }
+
+      .process.is-pinned .process__ticks[hidden] {
+        display: none;
+      }
+
+      .process__tick {
+        display: grid;
+        flex: 1 1 0;
+        align-content: center;
+        gap: 0.45rem;
+        min-width: 44px;
+        min-height: 48px;
+        border: 0;
+        background: none;
+        padding: 0;
+        color: rgba(242, 240, 233, 0.66);
+        font-family: var(--mono);
+        font-size: 0.875rem;
+        letter-spacing: 0.06em;
+        text-align: left;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .process__tick-bar {
+        position: relative;
+        display: block;
+        height: 2px;
+        overflow: hidden;
+        background: rgba(242, 240, 233, 0.26);
+        transition: height 240ms var(--ease);
+      }
+
+      .process__tick-bar i {
+        position: absolute;
+        inset: 0;
+        background: var(--paper);
+        transform: scaleX(clamp(0, calc(var(--tick-p, 0) - var(--i, 0) + 1), 1));
+        transform-origin: left;
+      }
+
+      .process__tick.is-now {
+        color: var(--paper);
+        font-weight: 600;
+      }
+
+      .process__tick.is-now .process__tick-bar {
+        height: 4px;
+      }
+
+      .process__tick:focus-visible {
+        outline-offset: 2px;
+      }
+    }
+
+    /* phones: the dock sits over the bottom of the screen, so the ticks stop above it */
+    @media (max-width: 600px) {
+      .process.is-pinned .process__pin {
+        padding-bottom: 76px;
+      }
+
+      .js .process.is-pinned .process__stage {
+        margin-top: 1.2rem;
+      }
+    }
+
+    /* landscape phones and short windows: no pin; the stage stays short so it never leaves a tall empty band, and the
+       step in play is marked in the list as the scene runs */
+    @media (max-width: 1080px) and (max-height: 559px) {
+      .js:not(.no-field) .process__stage {
+        height: 46vh;
+        min-height: 190px;
+      }
+    }
+
+    @media (max-width: 1080px) {
+      .process:not(.is-pinned) .process-step h4 {
+        transition: color 300ms ease;
+      }
+
+      .process:not(.is-pinned) .process-step.is-active span {
+        font-weight: 600;
+      }
+
+      .process:not(.is-pinned) .process-step.is-active h4 {
+        color: var(--paper);
+        text-decoration: underline;
+        text-decoration-color: var(--signal-soft);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 0.3em;
       }
     }
 
@@ -4242,7 +4645,7 @@
       font-family: var(--serif);
       font-size: clamp(1.9rem, 2.6vw, 2.5rem);
       font-weight: 400;
-      letter-spacing: -0.035em;
+      letter-spacing: -0.02em;
       line-height: 1;
     }
 
@@ -4273,9 +4676,15 @@
         margin-top: 2.6rem;
       }
 
+      /* phones: the building is drawn large, edge to edge and about 62% of the screen tall, so the frame crops to the
+         tower and the near wings, the sign's letters stand 12px or taller and the tower's figures can be read */
       .finale__stage {
-        width: 100%;
-        aspect-ratio: 1.5 / 1;
+        width: auto;
+        height: 62vh;
+        height: 62svh;
+        min-height: 360px;
+        margin-inline: -14px;
+        aspect-ratio: auto;
       }
 
       .finale__caption {
@@ -4360,6 +4769,10 @@
         font-size: clamp(3.2rem, 17vw, 5rem);
       }
 
+      .hero .eyebrow {
+        letter-spacing: 0.05em;
+      }
+
       /* the eyebrow (rule + 33 capitals) tightens its tracking on the smallest phones so it keeps one line */
       @media (max-width: 350px) {
         .hero .eyebrow {
@@ -4407,12 +4820,100 @@
         padding-top: 0.3rem;
       }
 
-      .ledger-art {
-        max-width: 320px;
+      /* the ledger comes into the first screen: a compact card (three rows and the difference) between the headline
+         and the lead. The copy column dissolves (display: contents) so its parts and the card share one ordered column;
+         the card keeps its single role="img" description. */
+      .hero__layout {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding-top: 1.9rem;
       }
 
-      .ledger-live__row {
-        min-height: 40px;
+      .hero__copy {
+        display: contents;
+      }
+
+      .hero__copy > .eyebrow { order: 1; }
+      .hero__copy > h1 { order: 2; }
+      .hero .ledger-art { order: 3; }
+      .hero__copy > .hero__lead { order: 4; }
+      .hero__copy > .hero__actions { order: 5; }
+      .hero__copy > .hero__micro { order: 6; }
+
+      .hero .ledger-art {
+        width: 86%;
+        max-width: 340px;
+        align-self: center;
+        margin: 1.3rem 0 0;
+        aspect-ratio: auto;
+      }
+
+      .hero .ledger-art::before,
+      .hero .ledger-art__meta,
+      .hero .ledger-live__row > span:first-child,
+      .hero .ledger-live__row:nth-child(4) {
+        display: none;
+      }
+
+      .hero .ledger-art::after {
+        top: -7px;
+        right: -7px;
+        width: 12px;
+        height: 12px;
+      }
+
+      .hero .ledger-live {
+        position: relative;
+        top: auto;
+        right: auto;
+        left: auto;
+        padding: 0 0.85rem;
+        box-shadow: -10px 12px 28px rgba(7, 27, 38, 0.07);
+      }
+
+      .hero .ledger-live__row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0.75rem;
+        min-height: 34px;
+      }
+
+      .hero .ledger-live__row strong,
+      .hero .ledger-live__amt {
+        font-size: 0.9375rem;
+      }
+
+      .hero .ledger-caret {
+        height: 14px;
+      }
+
+      .hero .ledger-rule {
+        bottom: 3px;
+        width: 64px;
+      }
+
+      /* the stamp lands in the difference row, between the label and the zero */
+      .hero .ledger-art .ledger-stamp {
+        right: calc(0.85rem + 74px);
+        bottom: 4px;
+        padding: 0.2rem 0.5rem;
+        font-size: 0.875rem;
+        letter-spacing: 0.08em;
+        box-shadow: none;
+      }
+
+      /* the narrowest phones: no room in the row, so it lands on the card's lower edge */
+      @media (max-width: 350px) {
+        .hero .ledger-art .ledger-stamp {
+          right: auto;
+          bottom: -22px;
+          left: calc(50% - 56px);
+        }
+
+        .hero__copy > .hero__lead {
+          margin-top: 2rem;
+        }
       }
 
       .hero__proof {
@@ -4486,7 +4987,7 @@
         white-space: normal;
       }
 
-      /* --- standard + process: swipe rails --- */
+      /* --- standard + process: everything reads by scrolling down; no sideways rails --- */
       .standard__aside {
         display: none;
       }
@@ -4495,103 +4996,36 @@
         display: block;
       }
 
-      .m-rail-meta {
-        display: flex;
-        align-items: center;
-        gap: 0.2rem;
-        margin: 2rem 0 0.7rem;
-        color: #ff5b73;
-        font-family: var(--mono);
-        font-size: var(--label);
-        letter-spacing: 0.06em;
-      }
-
-      .m-rail-ticks {
-        display: inline-flex;
-        gap: 4px;
-        margin-left: 0.8rem;
-      }
-
-      .m-rail-ticks span {
-        width: 10px;
-        height: 2px;
-        background: rgba(255, 91, 115, 0.7);
-      }
-
-      .m-rail-ticks span.is-now {
-        height: 4px;
-        background: #ff5b73;
-      }
-
-      .m-rail-swipe {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.3em;
-        margin-left: auto;
-        color: #ff5b73;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-      }
-
-      .m-rail-swipe::after {
-        content: "▸▸";
-        letter-spacing: -0.08em;
-        animation: swipe-pulse 1.6s ease infinite;
-      }
-
-      @keyframes swipe-pulse {
-        0%, 100% { transform: translateX(0); opacity: 0.65; }
-        50% { transform: translateX(4px); opacity: 1; }
-      }
-
-      .standard__notes,
-      .process__rail {
+      /* the promises: ruled lines, one under the other */
+      .standard__notes {
         display: grid;
-        grid-auto-flow: column;
-        grid-auto-columns: min(78vw, 300px);
-        grid-template-columns: none;
-        gap: 12px;
-        margin-top: 0;
-        margin-inline: -13px;
-        padding-inline: 13px;
-        padding-top: 0;
-        border: 0;
-        overflow-x: auto;
-        overscroll-behavior-x: contain;
-        scroll-snap-type: x mandatory;
-        scroll-padding-inline: 13px;
-        scrollbar-width: none;
-      }
-
-      .standard__notes::-webkit-scrollbar,
-      .process__rail::-webkit-scrollbar {
-        display: none;
-      }
-
-      .standard__notes > *,
-      .process__rail > * {
-        scroll-snap-align: start;
+        grid-template-columns: minmax(0, 1fr);
+        margin-top: 2.2rem;
+        border-top: 0;
+        border-bottom: 1px solid var(--rule-dark);
       }
 
       .standard-note {
         min-height: 0;
         border: 0;
         border-top: 1px solid var(--rule-dark);
-        padding: 1rem 0 0.4rem;
+        padding: 1.15rem 0 1.25rem;
       }
 
       .standard-note:not(.standard-note--lead) + .standard-note {
+        border-top: 1px solid var(--rule-dark);
         border-left: 0;
         padding-left: 0;
       }
 
       .standard-note h3 {
-        margin-top: 0.5rem;
-        font-size: 1.6rem;
+        margin-top: 0.45rem;
+        font-size: 1.75rem;
+        line-height: 1.05;
       }
 
       .standard-note p {
-        font-size: 0.82rem;
+        margin-top: 0.45rem;
       }
 
       .process {
@@ -4599,50 +5033,25 @@
       }
 
       .process__head h3 {
-        font-size: 2rem;
+        font-size: 2.25rem;
       }
 
-      .process__head p {
-        font-size: 0.82rem;
-      }
-
+      /* without the pin (reduced motion, short screens): the four steps as a plain list */
       .process__rail {
-        grid-auto-columns: min(66vw, 240px);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
         margin-top: 1.4rem;
-        padding-top: 6px;
+        padding-top: 0;
       }
 
       .process-step {
         border-top: 1px solid var(--rule-dark);
-        padding: 1rem 0 0.4rem;
+        padding: 1rem 0 1.1rem;
       }
 
-      .m-rail-progressrow {
-        display: flex;
-        align-items: center;
-        gap: 0.9rem;
-        margin-top: 2.2rem;
-        color: #ff5b73;
-        font-family: var(--mono);
-        font-size: var(--label);
-      }
-
-      .m-rail-progress {
-        display: block;
-        flex: 1;
-        height: 2px;
-        margin-top: 0;
-        background: rgba(242, 240, 233, 0.4);
-      }
-
-      .m-rail-progress span {
-        display: block;
-        width: 100%;
-        height: 2px;
-        transform: scaleX(0.08);
-        transform-origin: left;
-        background: var(--signal);
-        transition: transform 120ms linear;
+      .process-step::before {
+        display: none;
       }
 
       /* --- reviews --- */
@@ -4882,7 +5291,8 @@
       /* --- type floors for phones: contact facts and call labels 16px, body copy 16px, mono labels 13px.
              The hero ledger and the process stage are drawings (role=img / aria-hidden) and keep their own scale. --- */
       :root {
-        --label: 0.8125rem;
+        --label: 0.875rem;
+        --label-sm: 0.875rem;
       }
 
       .cbt__row {
@@ -4892,9 +5302,8 @@
 
       .cbt__meta,
       .cbt__row > span:first-child,
-      .cbt__row small,
-      .ledger-tape__readout {
-        font-size: 0.8125rem;
+      .cbt__row small {
+        font-size: 0.875rem;
       }
 
       .skip-link,
@@ -5010,6 +5419,40 @@
         margin-top: 0.2rem;
       }
 
+      /* buttons and toggles read at 16px; small serif headings keep open tracking; display type keeps clear word spaces */
+      .hero__actions .button--line,
+      .chip span,
+      .ptoggle span {
+        font-size: 1rem;
+      }
+
+      .ptoggle span {
+        letter-spacing: 0.03em;
+      }
+
+      .prep-toggles {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .pstage__total .pstage__stamp,
+      .cbt .ledger-stamp {
+        font-size: 0.875rem;
+      }
+
+      .process__head h3 {
+        letter-spacing: -0.02em;
+        word-spacing: 0.06em;
+      }
+
+      .hero h1 {
+        word-spacing: 0.16em;
+      }
+
+      .section h2,
+      .prep h2 {
+        word-spacing: 0.1em;
+      }
+
       /* --- touch targets: every link and button 44px tall --- */
       .menu-toggle {
         width: 44px;
@@ -5119,7 +5562,7 @@
       <p class="print-card__name">Nicastro Accounting Services</p>
       <p>908 Niagara Falls Blvd Ste 104, North Tonawanda, NY 14120</p>
       <p>Phone (716) 264-4438 &middot; admin@nicacct.com</p>
-      <p>Get directions in Google Maps: google.com/maps/place/?q=place_id:ChIJX9-w7WNy04kRrgGGvOz3Da4</p>
+      <p class="print-card__maps">Get directions in Google Maps: google.com/maps/place/?q=place_id:ChIJX9-w7WNy04kRrgGGvOz3Da4</p>
     </div>
     <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="container hero__container">
@@ -5168,7 +5611,7 @@
               <div class="ledger-live__row">
                 <span>03 / CR</span>
                 <strong>Payroll &amp; benefits</strong>
-                <span class="ledger-live__amt" data-amt="310625">3,106.25</span>
+                <span class="ledger-live__amt" data-amt="310625" data-amt-compact="454750">3,106.25</span>
               </div>
               <div class="ledger-live__row">
                 <span>04 / CR</span>
@@ -5212,7 +5655,7 @@
         </div>
 
         <div class="service-ledger" data-reveal>
-          <details class="service-row" name="services" open>
+          <details class="service-row" open>
             <summary>
               <span class="service-row__number">01</span>
               <span class="service-row__heading">
@@ -5234,7 +5677,7 @@
             </div>
           </details>
 
-          <details class="service-row" name="services">
+          <details class="service-row">
             <summary>
               <span class="service-row__number">02</span>
               <span class="service-row__heading">
@@ -5255,7 +5698,7 @@
             </div>
           </details>
 
-          <details class="service-row" name="services">
+          <details class="service-row">
             <summary>
               <span class="service-row__number">03</span>
               <span class="service-row__heading">
@@ -5309,8 +5752,7 @@
           </div>
         </div>
 
-        <p class="m-rail-meta" data-rail-meta="notes" aria-hidden="true"><span data-rail-now>01</span>&nbsp;/&nbsp;<span data-rail-total>04</span><span class="m-rail-ticks" data-rail-ticks></span><span class="m-rail-swipe">swipe</span></p>
-        <div class="standard__notes" data-reveal role="region" aria-label="The Nicastro standard: four cards that scroll sideways on small screens">
+        <div class="standard__notes" data-reveal>
           <article class="standard-note standard-note--lead">
             <span>00 / THE STANDARD</span>
             <p>Good accounting should leave you less worried, not more. We keep things simple and organized, and we always tell you what happens next.</p>
@@ -5346,11 +5788,8 @@
               <div class="ledger-stamp pstage__stamp" data-pstage-stamp>Balanced &#10003;</div>
             </div>
           </div>
-          <div class="m-rail-progressrow" aria-hidden="true">
-            <div class="m-rail-progress" data-rail-progress><span></span></div>
-            <span class="m-rail-swipe">swipe</span>
-          </div>
-          <div class="process__rail" data-process-rail role="region" aria-label="How it works: four steps that scroll sideways on small screens">
+          <div class="process__ticks" data-process-ticks role="group" aria-label="Go to a step" hidden></div>
+          <div class="process__rail" data-process-rail role="group" aria-label="How it works: four steps">
             <article class="process-step" data-n="01">
               <span>01 / CONSULT</span>
               <h4>Define the need.</h4>
@@ -5396,7 +5835,7 @@
           </div>
         </aside>
 
-        <div>
+        <div class="reviews__quotes">
           <figure class="review-feature" data-reveal>
             <blockquote>“…The office staff is so <em>friendly and helpful.</em> The accountants are thorough. <span class="rr-tail">I’ve been doing my taxes with Nicastro for many years and would not go anywhere else!”</span></blockquote>
             <figcaption>
@@ -5664,7 +6103,7 @@
 
   <footer class="footer on-dark">
     <div class="container footer__inner">
-      <div class="footer__brand">Nicastro Accounting Services</div>
+      <div class="footer__brand"><span class="footer__mark" aria-hidden="true"><img src="assets/nicastro-logo.jpg" alt="" width="710" height="150" loading="lazy" decoding="async" /></span>Nicastro Accounting Services</div>
       <address class="footer__contact">
         <span>908 Niagara Falls Blvd Ste 104<br />North Tonawanda, NY 14120</span>
         <a href="tel:+17162644438">(716) 264-4438</a>
@@ -5731,13 +6170,35 @@
         setTimeout(function () { printing = false; }, 200);
       });
 
-      document.querySelectorAll(".service-row").forEach(function (row) {
-        row.addEventListener("toggle", function () {
-          if (row.open && mobileMq.matches && !printing) {
-            row.querySelector("summary").scrollIntoView({ block: "start" });
-          }
+      // a service opens and closes over a quarter second. Rows open independently, so only what sits below the
+      // tapped row moves; nothing above it shifts under the pointer.
+      if (!reducedMotion && Element.prototype.animate) {
+        serviceRows.forEach(function (row) {
+          var summary = row.querySelector("summary");
+          var body = row.querySelector(".service-row__body");
+          var anim = null, closing = false;
+          if (!summary || !body) return;
+          summary.addEventListener("click", function (event) {
+            if (printing) return;
+            event.preventDefault();
+            var opening = !row.open || closing;
+            if (anim) { anim.cancel(); anim = null; }
+            closing = false;
+            body.style.overflow = "hidden";
+            if (opening) {
+              row.open = true;
+              var h = body.offsetHeight;
+              anim = body.animate([{ height: "0px", opacity: 0 }, { height: h + "px", opacity: 1 }], { duration: 250, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+              anim.onfinish = function () { anim = null; body.style.overflow = ""; };
+            } else {
+              var h2 = body.offsetHeight;
+              closing = true;
+              anim = body.animate([{ height: h2 + "px", opacity: 1 }, { height: "0px", opacity: 0 }], { duration: 230, easing: "cubic-bezier(0.4, 0, 0.2, 1)" });
+              anim.onfinish = function () { anim = null; closing = false; row.open = false; body.style.overflow = ""; };
+            }
+          });
         });
-      });
+      }
 
       function easeOut(p) { return 1 - Math.pow(1 - p, 3); }
 
@@ -5757,22 +6218,6 @@
         requestAnimationFrame(frame);
       }
 
-      var tapeTrack = null;
-      var tapeReadout = null;
-      if (!reducedMotion) {
-        var tape = document.createElement("div");
-        tape.className = "ledger-tape";
-        tape.setAttribute("aria-hidden", "true");
-        tapeTrack = document.createElement("div");
-        tapeTrack.className = "ledger-tape__track";
-        tapeReadout = document.createElement("div");
-        tapeReadout.className = "ledger-tape__readout";
-        tapeReadout.textContent = "LN 0001";
-        tape.appendChild(tapeTrack);
-        tape.appendChild(tapeReadout);
-        document.body.appendChild(tape);
-      }
-
       var scrollQueued = false;
 
       function updateScrollState() {
@@ -5783,10 +6228,6 @@
         if (!cssScrollProgress) {
           var total = document.documentElement.scrollHeight - window.innerHeight;
           progress.style.width = (total > 0 ? (scrolled / total) * 100 : 0) + "%";
-        }
-        if (tapeTrack) {
-          tapeTrack.style.transform = "translate3d(0," + (-(scrolled * 0.4) % 48).toFixed(1) + "px,0)";
-          tapeReadout.textContent = "LN " + String(1 + Math.floor(scrolled / 24)).padStart(4, "0");
         }
       }
 
@@ -5878,9 +6319,14 @@
       (function initLedger() {
         var box = document.querySelector("[data-ledger]");
         if (!box) return;
-        var rows = Array.prototype.slice.call(box.querySelectorAll(".ledger-live__row"));
-        var amts = Array.prototype.slice.call(box.querySelectorAll("[data-amt]"));
-        var targets = amts.map(function (el) { return parseInt(el.getAttribute("data-amt"), 10); });
+        // phones show a compact ledger (three rows and the difference): only the rows on show count, and the third
+        // row carries the compact figure so the sample still balances to zero
+        var rows = Array.prototype.slice.call(box.querySelectorAll(".ledger-live__row:not(.ledger-live__row--diff)")).filter(function (row) {
+          return row.getClientRects().length > 0;
+        });
+        var compact = rows.length < box.querySelectorAll("[data-amt]").length;
+        var amts = rows.map(function (row) { return row.querySelector("[data-amt]"); });
+        var targets = amts.map(function (el) { return parseInt((compact && el.getAttribute("data-amt-compact")) || el.getAttribute("data-amt"), 10); });
         var diffEl = box.querySelector("[data-diff]");
         var diffRow = box.querySelector(".ledger-live__row--diff");
         var rule = box.querySelector("[data-ledger-rule]");
@@ -5890,6 +6336,7 @@
 
         if (reducedMotion) {
           rows.forEach(function (row) { row.classList.add("is-on"); });
+          diffRow.classList.add("is-on");
           amts.forEach(function (el, i) { el.textContent = fmtCents(targets[i]); });
           diffEl.textContent = fmtCents(0);
           diffRow.classList.add("is-zero");
@@ -6044,29 +6491,12 @@
           upcomingEl.appendChild(line);
         });
 
-        var deadlineEnd = new Date(next.date.getFullYear(), next.date.getMonth(), next.date.getDate() + 1);
-
         function pad(n) { return String(n).padStart(2, "0"); }
 
-        function renderClock() {
-          var ms = Math.max(0, deadlineEnd - new Date());
-          var days = Math.floor(ms / 86400000);
-          var hours = Math.floor(ms / 3600000) % 24;
-          var minutes = Math.floor(ms / 60000) % 60;
-          var seconds = Math.floor(ms / 1000) % 60;
-          clockEl.innerHTML =
-            "<span>" + days + "<small>d</small></span>" +
-            "<span>" + pad(hours) + "<small>h</small></span>" +
-            "<span>" + pad(minutes) + "<small>m</small></span>" +
-            "<span>" + pad(seconds) + "<small>s</small></span>";
-        }
-
-        if (reducedMotion) {
-          clockEl.textContent = daysAway === 0 ? "today" : "in " + daysAway + (daysAway === 1 ? " day" : " days");
-        } else {
-          renderClock();
-          setInterval(renderClock, 1000);
-        }
+        // days only: a date weeks away needs no ticking clock
+        clockEl.innerHTML = daysAway === 0
+          ? "<span>Today</span>"
+          : "<span>" + daysAway + "<small>" + (daysAway === 1 ? "day" : "days") + "</small></span>";
       })();
 
       (function initFx() {
@@ -6250,6 +6680,8 @@
         function render() {
           var items = activeItems();
           listEl.innerHTML = "";
+          // a row names its category only when the list mixes two or more
+          listEl.classList.toggle("is-multi", state.cats.length > 1);
           if (!items.length) {
             var empty = document.createElement("p");
             empty.className = "prep-empty";
@@ -6326,73 +6758,8 @@
         render();
       })();
 
-      (function initCursor() {
-        if (reducedMotion || !finePointer) return;
-
-        var dot = document.createElement("div");
-        dot.className = "cursor-dot";
-        dot.setAttribute("aria-hidden", "true");
-        var ring = document.createElement("div");
-        ring.className = "cursor-ring";
-        ring.setAttribute("aria-hidden", "true");
-        document.body.appendChild(dot);
-        document.body.appendChild(ring);
-
-        var targetX = window.innerWidth / 2;
-        var targetY = window.innerHeight / 2;
-        var dotX = targetX, dotY = targetY, ringX = targetX, ringY = targetY;
-        var shown = false;
-
-        var following = false;
-
-        function follow() {
-          dotX += (targetX - dotX) * 0.8;
-          dotY += (targetY - dotY) * 0.8;
-          ringX += (targetX - ringX) * 0.17;
-          ringY += (targetY - ringY) * 0.17;
-          dot.style.transform = "translate3d(" + dotX.toFixed(1) + "px," + dotY.toFixed(1) + "px,0)";
-          ring.style.transform = "translate3d(" + ringX.toFixed(1) + "px," + ringY.toFixed(1) + "px,0)";
-          var settled =
-            Math.abs(targetX - ringX) < 0.15 && Math.abs(targetY - ringY) < 0.15 &&
-            Math.abs(targetX - dotX) < 0.15 && Math.abs(targetY - dotY) < 0.15;
-          if (settled) {
-            following = false;
-          } else {
-            requestAnimationFrame(follow);
-          }
-        }
-
-        function kickFollow() {
-          if (!following) {
-            following = true;
-            requestAnimationFrame(follow);
-          }
-        }
-
-        document.addEventListener("mousemove", function (event) {
-          targetX = event.clientX;
-          targetY = event.clientY;
-          if (!shown) {
-            shown = true;
-            dotX = ringX = targetX;
-            dotY = ringY = targetY;
-            dot.style.opacity = "1";
-            ring.style.opacity = "1";
-          }
-          kickFollow();
-        });
-
-        document.documentElement.addEventListener("mouseleave", function () {
-          shown = false;
-          dot.style.opacity = "0";
-          ring.style.opacity = "0";
-        });
-
-        document.addEventListener("mouseover", function (event) {
-          var interactive = event.target.closest && event.target.closest("a, button, summary, label, input, select, textarea");
-          ring.classList.toggle("is-active", Boolean(interactive));
-        });
-
+      // buttons lean a little toward a mouse pointer
+      if (!reducedMotion && finePointer) {
         document.querySelectorAll(".button").forEach(function (el) {
           el.addEventListener("mousemove", function (event) {
             var rect = el.getBoundingClientRect();
@@ -6404,7 +6771,7 @@
             el.style.transform = "";
           });
         });
-      })();
+      }
 
       var FORM_ENDPOINT = "https://formspree.io/f/mrpzbeny";
       var FORM_TIMEOUT = 12000;
@@ -6703,143 +7070,6 @@
         });
       })();
 
-      (function initMobileRails() {
-        var done = false;
-
-        function visibleCards(rail) {
-          return Array.prototype.filter.call(rail.children, function (el) {
-            return el.offsetParent !== null;
-          });
-        }
-
-        function railCounter(rail, meta) {
-          if (!rail || !meta) return;
-          var cards = visibleCards(rail);
-          if (cards.length < 2) return;
-          var now = meta.querySelector("[data-rail-now]");
-          var total = meta.querySelector("[data-rail-total]");
-          var ticksBox = meta.querySelector("[data-rail-ticks]");
-          total.textContent = String(cards.length).padStart(2, "0");
-          var ticks = cards.map(function () {
-            var tick = document.createElement("span");
-            ticksBox.appendChild(tick);
-            return tick;
-          });
-          function update() {
-            var max = rail.scrollWidth - rail.clientWidth;
-            var p = max > 0 ? rail.scrollLeft / max : 0;
-            var index = Math.min(cards.length - 1, Math.max(0, Math.round(p * (cards.length - 1))));
-            now.textContent = String(index + 1).padStart(2, "0");
-            ticks.forEach(function (tick, i) { tick.classList.toggle("is-now", i === index); });
-          }
-          update();
-          rail.addEventListener("scroll", update, { passive: true });
-        }
-
-        function railProgress(rail, box) {
-          if (!rail || !box) return;
-          var bar = box.querySelector("span");
-          if (reducedMotion) {
-            bar.style.transform = "scaleX(1)";
-            return;
-          }
-          function update() {
-            var max = rail.scrollWidth - rail.clientWidth;
-            var p = max > 0 ? rail.scrollLeft / max : 1;
-            bar.style.transform = "scaleX(" + Math.max(0.08, p).toFixed(3) + ")";
-          }
-          update();
-          rail.addEventListener("scroll", update, { passive: true });
-        }
-
-        function nudgeRail(rail) {
-          if (reducedMotion || !rail || rail.scrollLeft > 2) return;
-          var stopped = false;
-          rail.addEventListener("pointerdown", function () { stopped = true; }, { once: true });
-          var savedSnap = rail.style.scrollSnapType;
-          rail.style.scrollSnapType = "none";
-          var start = null;
-          function finish() {
-            rail.style.scrollSnapType = savedSnap;
-          }
-          function frame(ts) {
-            if (stopped) { finish(); return; }
-            if (start === null) start = ts;
-            var p = Math.min(1, (ts - start) / 850);
-            rail.scrollLeft = 34 * Math.sin(p * Math.PI);
-            if (p < 1) requestAnimationFrame(frame);
-            else finish();
-          }
-          requestAnimationFrame(frame);
-        }
-
-        function armNudge(rail) {
-          if (!rail || reducedMotion || !("IntersectionObserver" in window)) return;
-          var seen = new IntersectionObserver(function (entries, observer) {
-            if (entries[0].isIntersecting) {
-              observer.disconnect();
-              setTimeout(function () { nudgeRail(rail); }, 350);
-            }
-          }, { threshold: 0.5 });
-          seen.observe(rail);
-        }
-
-        function renumberCards(rail) {
-          if (!rail) return;
-          visibleCards(rail).forEach(function (card, index) {
-            var label = card.querySelector("span");
-            if (!label) return;
-            if (!label.dataset.origLabel) label.dataset.origLabel = label.textContent;
-            label.textContent = label.dataset.origLabel.replace(/^\d+\s*\//, String(index + 1).padStart(2, "0") + " /");
-          });
-        }
-
-        function restoreCards(rail) {
-          if (!rail) return;
-          Array.prototype.forEach.call(rail.children, function (card) {
-            var label = card.querySelector("span");
-            if (label && label.dataset.origLabel) label.textContent = label.dataset.origLabel;
-          });
-        }
-
-        function setup() {
-          if (done || !mobileMq.matches) return;
-          done = true;
-          var notes = document.querySelector(".standard__notes");
-          var process = document.querySelector("[data-process-rail]");
-          renumberCards(notes);
-          railCounter(notes, document.querySelector('[data-rail-meta="notes"]'));
-          railProgress(process, document.querySelector("[data-rail-progress]"));
-          armNudge(notes);
-          armNudge(process);
-        }
-
-        var rails = [document.querySelector(".standard__notes"), document.querySelector("[data-process-rail]")];
-
-        function railTabs() {
-          rails.forEach(function (rail) {
-            if (!rail) return;
-            if (mobileMq.matches) rail.tabIndex = 0;
-            else rail.removeAttribute("tabindex");
-          });
-        }
-
-        function onMqChange() {
-          setup();
-          railTabs();
-          var notes = document.querySelector(".standard__notes");
-          if (done) {
-            if (mobileMq.matches) renumberCards(notes);
-            else restoreCards(notes);
-          }
-        }
-
-        setup();
-        railTabs();
-        if (mobileMq.addEventListener) mobileMq.addEventListener("change", onMqChange);
-        else if (mobileMq.addListener) mobileMq.addListener(onMqChange);
-      })();
-
       (function initOfficePhotos() {
         var block = document.querySelector("[data-office-photos]");
         if (!block) return;
@@ -6925,44 +7155,83 @@
       });
       var fadeItems = textItems.concat(heroProof ? [heroProof] : []).slice(0, 10);
 
+      /* the process scene pins on desktop (steps beside the stage) and on phones and tablets held upright (the stage on
+         top, one step at a time beneath it); landscape phones and short windows keep a static list */
       var pinMq = window.matchMedia("(min-width: 1081px) and (min-height: 640px)");
+      var pinMMq = window.matchMedia("(max-width: 1080px) and (min-height: 560px)");
       var phoneMq = window.matchMedia("(max-width: 600px)");
       var canClip = !!(window.CSS && CSS.supports && CSS.supports("overflow", "clip"));
       var reduced = reducedMq.matches;
-      var pinned = false;
+      var pinned = false, deskPin = false, pinOff = 0, pinH = 0;
+      var pinEl = proc && proc.querySelector(".process__pin");
+      var header = document.querySelector("[data-header]");
+      var ticksBox = document.querySelector("[data-process-ticks]"), ticks = [];
+
+      if (ticksBox && steps.length) {
+        steps.forEach(function (step, i) {
+          var b = document.createElement("button");
+          var title = step.querySelector("h4");
+          b.type = "button";
+          b.className = "process__tick";
+          b.style.setProperty("--i", String(i));
+          b.setAttribute("aria-label", "Step " + (i + 1) + " of " + steps.length + ": " + (title ? title.textContent : ""));
+          b.innerHTML = '<span class="process__tick-bar" aria-hidden="true"><i></i></span><span class="process__tick-n" aria-hidden="true">0' + (i + 1) + "</span>";
+          b.addEventListener("click", function () { if (pinned) scrollToStep(i); });
+          ticksBox.appendChild(b);
+          ticks.push(b);
+        });
+      }
+
+      /* phones and tablets: the heading scrolls away, then the stage and captions hold the screen under the header */
+      function measurePin() {
+        pinOff = 0;
+        if (pinned && !deskPin && procStage && pinEl) {
+          var hh = header ? header.offsetHeight : 70;
+          pinOff = Math.max(0, procStage.offsetTop - hh - 8);
+        }
+        if (proc) proc.style.setProperty("--pin-off", pinOff + "px");
+        pinH = pinEl ? pinEl.offsetHeight : 0;
+      }
 
       function applyMode() {
         reduced = reducedMq.matches;
-        var want = !reduced && pinMq.matches && canClip && !!proc && !!procStage;
-        if (want === pinned) return;
-        pinned = want;
-        proc.classList.toggle("is-pinned", pinned);
-        steps.forEach(function (step) {
-          if (pinned) {
-            step.tabIndex = 0;
-            step.setAttribute("role", "button");
-          } else {
-            step.removeAttribute("tabindex");
-            step.removeAttribute("role");
+        var ok = !reduced && canClip && !!proc && !!procStage;
+        var want = ok && (pinMq.matches || pinMMq.matches);
+        var wantDesk = want && pinMq.matches;
+        if (want !== pinned || wantDesk !== deskPin) {
+          pinned = want;
+          deskPin = wantDesk;
+          proc.classList.toggle("is-pinned", pinned);
+          if (ticksBox) ticksBox.hidden = !(pinned && !deskPin);
+          steps.forEach(function (step) {
             step.removeAttribute("aria-current");
             step.classList.remove("is-active");
-          }
-        });
+            if (deskPin) {
+              step.tabIndex = 0;
+              step.setAttribute("role", "button");
+            } else {
+              step.removeAttribute("tabindex");
+              step.removeAttribute("role");
+            }
+          });
+          activeIdx = -1;
+        }
+        measurePin();
       }
-      applyMode();
 
       function scrollToStep(i) {
         var r = proc.getBoundingClientRect();
-        var top = window.scrollY + r.top + (i / 3) * (r.height - window.innerHeight) + 1;
+        var top = window.scrollY + r.top + pinOff + (i / 3) * (r.height - pinH) + 1;
         window.scrollTo({ top: Math.round(top), behavior: reduced ? "auto" : "smooth" });
       }
       steps.forEach(function (step, i) {
-        step.addEventListener("click", function () { if (pinned) scrollToStep(i); });
+        step.addEventListener("click", function () { if (deskPin) scrollToStep(i); });
         step.addEventListener("keydown", function (e) {
-          if (!pinned) return;
+          if (!deskPin) return;
           if (e.key === "Enter" || e.key === " ") { e.preventDefault(); scrollToStep(i); }
         });
       });
+      applyMode();
 
       /* ---- figures ---- */
       var LONG = ["1,204.50", "88.12", "W-2", "1099", "412.18", "K-1", "941", "4/15",
@@ -7022,7 +7291,7 @@
         "precision highp float;",
         "attribute vec2 a_corner; attribute vec4 a_seed; attribute vec4 a_glyph; attribute vec4 a_hero;",
         "attribute vec4 a_pa; attribute vec4 a_pb; attribute vec4 a_pc; attribute vec4 a_fin; attribute vec4 a_fx; attribute vec4 a_dyn;",
-        "uniform vec4 u_rip[3]; uniform vec4 u_seam[2]; uniform vec4 u_seamF; uniform vec4 u_win; uniform vec2 u_sign; uniform float u_heroFont;",
+        "uniform vec4 u_rip[3]; uniform vec4 u_win; uniform vec2 u_sign; uniform float u_heroFont;",
         "uniform vec2 u_view; uniform float u_time; uniform float u_motion; uniform float u_vel; uniform float u_n;",
         "uniform vec4 u_amb; uniform vec4 u_ptr; uniform vec4 u_heroR; uniform vec4 u_av[10]; uniform float u_heroW;",
         "uniform vec4 u_procR; uniform float u_procW; uniform float u_procT; uniform float u_procFont; uniform float u_totalV; uniform vec4 u_drum;",
@@ -7038,23 +7307,24 @@
         "void main() {",
         "  vec4 s = a_seed; float t = u_time;",
         "  float acc = step(0.94, fract(s.x * 7.31 + s.w * 3.7));",
-        /* ambient: small figures only in the page gutters, a handful of large soft ones anywhere */
+        /* ambient: small figures only in the page gutters (desktop); nothing large or blurred */
         "  float isSmall = step(s.w, u_amb.x);",
-        "  float isBig = step(u_amb.x, s.w) * step(s.w, u_amb.x + u_amb.y);",
         "  float idx = floor(s.w * u_n); float rowsN = max(1.0, ceil(u_amb.x * u_n * 0.5));",
-        "  float gx = mod(idx, 2.0) < 0.5 ? (30.0 + u_amb.z) * 0.5 + (s.x - 0.5) * 8.0 : (u_amb.w + u_view.x) * 0.5 + (s.x - 0.5) * 8.0;",
+        "  float gx = mod(idx, 2.0) < 0.5 ? u_amb.z * 0.5 + (s.x - 0.5) * 8.0 : (u_amb.w + u_view.x) * 0.5 + (s.x - 0.5) * 8.0;",
         "  vec2 pSmall = vec2(gx, (floor(idx * 0.5) + 0.5 + 0.3 * (s.y - 0.5)) / rowsN * u_view.y);",
         "  vec2 pFree = vec2(0.06 + 0.88 * s.x, 0.06 + 0.88 * s.y) * u_view;",
         "  vec2 p = mix(pFree, pSmall, isSmall) + drift(s, t * 0.4) * mix(36.0, 5.0, isSmall) * u_motion;",
-        "  float z = mix(mix(s.z * 1.6 - 0.8, -0.3, isSmall), 0.95, isBig);",
-        "  float a = isSmall * (0.08 + 0.06 * fract(s.x * 13.7)) + isBig * 0.05;",
-        "  float scl = mix(1.0, 0.85, isSmall) + isBig * 1.7; float font = u_baseFont; float useShort = 0.0; float scene = 0.0;",
-        "  float sx = 1.0; float bkf = 1.0; float noBox = 0.0; float glow = 0.0; float letter = 0.0;",
+        "  float z = mix(s.z * 1.6 - 0.8, -0.3, isSmall);",
+        "  float a = isSmall * (0.08 + 0.06 * fract(s.x * 13.7));",
+        "  float scl = mix(1.0, 0.85, isSmall); float font = u_baseFont; float useShort = 0.0; float scene = 0.0;",
+        "  float sx = 1.0; float bkf = 1.0; float noBox = 0.0; float glow = 0.0; float letter = 0.0; float cpu = 0.0;",
         /* hero: CPU-evaluated streamlines (a_dyn = hero-relative x, y, alpha, depth) */
         "  if (a_hero.w > 0.5 && u_heroW > 0.001) {",
         "    float e = eio(stag(u_heroW, s.y, 0.5));",
         "    float nb = step(5.0, a_dyn.w); float hz = a_dyn.w - 10.0 * nb; noBox = nb * e;",
         "    p = mix(p, u_heroR.xy + a_dyn.xy, e); a = mix(a, a_dyn.z, e); z = mix(z, hz, e); scl = mix(scl, 1.0, e); font = mix(font, u_heroFont, e); scene = max(scene, e);",
+        /* hero figures arrive already pushed by the pointer and ripples (the CPU does it, so it can keep them apart) */
+        "    cpu = e;",
         "  }",
         /* process: scattered, drum, unrolled ledger, settled */
         "  if (a_pa.w > 0.5 && u_procW > 0.001) {",
@@ -7081,15 +7351,20 @@
         "    float w = eio(stag(u_procW, s.z, 0.5));",
         "    p = mix(p, pp, w); a = mix(a, aa, w); z = mix(z, zz, w); scl = mix(scl, 1.0, w); font = mix(font, u_procFont, w);",
         "    sx = mix(sx, sxx, w); bkf = mix(bkf, mix(0.3, 1.0, e1), w); scene = max(scene, w);",
+        /* a ledger in red reads as a loss: every figure in the scene is cream */
+        "    acc = mix(acc, 0.0, w);",
         "  }",
         /* finale: the building */
         "  if (a_fin.z > 0.0 && u_finW > 0.001) {",
-        "    float e = eio(stag(u_finW, s.y, 0.75));",
-        "    vec2 tgt = u_finR.xy + a_fin.xy * u_finR.zw + vec2(sin(t * 0.7 + s.z * 30.0), cos(t * 0.6 + s.x * 30.0)) * 0.45 * u_motion;",
+        /* the sign's nine letters travel together and land first (done by the time the building is half formed), so
+           whenever the building stands they sit exactly on one baseline; every other figure arrives in a stagger */
+        "    float isL = step(-0.5, a_fx.y);",
+        "    float e = eio(mix(stag(u_finW, s.y, 0.75), clamp(u_finW * 2.2, 0.0, 1.0), isL));",
+        "    vec2 tgt = u_finR.xy + a_fin.xy * u_finR.zw + vec2(sin(t * 0.7 + s.z * 30.0), cos(t * 0.6 + s.x * 30.0)) * 0.45 * u_motion * (1.0 - isL);",
         "    float sh = 0.5 + 0.5 * sin(t * 0.8 - a_fin.x * 7.0 + s.x * 1.5);",
         "    float aF = a_fin.z * mix(1.0, 0.8 + 0.2 * sh, u_motion); float accF = a_fin.w; float fF = u_finFont; float sF = 0.86 + 0.22 * a_fin.z;",
-        /* the sign: nine letters at full strength in the accent */
-        "    if (a_fx.y > -0.5) { aF = 1.0; accF = 1.0; fF = u_sign.x; sF = 1.0; letter = step(0.4, e); }",
+        /* the sign: nine letters at full strength in the accent, shown only as they settle into place */
+        "    if (isL > 0.5) { aF = smoothstep(0.82, 1.0, e); accF = 1.0; fF = u_sign.x; sF = 1.0; letter = step(0.4, e); }",
         /* windows: dim while the building forms, then lit one at a time in a seeded order; a few flicker now and then */
         "    else if (a_fx.x > -0.5) {",
         "      float lit = smoothstep(a_fx.x * 3.0, a_fx.x * 3.0 + 0.3, u_win.x);",
@@ -7102,14 +7377,6 @@
         "    a = mix(a, aF, e); z = mix(z, 0.0, e); scl = mix(scl, sF, e); font = mix(font, fF, e);",
         "    useShort = step(0.4, e) * (1.0 - letter); acc = mix(acc, accF, step(0.4, e)); scene = max(scene, e);",
         "  }",
-        /* seam tickers: one line of evenly spaced figures centred on a paper/dark seam, drifting sideways */
-        "  if (a_fx.z > 0.5 && a_fx.z < 2.5) {",
-        "    vec4 S = a_fx.z < 1.5 ? u_seam[0] : u_seam[1];",
-        "    float span = S.z * S.w; float xr = mod(a_fx.w * S.z + t * 12.0, max(span, 1.0));",
-        "    p = vec2(S.y + xr, S.x - u_seamF.z * u_seamF.x);",
-        "    a = S.w > a_fx.w ? u_seamF.y * smoothstep(0.0, S.z * 0.6, xr) * smoothstep(0.0, S.z * 0.6, span - xr) : 0.0;",
-        "    z = 0.0; scl = 1.0; font = u_seamF.x; acc = 0.0; noBox = 1.0; scene = 1.0;",
-        "  }",
         /* sparks: CPU-driven one-off bursts (a_dyn = viewport x, y, alpha, font) */
         "  if (a_fx.z > 2.5) { p = a_dyn.xy; a = a_dyn.z; font = max(a_dyn.w, 1.0); z = 0.0; scl = 1.0; noBox = 1.0; scene = 1.0; }",
         "  a *= 1.0 - 0.9 * max(max(u_procW, u_finW), u_heroW) * (1.0 - scene);",
@@ -7119,12 +7386,13 @@
         /* shockwaves: an expanding ring pushes figures outward and brightens them as it passes */
         "  for (int i = 0; i < 3; i++) {",
         "    vec4 R = u_rip[i];",
-        "    if (R.w > 0.0) { vec2 dr = p - R.xy; float L = length(dr) + 0.001; float q = (L - R.z * 900.0) / 45.0; float ring = exp(-q * q) * R.w;",
-        "      p += dr / L * 26.0 * ring; a *= 1.0 + 0.55 * ring; }",
+        "    if (R.w > 0.0) { vec2 dr = p - R.xy; float L = length(dr) + 0.001; float q = (L - R.z * 900.0) / 60.0; float ring = exp(-q * q) * R.w * (1.0 - cpu);",
+        "      p += dr / L * 52.0 * ring; a *= 1.0 + 1.1 * ring; }",
         "  }",
         "  p.y -= u_vel * z * 0.5;",
-        "  vec2 dd = p - u_ptr.xy; float L = length(dd) + 0.001; float f = 1.0 - smoothstep(0.0, 140.0 * u_ptr.w, L);",
-        "  p += dd / L * 60.0 * u_ptr.w * f * f * u_ptr.z;",
+        /* the pointer parts the field (about 200px out, up to 90px) and lifts the figures it passes */
+        "  vec2 dd = p - u_ptr.xy; float L = length(dd) + 0.001; float f = (1.0 - smoothstep(0.0, 200.0 * u_ptr.w, L)) * u_ptr.z * (1.0 - cpu);",
+        "  p += dd / L * 90.0 * u_ptr.w * f * f; a *= 1.0 + 0.9 * f;",
         "  float blur = smoothstep(0.2, 0.85, abs(z)) * bkf;",
         "  float sc = scl * (1.0 + 0.55 * z) * font / 40.0;",
         "  a *= mix(1.0, 0.55, blur);",
@@ -7167,8 +7435,8 @@
       var ATTRS = ["a_seed", "a_glyph", "a_hero", "a_pa", "a_pb", "a_pc", "a_fin", "a_fx"];
       var UNIS = ["u_view", "u_time", "u_motion", "u_vel", "u_n", "u_amb", "u_ptr", "u_heroR", "u_av", "u_heroW",
         "u_procR", "u_procW", "u_procT", "u_procFont", "u_totalV", "u_drum", "u_finR", "u_finW", "u_finFont", "u_baseFont", "u_shortW",
-        "u_tex", "u_dark", "u_dpr", "u_vh", "u_rip", "u_seam", "u_seamF", "u_win", "u_sign", "u_heroFont"];
-      var ARR_UNIS = { u_dark: 1, u_av: 1, u_rip: 1, u_seam: 1 };
+        "u_tex", "u_dark", "u_dpr", "u_vh", "u_rip", "u_win", "u_sign", "u_heroFont"];
+      var ARR_UNIS = { u_dark: 1, u_av: 1, u_rip: 1 };
 
       var lineProg = null, lineBuf = null, lineU = {}, figLocs = [];
       var LVS = "precision highp float; attribute vec3 a_l; uniform vec2 u_view; varying float v_a;" +
@@ -7360,8 +7628,8 @@
 
       /* ---- shared layout state ---- */
       var N = 0, instData = null, dynData = null, phone = false, baseFont = 12, procFont = 13, totalV = 0.8, finFont = 8, finReady = false;
-      var ambSmall = 0, ambBig = 0, gutL = 0, gutR = 0, HMAX = 0, heroCount = 0;
-      var NB = 0, SPARKS = 64, SEAMMAX = 100, SPARK0 = 0, SEAM0 = 0, seamFont = 12, seamCount = 0, seamPitch = 0, signFont = 16;
+      var ambSmall = 0, gutL = 0, gutR = 0, HMAX = 0, heroCount = 0;
+      var NB = 0, SPARKS = 64, SPARK0 = 0, signFont = 16;
       var drum = { cx: 0.5, R: 100, dth: TAU / 8 };
       var H = { streams: [], garnish: [], v0: 24, font: 12 };
 
@@ -7374,6 +7642,8 @@
         };
       }
       function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+      /* how far a scattered process figure drifts at depth z (matches the shader's mix(3, 9, |z|)) */
+      function mix9(z) { return 3 + 6 * Math.min(1, Math.abs(z)); }
       function sstep(a, b, x) { var t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); }
 
       function boxOf(item) {
@@ -7455,8 +7725,10 @@
         var texts = textItems.map(function (it) { return rel(boxOf(it)); }).filter(function (r) { return r.r > r.l; });
         var card = rel(heroCard.getBoundingClientRect()), live = rel(heroBox.getBoundingClientRect());
         var proof = heroProof ? rel(heroProof.getBoundingClientRect()) : { l: 0, t: hr.height, r: hr.width, b: hr.height };
-        var rows = rowEls.map(function (e) { var r = rel(e.getBoundingClientRect()); return (r.t + r.b) / 2; });
-        var rules = rowEls.map(function (e) { var r = rel(e.getBoundingClientRect()); return Math.round(r.b) - 0.5; });
+        /* only the rows on show (the phone's compact ledger has three rows and the difference) */
+        var shownRows = rowEls.filter(function (e) { return e.getClientRects().length > 0; });
+        var rows = shownRows.map(function (e) { var r = rel(e.getBoundingClientRect()); return (r.t + r.b) / 2; });
+        var rules = shownRows.map(function (e) { var r = rel(e.getBoundingClientRect()); return Math.round(r.b) - 0.5; });
         var W = hr.width;
         H.font = phone ? 10 : vw >= 1081 ? 14 : 11.5;
         var half = 5 * charW / AF * H.font * 0.5;
@@ -7473,8 +7745,8 @@
         var textTop = Math.min.apply(null, texts.map(function (t) { return t.t; }));
         var textBot = Math.max.apply(null, texts.map(function (t) { return t.b; }));
         var besideX = clearX(card.t, card.b);
-        /* beside the type (desktop) or under it (phones, tablets) */
-        var side = card.t < textBot - 40 && besideX > -1e3;
+        /* beside the type (desktop) or under it (tablets); phones carry a compact ledger between the headline and the lead */
+        var side = !phone && card.t < textBot - 40 && besideX > -1e3;
         H.side = side;
         H.rain = [];
         /* lanes ride the card's own rules; a rule that would graze the lead keeps to its row centre instead */
@@ -7622,7 +7894,6 @@
           }
           for (var f = free.length - 1; f > 0; f--) { var g = Math.floor(R() * (f + 1)), tmp = free[f]; free[f] = free[g]; free[g] = tmp; }
           free.slice(0, 40).forEach(function (pt) { H.garnish.push({ x: pt[0], y: pt[1], z: -0.82, a: 0.1, ph: R() * TAU, amp: 10 }); });
-          free.slice(40, 44).forEach(function (pt) { H.garnish.push({ x: pt[0], y: pt[1], z: 0.95, a: 0.07, ph: R() * TAU, amp: 16 }); });
         }
         H.texts = texts;
         buildStorm(W, hr.height, texts, card, proof, R);
@@ -7690,7 +7961,7 @@
         }
         /* extras: the bulk of the far and near layers; they thin out as the storm is captured */
         for (var xI = 0; xI < nX; xI++) {
-          var isNear = xI < 5, pt = isNear ? near[ni++] : far[ri++];
+          var isNear = false, pt = far[ri++];
           if (!pt) { S.lay[nStream + nG + xI] = 4; continue; }
           place(nStream + nG + xI, pt, isNear ? 2 : 0, isNear ? 0.15 : 0.16 + 0.16 * R(), isNear ? 0.9 : -0.5 - 0.25 * R());
         }
@@ -7814,12 +8085,38 @@
         heroCount = k;
         for (; k < HMAX; k++) dynData[k * 4 + 2] = 0;
         if (storming) applyStorm(tI);
+        /* the pointer and the ripples act on the hero here, before the overlap pass, so a pushed figure still never lands on another */
+        var pzz = ptrHero[2], ripOn = rips.length > 0;
+        if (pzz > 0.001 || ripOn) {
+          var hx = ptrHero[3], hy = ptrHero[4], qx = ptrHero[0] - hx, qy = ptrHero[1] - hy, PR = 200 * touchScale, PP = 90 * touchScale;
+          for (var m = 0; m < heroCount; m++) {
+            var mo = m * 4;
+            if (dynData[mo + 2] < 0.004) continue;
+            var X = dynData[mo], Y = dynData[mo + 1];
+            if (pzz > 0.001) {
+              var ddx = X - qx, ddy = Y - qy, LL = Math.sqrt(ddx * ddx + ddy * ddy) + 0.001, ff = (1 - sstep(0, PR, LL)) * pzz;
+              X += ddx / LL * PP * ff * ff; Y += ddy / LL * PP * ff * ff;
+              dynData[mo + 2] = Math.min(1, dynData[mo + 2] * (1 + 0.9 * ff));
+            }
+            for (var ri2 = 0; ri2 < 3; ri2++) {
+              var rq = ri2 * 4;
+              if (ripU[rq + 3] <= 0) continue;
+              var rx = X - (ripU[rq] - hx), ry = Y - (ripU[rq + 1] - hy), rl = Math.sqrt(rx * rx + ry * ry) + 0.001, rz = (rl - ripU[rq + 2] * 900) / 60;
+              var ring = Math.exp(-rz * rz) * ripU[rq + 3];
+              X += rx / rl * 52 * ring; Y += ry / rl * 52 * ring;
+              dynData[mo + 2] = Math.min(1, dynData[mo + 2] * (1 + 1.1 * ring));
+            }
+            dynData[mo] = X; dynData[mo + 1] = Y;
+          }
+        }
         /* no figure ever overlaps another: where two touch, the one further from the card gives way, continuously */
-        if (H.side && instData) {
+        if (instData) {
           var cnt = 0;
           for (var a1 = 0; a1 < heroCount; a1++) {
             if (dynData[a1 * 4 + 2] < 0.004) continue;
-            var zz = dynData[a1 * 4 + 3], sc = (1 + 0.55 * zz) * H.font / AF;
+            var zz = dynData[a1 * 4 + 3];
+            if (zz >= 5) zz -= 10;
+            var sc = (1 + 0.55 * zz) * H.font / AF;
             var hw = instData[a1 * STRIDE + 6] * sc * 0.5 + 2, hh = H.font * 0.38 * (1 + 0.55 * zz) + 1;
             ovI[cnt] = a1; ovX0[cnt] = dynData[a1 * 4] - hw; ovX1[cnt] = dynData[a1 * 4] + hw; ovY0[cnt] = dynData[a1 * 4 + 1] - hh; ovY1[cnt] = dynData[a1 * 4 + 1] + hh; cnt++;
           }
@@ -7853,13 +8150,15 @@
             var wob = wobAt(st, d, st.xs[i], st.bw[i], t);
             var x = ox + st.xs[i] + st.nx[i] * st.amp[i] * wob, y = oy + st.ys[i] + st.ny[i] * st.amp[i] * wob;
             if (pz > 0.001) {
-              var dx = x - px, dy = y - py, L = Math.sqrt(dx * dx + dy * dy) + 0.001, f = 1 - sstep(0, 140, L);
-              x += dx / L * 60 * f * f * pz; y += dy / L * 60 * f * f * pz;
+              /* the threads bend with the figures: same reach and push as the pointer's parting */
+              var dx = x - px, dy = y - py, L = Math.sqrt(dx * dx + dy * dy) + 0.001, f = (1 - sstep(0, 200, L)) * pz;
+              x += dx / L * 90 * f * f; y += dy / L * 90 * f * f;
+              a = Math.min(0.6, a * (1 + 1.4 * f));
             }
             for (var ri = 0; ri < rips.length; ri++) {
-              var rq = ri * 4, rx = x - ripU[rq], ry = y - ripU[rq + 1], rl = Math.sqrt(rx * rx + ry * ry) + 0.001, rz = (rl - ripU[rq + 2] * 900) / 45;
+              var rq = ri * 4, rx = x - ripU[rq], ry = y - ripU[rq + 1], rl = Math.sqrt(rx * rx + ry * ry) + 0.001, rz = (rl - ripU[rq + 2] * 900) / 60;
               var ring = Math.exp(-rz * rz) * ripU[rq + 3];
-              x += rx / rl * 26 * ring; y += ry / rl * 26 * ring;
+              x += rx / rl * 52 * ring; y += ry / rl * 52 * ring;
             }
             if (have && (a > 0.002 || prevA > 0.002) && n + 6 <= lineData.length) {
               lineData[n++] = prevX; lineData[n++] = prevY; lineData[n++] = prevA;
@@ -7876,10 +8175,10 @@
         if (!ready) return;
         var vw = canvas.clientWidth || window.innerWidth;
         phone = vw <= 600;
-        /* NB figures for the scenes, then a reserved tail: sparks, seam tickers, and the ambient dust at the far end */
+        /* NB figures for the scenes, then a reserved tail: the sparks, and the gutter dust at the far end */
         NB = vw >= 1081 ? 4800 : vw > 600 ? 2600 : 1400;
-        N = NB + 240;
-        SPARK0 = NB + 20; SEAM0 = NB + 20 + SPARKS;
+        SPARK0 = NB + 20;
+        N = SPARK0 + SPARKS + 50;
         HMAX = phone ? 160 : vw >= 1081 ? 420 : 300;
         baseFont = phone ? 10 : vw >= 1081 ? 12.5 : 11.5;
         procFont = phone ? 10 : vw >= 1081 ? 13 : 12;
@@ -7888,11 +8187,10 @@
         dynData = new Float32Array(N * 4);
         buildHero(vw, rng(99));
 
-        /* ambient: small figures in the gutters only (none on phones), plus a handful of large soft ones */
+        /* ambient: small figures in the page gutters only (desktop) */
         var gr = gutterRef ? gutterRef.getBoundingClientRect() : { left: 0, right: vw };
         gutL = gr.left; gutR = gr.right;
         ambSmall = !phone && gutL >= 70 ? Math.min(44, Math.floor(innerHeight / 40) * 2) / N : 0;
-        ambBig = phone ? 0 : 5 / N;
         measureFade();
 
         var P = phone ? 170 : vw >= 1081 ? 300 : 240;
@@ -7908,19 +8206,12 @@
           data[o + 11] = i < HMAX ? 1 : -1;
           if (i >= pStart && i < pStart + P) { data[o + 15] = 1; procIdx.push(i); }
           data[o + 28] = -1; data[o + 29] = -1;
-          if (i >= SPARK0 && i < SEAM0 + SEAMMAX) {
+          if (i >= SPARK0 && i < SPARK0 + SPARKS) {
             var hg = HERO_TOK[Math.floor(R() * HERO_TOK.length)];
             data[o + 4] = (hg % 8) * CW; data[o + 5] = Math.floor(hg / 8) * CH; data[o + 6] = widths[hg];
-            if (i < SEAM0) data[o + 30] = 3;
-            else { var si = i - SEAM0; data[o + 30] = si < SEAMMAX / 2 ? 1 : 2; data[o + 31] = si % (SEAMMAX / 2); }
+            data[o + 30] = 3;
           }
         }
-        /* seam tickers: pitch fits the widest short figure plus a clear gap */
-        seamFont = phone ? 11 : vw >= 1081 ? 14 : 12.5;
-        var seamSpan = Math.max(0, gutR - gutL);
-        var p0 = 5 * charW / AF * seamFont + (phone ? 20 : 30);
-        seamCount = Math.min(SEAMMAX / 2, Math.max(0, Math.floor(seamSpan / p0)));
-        seamPitch = seamCount ? seamSpan / seamCount : 0;
 
         if (procStage && procStage.offsetParent !== null) {
           var sr = procStage.getBoundingClientRect(), W = sr.width, Hs = sr.height;
@@ -7963,15 +8254,27 @@
           /* step 1: a sparse deep cloud with enforced separation (jittered grids, one figure per cell) */
           var cellW = tokW + (phone ? 18 : 28), cellH = rowH * 1.6;
           var layers = [[0, 0, 0.5, 0.0, 0.62], [0.5, 0.5, 0.42, -0.42, 0.3], [0.25, 0.75, 0.3, -0.68, 0.16]];
-          var spots = [];
+          /* every spot is checked against all spots already taken, nearer layers first, so no two figures ever
+             print over one another (a deep figure under a near one reads as a double strike) */
+          var spots = [], taken = [];
           layers.forEach(function (L) {
             var cw2 = L[3] < 0 ? cellW * (1 + 0.55 * L[3]) + 10 : cellW, ch2 = L[3] < 0 ? cellH * 0.85 : cellH;
             var gx = Math.floor(W / cw2), gy = Math.floor(Hs / ch2);
             var offx = (W - gx * cw2) / 2, offy = (Hs - gy * ch2) / 2;
             for (var yy = 0; yy < gy; yy++) for (var xx = 0; xx < gx; xx++) {
               if (R() > L[2]) continue;
+              var zs = L[3] + (R() - 0.5) * 0.08, k5 = 1 + 0.55 * zs;
               var jx = (R() - 0.5) * (cw2 - tokW * (1 + 0.55 * L[3])) * 0.7, jy = (R() - 0.5) * (ch2 - rowH * 0.7) * 0.6;
-              spots.push([(offx + (xx + 0.5 + L[0] * 0) * cw2 + jx) / W, (offy + (yy + 0.5) * ch2 + jy) / Hs, L[3] + (R() - 0.5) * 0.08, L[4]]);
+              var sxp = offx + (xx + 0.5) * cw2 + jx, syp = offy + (yy + 0.5) * ch2 + jy;
+              /* the box a figure can sweep while it drifts (up to 9px in the deep layers) */
+              var bw = tokW * k5 / 2 + 4 + mix9(zs), bh = procFont * 0.42 * k5 + 2 + mix9(zs) * 0.7, clear = true;
+              for (var tq = 0; tq < taken.length && clear; tq++) {
+                var tb = taken[tq];
+                if (Math.abs(tb[0] - sxp) < tb[2] + bw && Math.abs(tb[1] - syp) < tb[3] + bh) clear = false;
+              }
+              if (!clear) continue;
+              taken.push([sxp, syp, bw, bh]);
+              spots.push([sxp / W, syp / Hs, zs, L[4]]);
             }
           });
           for (var sI = spots.length - 1; sI > 0; sI--) { var sj = Math.floor(R() * (sI + 1)), st = spots[sI]; spots[sI] = spots[sj]; spots[sj] = st; }
@@ -8010,6 +8313,7 @@
           }
         }
         instData = data;
+        measurePin();
         if (!lost) {
           gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
           gl.bufferData(gl.ARRAY_BUFFER, instData, gl.DYNAMIC_DRAW);
@@ -8028,7 +8332,7 @@
       /* ---- frame ---- */
       var raf = 0, t0 = 0, introStart = 0, lastNow = 0, lastY = window.scrollY, drumPhi = 0;
       var sm = { heroW: 1, procW: 0, procT: 0, finW: 0, vel: 0 };
-      var ptr = [-9999, -9999, 0], ptrT = [-9999, -9999, 0];
+      var ptr = [-9999, -9999, 0], ptrT = [-9999, -9999, 0], ptrHero = [-9999, -9999, 0, 0, 0];
       var domCache = {}, activeIdx = -1, stampOn = false, winT = -1;
       var OFF = [-1e5, -1e5, 0, 0];
       var darkArr = new Float32Array(12), avBuf = new Float32Array(40);
@@ -8079,18 +8383,16 @@
         var pr = procStage && procStage.offsetParent !== null ? rect(procStage) : OFF;
         var procT = sstep(0.12, 0.55, visFrac(pr, vh));
         var fr = finReady && finStage && !finStage.hidden ? rect(finStage) : OFF;
-        var finT = fr[3] ? clamp01((vh - fr[1]) / (fr[3] + vh * 0.28)) * sstep(0.04, 0.4, visFrac(fr, vh)) : 0;
+        /* the building forms as its stage comes into view and stands complete once most of it is on screen */
+        var finT = fr[3] ? sstep(0.06, 0.7, visFrac(fr, vh)) : 0;
         if (!motion && fr[3]) finT = visFrac(fr, vh) > 0 ? 1 : 0;
 
         var T = 2, pinP = 0;
         if (motion && proc && procStage) {
           if (pinned) {
             var wr = proc.getBoundingClientRect();
-            pinP = clamp01(-wr.top / Math.max(1, wr.height - vh));
+            pinP = clamp01((-wr.top - pinOff) / Math.max(1, wr.height - pinH));
             T = plateau(pinP * 3);
-          } else if (phoneMq.matches && procRail) {
-            var max = procRail.scrollWidth - procRail.clientWidth;
-            T = plateau(max > 0 ? procRail.scrollLeft / max * 3 : 0);
           } else {
             var br = proc.getBoundingClientRect();
             T = plateau(clamp01((vh * 0.72 - br.top) / Math.max(1, br.height * 0.85)) * 3);
@@ -8103,6 +8405,9 @@
           sm.heroW += (heroT - sm.heroW) * k1;
           sm.procW += (procT - sm.procW) * k1;
           sm.finW += (finT - sm.finW) * k1;
+          /* land exactly: an easing that only approaches its target leaves the last figures a hair off their places */
+          if (Math.abs(finT - sm.finW) < 0.004) sm.finW = finT;
+          if (Math.abs(procT - sm.procW) < 0.004) sm.procW = procT;
           sm.procT += (T - sm.procT) * k2;
           sm.vel += (Math.max(-60, Math.min(60, y - lastY)) - sm.vel) * (1 - Math.exp(-dt * 10));
           var kp = 1 - Math.exp(-dt * 9);
@@ -8126,6 +8431,7 @@
         if (sm.heroW > 0.001 && H.side) buildLines(t, ieL, hr[0], hr[1], sm.heroW, ptr[0], ptr[1], motion ? ptr[2] : 0);
         else lineCount = 0;
         if (sm.heroW > 0.001) {
+          ptrHero[0] = ptr[0]; ptrHero[1] = ptr[1]; ptrHero[2] = motion ? ptr[2] : 0; ptrHero[3] = hr[0]; ptrHero[4] = hr[1];
           updateHero(t, tI);
           gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
           gl.bufferSubData(gl.ARRAY_BUFFER, 0, dynData.subarray(0, HMAX * 4));
@@ -8136,8 +8442,9 @@
           var Ts = sm.procT, tot = sstep(2.45, 2.95, Ts);
           setVar(procStage, "--rules", (sstep(1.5, 2.0, Ts) * (1 - 0.75 * tot)).toFixed(3));
           setVar(procStage, "--total", tot.toFixed(3));
-          if (pinned) {
-            setVar(proc, "--pin-p", pinP.toFixed(4));
+          if (pinned) setVar(proc, "--pin-p", pinP.toFixed(4));
+          /* the step in play is marked wherever the scene plays: pinned beside or under the stage, or as a static list */
+          if (motion && pr[3]) {
             var ai = Math.max(0, Math.min(3, Math.round(Ts)));
             if (ai !== activeIdx) {
               activeIdx = ai;
@@ -8145,8 +8452,14 @@
                 s.classList.toggle("is-active", i === ai);
                 if (i === ai) s.setAttribute("aria-current", "step"); else s.removeAttribute("aria-current");
               });
+              ticks.forEach(function (b, i) {
+                b.classList.toggle("is-now", i === ai);
+                b.classList.toggle("is-done", i < ai);
+                if (i === ai) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+              });
             }
-          } else activeIdx = -1;
+          }
+          if (pinned && !deskPin) setVar(proc, "--tick-p", (pinP * 3).toFixed(3));
           if (stamp) {
             if (!stampOn && Ts > 2.9) { stampOn = true; stamp.classList.add("is-in"); rippleAt(stamp, 280); }
             else if (stampOn && Ts < 2.7) { stampOn = false; stamp.classList.remove("is-in"); }
@@ -8170,7 +8483,7 @@
         gl.uniform1f(U.u_motion, motion ? 1 : 0);
         gl.uniform1f(U.u_vel, sm.vel);
         gl.uniform1f(U.u_n, N);
-        gl.uniform4f(U.u_amb, ambSmall, ambBig, gutL, gutR);
+        gl.uniform4f(U.u_amb, ambSmall, 0, gutL, gutR);
         /* a finger on a phone parts a smaller patch: the building there is a third of the width */
         gl.uniform4f(U.u_ptr, ptr[0], ptr[1], motion ? ptr[2] : 0, touchScale);
         gl.uniform4f(U.u_heroR, hr[0], hr[1], hr[2], hr[3]);
@@ -8198,9 +8511,6 @@
         else if (sm.finW > 0.93) winT = winT < 0 ? 0 : winT + dt;
         else if (sm.finW < 0.6) winT = -1;
         gl.uniform4f(U.u_win, winT, t, 0, 0);
-        var seamLive = updateSeams(vh);
-        gl.uniform4fv(U.u_seam, seamU);
-        gl.uniform4f(U.u_seamF, seamFont, 0.9, glyphDY, 0);
         var sparkLive = updateSparks(nowS, motion);
         if (lineCount > 1) {
           /* hairlines first, figures on top of them */
@@ -8223,8 +8533,8 @@
           var busy = sm.heroW > 0.002 || sm.procW > 0.002 || sm.finW > 0.002 || heroT > 0.002 || procT > 0.002 || finT > 0.002 ||
             Math.abs(sm.vel) > 0.05 || Math.abs(sm.procT - T) > 0.002 || intro < 1 || rips.length > 0 || sparkLive || Math.abs(ptr[2] - ptrT[2]) > 0.01;
           idleMode = !busy;
-          /* nothing on screen and no gutter dust or seam ticker in view: stop; scroll, resize, taps and the rail restart it */
-          if (busy || ambSmall > 0 || ambBig > 0 || seamLive) raf = requestAnimationFrame(frame);
+          /* nothing on screen and no gutter dust: stop; scroll, resize and taps restart it */
+          if (busy || ambSmall > 0) raf = requestAnimationFrame(frame);
         }
       }
 
@@ -8311,30 +8621,6 @@
         return sparks.length > 0;
       }
 
-      /* ---- seam tickers: where a paper section meets a dark one (not the red deadline band) ---- */
-      var seamEls = [], seamU = new Float32Array(8);
-      (function () {
-        var secs = Array.prototype.slice.call(document.querySelectorAll("main > section, body > footer"));
-        for (var i = 1; i < secs.length && seamEls.length < 2; i++) {
-          var a = secs[i - 1], b = secs[i];
-          if (a.classList.contains("deadline-radar") || b.classList.contains("deadline-radar")) continue;
-          if (a.classList.contains("on-dark") !== b.classList.contains("on-dark")) seamEls.push(b);
-        }
-      })();
-      function updateSeams(vh) {
-        var live = false;
-        for (var i = 0; i < 2; i++) {
-          var el = seamEls[i], q = i * 4;
-          seamU[q] = -1e4; seamU[q + 1] = 0; seamU[q + 2] = seamPitch; seamU[q + 3] = 0;
-          if (!el || !seamCount) continue;
-          var y = el.getBoundingClientRect().top;
-          if (y < -30 || y > vh + 30) continue;
-          seamU[q] = y; seamU[q + 1] = gutL; seamU[q + 3] = seamCount;
-          live = true;
-        }
-        return live;
-      }
-
       /* ---- taps and touch ---- */
       var tapSkip = "a, button, input, label, summary, select, textarea";
       function inRect(el, x, y) {
@@ -8409,7 +8695,6 @@
 
       /* ---- events ---- */
       window.addEventListener("scroll", kick, { passive: true });
-      if (procRail) procRail.addEventListener("scroll", kick, { passive: true });
       window.addEventListener("resize", function () { applyMode(); kick(); scheduleLayout(160); });
       document.addEventListener("visibilitychange", function () { lastNow = 0; kick(); });
       function onReduceChange() { applyMode(); scheduleLayout(0); }
@@ -8435,7 +8720,7 @@
         canvas.fieldDebug = function () {
           var out = [];
           for (var i = 0; i < heroCount; i++) out.push([dynData[i * 4], dynData[i * 4 + 1], dynData[i * 4 + 2], dynData[i * 4 + 3], instData[i * STRIDE + 6]]);
-          return { figs: out, font: H.font, introStart: introStart, sparkT0: sparks.length ? sparks[0].t0 : null, ripT0: rips.length ? rips[rips.length - 1].t0 : null, tI: (performance.now() - introStart) / 1000, introDur: introDur, rips: rips.length, sparks: sparks.length, winT: winT, seams: seamEls.length, seamCount: seamCount, signFont: signFont };
+          return { figs: out, font: H.font, introStart: introStart, sparkT0: sparks.length ? sparks[0].t0 : null, ripT0: rips.length ? rips[rips.length - 1].t0 : null, tI: (performance.now() - introStart) / 1000, introDur: introDur, rips: rips.length, sparks: sparks.length, winT: winT, signFont: signFont, finFont: finFont, N: N, pinned: pinned, deskPin: deskPin, pinOff: pinOff, procT: sm.procT, finW: sm.finW, running: !!raf, side: !!H.side };
         };
       }
 
