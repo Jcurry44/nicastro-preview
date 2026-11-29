@@ -6219,7 +6219,7 @@
         "attribute vec4 a_pa; attribute vec4 a_pb; attribute vec4 a_pc; attribute vec4 a_fin; attribute vec4 a_fx; attribute vec4 a_dyn;",
         "uniform vec4 u_rip[3]; uniform vec4 u_seam[2]; uniform vec4 u_seamF; uniform vec4 u_win; uniform vec2 u_sign; uniform float u_heroFont;",
         "uniform vec2 u_view; uniform float u_time; uniform float u_motion; uniform float u_vel; uniform float u_n;",
-        "uniform vec4 u_amb; uniform vec3 u_ptr; uniform vec4 u_heroR; uniform vec4 u_av[10]; uniform float u_heroW;",
+        "uniform vec4 u_amb; uniform vec4 u_ptr; uniform vec4 u_heroR; uniform vec4 u_av[10]; uniform float u_heroW;",
         "uniform vec4 u_procR; uniform float u_procW; uniform float u_procT; uniform float u_procFont; uniform float u_totalV; uniform vec4 u_drum;",
         "uniform vec4 u_finR; uniform float u_finW; uniform float u_finFont; uniform float u_baseFont; uniform float u_shortW;",
         "varying vec2 v_uv; varying float v_a; varying float v_blur; varying float v_acc; varying float v_gain; varying float v_glow;",
@@ -6318,8 +6318,8 @@
         "      p += dr / L * 26.0 * ring; a *= 1.0 + 0.55 * ring; }",
         "  }",
         "  p.y -= u_vel * z * 0.5;",
-        "  vec2 dd = p - u_ptr.xy; float L = length(dd) + 0.001; float f = 1.0 - smoothstep(0.0, 140.0, L);",
-        "  p += dd / L * 60.0 * f * f * u_ptr.z;",
+        "  vec2 dd = p - u_ptr.xy; float L = length(dd) + 0.001; float f = 1.0 - smoothstep(0.0, 140.0 * u_ptr.w, L);",
+        "  p += dd / L * 60.0 * u_ptr.w * f * f * u_ptr.z;",
         "  float blur = smoothstep(0.2, 0.85, abs(z)) * bkf;",
         "  float sc = scl * (1.0 + 0.55 * z) * font / 40.0;",
         "  a *= mix(1.0, 0.55, blur);",
@@ -7366,7 +7366,8 @@
         gl.uniform1f(U.u_vel, sm.vel);
         gl.uniform1f(U.u_n, N);
         gl.uniform4f(U.u_amb, ambSmall, ambBig, gutL, gutR);
-        gl.uniform3f(U.u_ptr, ptr[0], ptr[1], motion ? ptr[2] : 0);
+        /* a finger on a phone parts a smaller patch: the building there is a third of the width */
+        gl.uniform4f(U.u_ptr, ptr[0], ptr[1], motion ? ptr[2] : 0, touchScale);
         gl.uniform4f(U.u_heroR, hr[0], hr[1], hr[2], hr[3]);
         gl.uniform4fv(U.u_av, avBuf);
         gl.uniform1f(U.u_heroW, sm.heroW);
@@ -7542,12 +7543,13 @@
         var x = e.clientX, y = e.clientY;
         if (inRect(hero, x, y) || (procOn() && inRect(procStage, x, y)) || inRect(finStage, x, y)) addRipple(x, y);
       }, { passive: true });
-      var touching = false;
+      var touching = false, touchScale = 1;
       function touchStage(x, y) { return (procOn() && inRect(procStage, x, y)) || inRect(finStage, x, y); }
       window.addEventListener("touchstart", function (e) {
         var t = e.touches[0];
         if (!ready || reduced || !t || e.touches.length > 1 || !touchStage(t.clientX, t.clientY)) return;
         touching = true;
+        touchScale = Math.min(1, Math.max(0.5, window.innerWidth / 1100));
         ptr[0] = ptrT[0] = t.clientX; ptr[1] = ptrT[1] = t.clientY; ptrT[2] = 1;
         kick();
       }, { passive: true });
@@ -7612,7 +7614,7 @@
         window.addEventListener("pointermove", function (e) {
           if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
           if (ptr[2] < 0.02) { ptr[0] = e.clientX; ptr[1] = e.clientY; }
-          ptrT[0] = e.clientX; ptrT[1] = e.clientY; ptrT[2] = 1;
+          ptrT[0] = e.clientX; ptrT[1] = e.clientY; ptrT[2] = 1; touchScale = 1;
         }, { passive: true });
         document.addEventListener("mouseout", function (e) { if (!e.relatedTarget) ptrT[2] = 0; });
       }
