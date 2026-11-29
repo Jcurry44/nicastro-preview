@@ -7395,7 +7395,7 @@
         gl.uniform4f(U.u_win, winT, t, 0, 0);
         var seamLive = updateSeams(vh);
         gl.uniform4fv(U.u_seam, seamU);
-        gl.uniform4f(U.u_seamF, seamFont, 0.6, glyphDY, 0);
+        gl.uniform4f(U.u_seamF, seamFont, 0.9, glyphDY, 0);
         var sparkLive = updateSparks(nowS, motion);
         if (lineCount > 1) {
           /* hairlines first, figures on top of them */
