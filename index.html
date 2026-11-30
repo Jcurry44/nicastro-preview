@@ -12,14 +12,16 @@
     (function (d) {
       var c = d.classList, paused = false, fq = null, saveData = false;
       c.add("js");
-      try { paused = localStorage.getItem("nicastro-motion") === "off"; fq = sessionStorage.getItem("nicastro-fq"); } catch (e) { /* storage blocked */ }
+      try { paused = localStorage.getItem("nicastro-motion") === "off"; sessionStorage.removeItem("nicastro-fq"); } catch (e) { /* storage blocked */ }
       var q = /[?&]fq=([0-2])/.exec(location.search);
       if (q) fq = q[1];
+      /* "more contrast" gets the still page, as reduced motion does: no moving figures behind the text */
+      var still = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce), (prefers-contrast: more)").matches);
       var off = paused || fq === "2";
       if (off) c.add("motion-off");
       try { saveData = !!(navigator.connection && navigator.connection.saveData); } catch (e) { /* no connection info */ }
       var mm = window.matchMedia;
-      if (mm && !off && !saveData && !mm("(prefers-reduced-motion: reduce)").matches && window.WebGLRenderingContext &&
+      if (mm && !off && !saveData && !still && window.WebGLRenderingContext &&
         window.CSS && CSS.supports && CSS.supports("overflow", "clip") &&
         (mm("(min-width: 1081px) and (min-height: 640px)").matches || mm("(max-width: 1080px) and (min-height: 560px)").matches)) c.add("pin");
       /* failsafe: if the page script never reaches its reveal set-up (an error, an old browser), the blocks show anyway */
@@ -4136,7 +4138,8 @@
       }
     }
 
-    @media (prefers-reduced-motion: reduce) {
+    /* "more contrast" gets the same still page as reduced motion */
+    @media (prefers-reduced-motion: reduce), (prefers-contrast: more) {
       html {
         scroll-behavior: auto;
       }
@@ -6494,7 +6497,7 @@
       var menuButton = document.querySelector("[data-menu-toggle]");
       var menuLinks = document.querySelectorAll("#primary-menu a");
       var docEl = document.documentElement;
-      var reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      var reducedMq = window.matchMedia("(prefers-reduced-motion: reduce), (prefers-contrast: more)");
       // reduced motion: the system setting, or the page's own "Pause motion" (html.motion-off). Read at load for the
       // one-time set-up and again at the moment of use for everything that can happen later.
       function motionReduced() { return reducedMq.matches || docEl.classList.contains("motion-off"); }
@@ -7208,12 +7211,8 @@
         var sending = false;
         var errorKind = "";
         var statusEl = form.querySelector("[data-form-status]");
-        // time trap: a send within 3 seconds of the first touch on the form is a bot's, not a person's
-        var firstTouch = 0, trapNoted = false;
-        function touched() { if (!firstTouch) firstTouch = Date.now(); }
-        form.addEventListener("focusin", touched);
-        form.addEventListener("input", touched);
-        form.addEventListener("pointerdown", touched);
+        // time trap: a send within 3 seconds of the page loading is a bot's; no person reads, scrolls and fills in a form that fast
+        var loadedAt = (window.performance && performance.timing && performance.timing.navigationStart) || Date.now(), trapNoted = false;
         var vcardUrl = null;
 
         var fields = {
@@ -7450,11 +7449,10 @@
             bad[0].focus();
             return;
           }
-          if (!firstTouch || Date.now() - firstTouch < 3000) {
-            // a person this quick (autofill) is asked once to look it over; the next press sends
+          if (Date.now() - loadedAt < 3000) {
+            // a send this soon after load is asked once to look it over; the next press sends
             if (!trapNoted) {
               trapNoted = true;
-              firstTouch = firstTouch || Date.now() - 3000;
               showError("check", "Please look over your details, then press Send again.");
               return;
             }
@@ -7575,7 +7573,6 @@
           docEl.classList.toggle("motion-off", off);
           try {
             localStorage.setItem("nicastro-motion", off ? "off" : "on");
-            if (!off && sessionStorage.getItem("nicastro-fq") === "2") sessionStorage.setItem("nicastro-fq", "1");
           } catch (err) { /* storage blocked */ }
           if (!off && !reducedMq.matches) docEl.classList.add("is-smooth");
           document.dispatchEvent(new CustomEvent("nicastro:motion", { detail: { auto: false } }));
@@ -7596,7 +7593,7 @@
       "use strict";
       var root = document.documentElement;
       var canvas = document.getElementById("field");
-      var reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      var reducedMq = window.matchMedia("(prefers-reduced-motion: reduce), (prefers-contrast: more)");
       var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
       var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
       var TAU = Math.PI * 2;
@@ -7613,10 +7610,10 @@
 
       if (!canvas || (conn && conn.saveData)) { disable(); return; }
 
-      /* quality: 0 full, 1 half the pixels and figures, 2 the still presentation (as reduced motion). Measured on the first
-         two seconds of each scene and kept for the visit; ?fq=0|1|2 pins a level for testing. */
+      /* quality: 0 full; 1 lighter (half the figures, no blurred layer, no sparks, 30 updates a second); 2 the still
+         presentation (as reduced motion). The canvas size and sharpness never change with the level. Judged on this page
+         load only (never carried to the next); ?fq=0|1|2 pins a level for testing. */
       var qForced = /[?&]fq=([0-2])/.exec(location.search), qLevel = 0;
-      try { qLevel = parseInt(sessionStorage.getItem("nicastro-fq") || "0", 10) || 0; } catch (err) { /* storage blocked */ }
       if (qForced) qLevel = +qForced[1];
 
       /* the WebGL context is created after first paint, when the page is idle (see boot) */
@@ -7815,7 +7812,7 @@
         "uniform vec2 u_view; uniform float u_time; uniform float u_motion; uniform float u_vel;",
         "uniform vec4 u_ptr; uniform vec4 u_heroR; uniform vec4 u_av[10]; uniform float u_heroW;",
         "uniform vec4 u_procR; uniform float u_procW; uniform float u_procT; uniform float u_procFont; uniform float u_totalV; uniform vec4 u_drum;",
-        "uniform vec4 u_finR; uniform float u_finW; uniform float u_finFont; uniform float u_baseFont; uniform float u_shortW;",
+        "uniform vec4 u_finR; uniform float u_finW; uniform float u_finFont; uniform float u_baseFont; uniform float u_shortW; uniform float u_blurOn;",
         "varying vec2 v_uv; varying float v_a; varying float v_blur; varying float v_acc; varying float v_gain; varying float v_glow;",
         "float eio(float t) { return t < 0.5 ? 4.0 * t * t * t : 1.0 - pow(-2.0 * t + 2.0, 3.0) * 0.5; }",
         "float stag(float w, float r, float sp) { return clamp(w * (1.0 + sp) - r * sp, 0.0, 1.0); }",
@@ -7909,6 +7906,8 @@
         "  vec2 dd = p - u_ptr.xy; float L = length(dd) + 0.001; float f = (1.0 - smoothstep(0.0, 200.0 * u_ptr.w, L)) * u_ptr.z * (1.0 - cpu);",
         "  p += dd / L * 90.0 * u_ptr.w * f * f; a *= 1.0 + 0.9 * f;",
         "  float blur = smoothstep(0.2, 0.85, abs(z)) * bkf;",
+        /* the lighter setting draws no blurred layer: those figures are left out, never drawn soft */
+        "  a *= 1.0 - blur * (1.0 - u_blurOn); blur *= u_blurOn;",
         "  float sc = scl * (1.0 + 0.55 * z) * font / 40.0;",
         "  a *= mix(1.0, 0.55, blur);",
         "  vec2 cell; float tw;",
@@ -7951,7 +7950,7 @@
       var ATTRS = ["a_seed", "a_glyph", "a_hero", "a_pa", "a_pb", "a_pc", "a_fin", "a_fx"];
       var UNIS = ["u_view", "u_time", "u_motion", "u_vel", "u_ptr", "u_heroR", "u_av", "u_heroW",
         "u_procR", "u_procW", "u_procT", "u_procFont", "u_totalV", "u_drum", "u_finR", "u_finW", "u_finFont", "u_baseFont", "u_shortW",
-        "u_tex", "u_dark", "u_dpr", "u_vh", "u_rip", "u_win", "u_sign", "u_heroFont"];
+        "u_tex", "u_dark", "u_dpr", "u_vh", "u_rip", "u_win", "u_sign", "u_heroFont", "u_blurOn"];
       var ARR_UNIS = { u_dark: 1, u_av: 1, u_rip: 1 };
 
       var lineProg = null, lineBuf = null, lineU = {}, figLocs = [];
@@ -8998,7 +8997,7 @@
       readCanvasSize();
       if (window.ResizeObserver) new ResizeObserver(function () { readCanvasSize(); kick(); }).observe(canvas);
       function sizeCanvas() {
-        var dpr = Math.min(window.devicePixelRatio || 1, cvW <= 600 ? 1.5 : 2) * (qLevel >= 1 ? 0.5 : 1);
+        var dpr = Math.min(window.devicePixelRatio || 1, cvW <= 600 ? 1.5 : 2);
         var w = Math.round(cvW * dpr), h = Math.round(cvH * dpr);
         if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
         return dpr;
@@ -9012,7 +9011,9 @@
         if (dbgNow != null) now = dbgNow;
         if (!ready || lost || dead || document.hidden) return;
         if (dbgNow == null && nextDraw && now < nextDraw - 2) { raf = requestAnimationFrame(frame); return; }
-        nextDraw = now - nextDraw > FRAME_MS ? now + FRAME_MS : nextDraw + FRAME_MS;
+        var fms = qLevel >= 1 ? 1000 / 30 : FRAME_MS;
+        nextDraw = now - nextDraw > fms ? now + fms : nextDraw + fms;
+        var work0 = performance.now();
         var motion = !reduced;
         var dt = lastNow ? Math.min(0.1, (now - lastNow) / 1000) : 0.016;
         var gap = lastNow ? now - lastNow : 0;
@@ -9093,10 +9094,11 @@
 
         /* process DOM: active step, ledger rules, payoff and stamp */
         if (proc && procStage) {
-          var Ts = sm.procT, tot = sstep(2.45, 2.95, Ts);
-          setVar(procStage, "--rules", (sstep(1.5, 2.0, Ts) * (1 - 0.75 * tot)).toFixed(3));
-          setVar(procStage, "--total", tot.toFixed(3));
-          if (pinned) setVar(proc, "--pin-p", pinP.toFixed(4));
+          /* the still page shows the ledger columns with their settled difference and stamp under them */
+          var Ts = sm.procT, tot = motion ? sstep(2.45, 2.95, Ts) : 1;
+          setVar(procStage, "--rules", (sstep(1.5, 2.0, Ts) * (1 - 0.75 * tot)).toFixed(2));
+          setVar(procStage, "--total", tot.toFixed(2));
+          if (pinned) setVar(proc, "--pin-p", pinP.toFixed(3));
           /* the step in play is marked wherever the scene plays: pinned beside or under the stage, or as a static list */
           if (motion && pr[3]) {
             var ai = Math.max(0, Math.min(3, Math.round(Ts)));
@@ -9115,10 +9117,10 @@
               });
             }
           }
-          if (pinned && !deskPin) setVar(proc, "--tick-p", (pinP * 3).toFixed(3));
+          if (pinned && !deskPin) setVar(proc, "--tick-p", (pinP * 3).toFixed(2));
           if (stamp) {
-            if (!stampOn && Ts > 2.9) { stampOn = true; stamp.classList.add("is-in"); rippleAt(stamp, 280); }
-            else if (stampOn && Ts < 2.7) { stampOn = false; stamp.classList.remove("is-in"); }
+            if (!stampOn && (Ts > 2.9 || !motion)) { stampOn = true; stamp.classList.add("is-in"); rippleAt(stamp, 280); }
+            else if (stampOn && motion && Ts < 2.7) { stampOn = false; stamp.classList.remove("is-in"); }
           }
         }
 
@@ -9160,6 +9162,7 @@
         gl.uniform4fv(U.u_rip, ripU);
         gl.uniform1f(U.u_heroFont, H.font);
         gl.uniform2f(U.u_sign, signFont, charW);
+        gl.uniform1f(U.u_blurOn, qLevel >= 1 ? 0 : 1);
         /* windows: the clock starts once the building has assembled and resets when it is scrolled away */
         if (!motion) winT = 99;
         else if (sm.finW > 0.93) winT = winT < 0 ? 0 : winT + dt;
@@ -9187,38 +9190,79 @@
           var busy = sm.heroW > 0.002 || sm.procW > 0.002 || sm.finW > 0.002 || heroT > 0.002 || procT > 0.002 || finT > 0.002 ||
             Math.abs(sm.vel) > 0.05 || Math.abs(sm.procT - T) > 0.002 || intro < 1 || rips.length > 0 || sparkLive || Math.abs(ptr[2] - ptrT[2]) > 0.01;
           /* the scene in play, for the quality watch */
-          qualityWatch(now, gap, intro < 1 ? "intro" : sm.finW > 0.05 ? "fin" : sm.procW > 0.05 ? "proc" : sm.heroW > 0.05 ? "hero" : "");
+          qualityWatch(now, performance.now() - work0, gap, intro < 1 ? "intro" : sm.finW > 0.05 ? "fin" : sm.procW > 0.05 ? "proc" : sm.heroW > 0.05 ? "hero" : "");
           /* nothing in play: stop; scroll, resize and taps restart it */
           if (busy) raf = requestAnimationFrame(frame);
           else { nextDraw = 0; lastNow = 0; }
         }
+        finSafety(fr, vh, vw, now);
       }
 
-      /* ---- adaptive quality: the first two seconds of each scene are timed; slow drawing steps the field down ---- */
-      var qs = null, qSeen = {};
-      function qualityWatch(now, gap, scene) {
-        if (qForced || reduced || !scene) { qs = null; return; }
-        if (!qs || qs.scene !== scene) {
-          qs = qSeen[scene + qLevel] ? null : { scene: scene, t0: now, n: 0, sum: 0 };
+      /* ---- safety net: the field is on but the building is not drawn, so the photo shows in its place ----
+         Once the building should stand, a strip across its middle is read back; no figures there means no building. If
+         the stage sits on screen for three seconds and the building never got ready, the photo shows too. */
+      var finChecked = false, finWaitT = 0, finPix = null;
+      function showFinPhoto() { if (finStage) finStage.classList.add("is-photo"); finChecked = true; }
+      function finSafety(fr, vh, vw, now) {
+        if (finChecked || !finStage || finStage.hidden || finStage.classList.contains("is-photo")) return;
+        if (!fr[3]) {
+          var r = finStage.getBoundingClientRect();
+          if (imgReady && !finBusy && r.height && r.top < vh * 0.6 && r.bottom > vh * 0.4) {
+            if (!finWaitT) finWaitT = now;
+            else if (now - finWaitT > 3000) showFinPhoto();
+          } else finWaitT = 0;
           return;
         }
-        if (now - qs.t0 > 250 && gap > 0 && gap < 1000) { qs.n++; qs.sum += gap; }
-        if (now - qs.t0 >= 2250 && qs.n >= 10) {
-          var avg = qs.sum / qs.n;
+        finWaitT = 0;
+        if (sm.finW < 0.98 || visFrac(fr, vh) < 0.6) return;
+        var dp = canvas.width / vw, x0 = Math.max(0, Math.round(fr[0] * dp)), w0 = Math.min(canvas.width - x0, Math.round(fr[2] * dp));
+        var yGL = Math.round(canvas.height - (fr[1] + fr[3] * 0.6) * dp), rowsN = 6;
+        if (w0 < 8 || yGL < 0 || yGL + rowsN > canvas.height) return;
+        finChecked = true;
+        if (!finPix || finPix.length < w0 * rowsN * 4) finPix = new Uint8Array(w0 * rowsN * 4);
+        gl.readPixels(x0, yGL, w0, rowsN, gl.RGBA, gl.UNSIGNED_BYTE, finPix);
+        if (gl.getError() !== gl.NO_ERROR) return;
+        var lit = 0;
+        for (var i = 3; i < w0 * rowsN * 4; i += 4) if (finPix[i] > 8) lit++;
+        if (lit < 12) showFinPhoto();
+      }
+
+      /* ---- adaptive quality ----
+         Slow is judged two ways while a scene plays: the time our own frame work takes (the first two seconds of each
+         scene), and a frame rate held under 20 a second for two seconds. The gap between frames alone is never the test:
+         a phone in Low Power Mode draws 30 a second by design and is not slow. A step down draws less; it never changes
+         the canvas size (Safari's engine has been seen to stop showing a WebGL canvas whose buffer is resized). */
+      var qs = null, qSeen = {}, WORK_MS = 9;
+      function qualityWatch(now, work, gap, scene) {
+        if (qForced || reduced || !scene || qLevel >= 2) { qs = null; return; }
+        if (!qs || qs.scene !== scene) {
+          qs = qSeen[scene + qLevel] ? null : { scene: scene, t0: now, n: 0, work: 0, ema: 0, lowSince: 0 };
+          return;
+        }
+        if (now - qs.t0 < 300) return;
+        if (gap > 0 && gap < 1000) {
+          qs.ema = qs.ema ? qs.ema + (gap - qs.ema) * 0.15 : gap;
+          if (qs.ema > 50) { if (!qs.lowSince) qs.lowSince = now; } else qs.lowSince = 0;
+        }
+        if (now - qs.t0 < 2300) { qs.n++; qs.work += work; }
+        var slowFps = qs.lowSince && now - qs.lowSince >= 2000;
+        var slowWork = now - qs.t0 >= 2300 && qs.n >= 12 && qs.work / qs.n > WORK_MS;
+        if (slowFps || slowWork) {
           qSeen[qs.scene + qLevel] = 1;
           qs = null;
-          if (avg > 32 && qLevel >= 1) setQuality(2);
-          else if (avg > 24 && qLevel === 0) setQuality(1);
+          setQuality(qLevel + 1);
+        } else if (now - qs.t0 >= 4500) {
+          qSeen[qs.scene + qLevel] = 1;
+          qs = null;
         }
       }
       function setQuality(l) {
-        qLevel = l;
-        try { sessionStorage.setItem("nicastro-fq", String(l)); } catch (err) { /* storage blocked */ }
-        if (l >= 2) {
+        qLevel = Math.max(0, Math.min(2, l));
+        if (qLevel >= 2) {
           root.classList.add("motion-off");
           document.dispatchEvent(new CustomEvent("nicastro:motion", { detail: { auto: true } }));
         } else {
-          sizeCanvas();
+          sparks.length = 0;
           layoutChain();
         }
       }
@@ -9264,7 +9308,7 @@
       /* ---- sparks: a pool of figures for one-off bursts, page coordinates, about 700ms each ---- */
       var sparks = [], sparkDirty = false;
       function burst(from, to, count, opts) {
-        if (!ready || lost || reduced || !from || !to) return;
+        if (!ready || lost || reduced || qLevel >= 1 || !from || !to) return;
         opts = opts || {};
         var nowS = performance.now() / 1000, sy = window.scrollY;
         for (var i = 0; i < count; i++) {
@@ -9422,6 +9466,11 @@
       }, false);
       canvas.addEventListener("webglcontextrestored", function () {
         lost = false;
+        /* a restored context is a new context: every GL object (programs, buffers, the atlas texture, uniform
+           locations) is made again; nothing from the lost one may be reused */
+        prog = lineProg = tex = cornerBuf = instBuf = dynBuf = lineBuf = null;
+        U = {}; lineU = {}; figLocs = [];
+        nextDraw = 0; lastNow = 0;
         try { setupCompile(); setupBuffers(); setupTex(); } catch (err) { disable(); return; }
         root.classList.remove("no-field");
         root.classList.add("field-on");
