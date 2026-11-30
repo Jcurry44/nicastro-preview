@@ -16,7 +16,7 @@
       var q = /[?&]fq=([0-2])/.exec(location.search);
       if (q) fq = q[1];
       /* "more contrast" gets the still page, as reduced motion does: no moving figures behind the text */
-      var still = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce), (prefers-contrast: more)").matches);
+      var still = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce), (prefers-contrast: more), (forced-colors: active)").matches);
       var off = paused || fq === "2";
       if (off) c.add("motion-off");
       try { saveData = !!(navigator.connection && navigator.connection.saveData); } catch (e) { /* no connection info */ }
@@ -222,8 +222,8 @@
       outline-offset: 4px;
     }
 
-    .on-dark :focus-visible,
-    .site-header :focus-visible {
+    /* the header is cream: it keeps the red ring (the pink one is for dark grounds only) */
+    .on-dark :focus-visible {
       outline-color: #ff5b73;
     }
 
@@ -3196,6 +3196,7 @@
         visibility: visible;
         opacity: 1;
         pointer-events: auto;
+        cursor: pointer;
       }
 
       /* persistent call button for tablets and landscape phones (the phone dock only exists at 600 and under) */
@@ -4241,7 +4242,7 @@
     }
 
     /* "more contrast" gets the same still page as reduced motion */
-    @media (prefers-reduced-motion: reduce), (prefers-contrast: more) {
+    @media (prefers-reduced-motion: reduce), (prefers-contrast: more), (forced-colors: active) {
       html {
         scroll-behavior: auto;
       }
@@ -7026,6 +7027,90 @@
 
     @media print {
       .pstrip { display: none !important; }
+
+      /* the whole page on paper: the people block (drawn for the dark section) prints in ink, and the in-page action
+         links, which lead nowhere on paper, are left off */
+      body:not(.print-checklist) .people,
+      body:not(.print-checklist) .people * {
+        color: #000 !important;
+      }
+
+      body:not(.print-checklist) .service-row__go,
+      body:not(.print-checklist) .hero__motion {
+        display: none !important;
+      }
+    }
+
+    @media (max-width: 600px) {
+      /* the contact tiles: Phone and Email share a row, Portal and Office each take a full row, so no empty cell shows */
+      .contact-list a[href*="taxdome"] {
+        grid-column: 1 / -1;
+      }
+    }
+
+    /* Windows contrast themes: the still presentation, as for "more contrast". The figures cannot follow the system
+       colours, so the field is off (the script sees the same query) and the decorative marks go too. */
+    @media (forced-colors: active) {
+      #field,
+      .contact::before,
+      .standard::before,
+      .services::before {
+        display: none !important;
+      }
+    }
+
+    /* ---- a second, quiet "Pause motion" near the top (the footer one is a long way down). It reads like the hero's
+       small links; its 44px target overhangs the row instead of making it taller. ---- */
+    .hero__motion {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      margin-block: -12px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--navy);
+      font: inherit;
+      letter-spacing: inherit;
+      text-decoration: underline;
+      text-decoration-color: rgba(208, 16, 48, 0.35);
+      text-underline-offset: 0.25em;
+      cursor: pointer;
+    }
+
+    .hero__motion[hidden] {
+      display: none;
+    }
+
+    @media screen and (max-width: 600px) {
+      /* phones: at the right end of the "What should I bring?" row, so the hero grows by nothing */
+      .hero .hero__copy > .hero__micro {
+        position: relative;
+      }
+
+      .hero .hero__copy > .hero__micro > .hero__motion {
+        position: absolute;
+        right: 0;
+        bottom: calc(100% + 0.35rem);
+        margin: 0;
+      }
+    }
+
+    /* ---- display type: the comma after "Clarity," clears the "t" of "to" below it, and word spaces open up where the
+       tight tracking had closed them (every width) ---- */
+    .hero h1 {
+      letter-spacing: -0.055em;
+    }
+
+    .hero h1 .line:first-child {
+      margin-bottom: -0.08em;
+    }
+
+    .section h2,
+    .prep h2,
+    .process__head h3,
+    .review-feature blockquote {
+      word-spacing: 0.1em;
     }
 
     /* ---- 768px and up: reading sizes for an older audience on a desk or a tablet. The scale is the same; its small end
@@ -7146,7 +7231,7 @@
         <a href="#reviews">Reviews</a>
         <a href="#prep">What to bring</a>
         <a href="#contact">Contact</a>
-        <a href="https://nicastro.taxdome.com/" target="_blank" rel="noreferrer"><span class="nav__pfx">Client </span>portal<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+        <a href="https://nicastro.taxdome.com/" target="_blank" rel="noreferrer"><span class="nav__label"><span class="nav__pfx">Client </span>portal</span><span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a>
         <a class="nav__menu-cb" href="#callback" data-live-label="Request a call">Call-back demo</a>
         <a class="nav__menu-call" href="tel:+17162644438">
           <span>Call (716) 264-4438</span>
@@ -7196,6 +7281,7 @@
               <span><span class="hero__audience">Individuals + small businesses. </span>The first consultation is free.</span>
               <a href="tel:+17162644438">(716) 264-4438</a>
               <a href="https://nicastro.taxdome.com/" target="_blank" rel="noreferrer">Existing client? Portal<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+              <button class="hero__motion" type="button" data-motion-toggle hidden><span>Pause motion</span></button>
             </div>
           </div>
 
@@ -7465,7 +7551,7 @@
 
         <div class="reviews__quotes">
           <figure class="review-feature" data-reveal>
-            <blockquote>“…The office staff is so <em>friendly and helpful.</em> The accountants are thorough. <span class="rr-tail">I’ve been doing my taxes with Nicastro for many years and would not go anywhere else!”</span></blockquote>
+            <blockquote>…The office staff is so <em>friendly and helpful.</em> The accountants are thorough. <span class="rr-tail">I’ve been doing my taxes with Nicastro for many years and would not go anywhere else!”</span></blockquote>
             <figcaption>
               <strong>Casey P.</strong>
               <span>Google review</span>
@@ -7764,7 +7850,7 @@
       var menuButton = document.querySelector("[data-menu-toggle]");
       var menuLinks = document.querySelectorAll("#primary-menu a");
       var docEl = document.documentElement;
-      var reducedMq = window.matchMedia("(prefers-reduced-motion: reduce), (prefers-contrast: more)");
+      var reducedMq = window.matchMedia("(prefers-reduced-motion: reduce), (prefers-contrast: more), (forced-colors: active)");
       // reduced motion: the system setting, or the page's own "Pause motion" (html.motion-off). Read at load for the
       // one-time set-up and again at the moment of use for everything that can happen later.
       function motionReduced() { return reducedMq.matches || docEl.classList.contains("motion-off"); }
@@ -7918,6 +8004,13 @@
       // a tap anywhere outside the sheet and burger closes it. It listens for the click, not the pointerdown: closing
       // on pointerdown drops the scrim before the tap's click lands, so on touch the link under the finger fired.
       // The dismissing click is swallowed on the page; the header and the phone dock keep working.
+      // WebKit sends no click to the document for a tap on a plain div, so the scrim answers its own taps as well
+      var scrim = document.querySelector(".nav-scrim");
+      if (scrim) scrim.addEventListener("click", function (event) {
+        event.preventDefault();
+        setMenu(false);
+      });
+
       document.addEventListener("click", function (event) {
         if (!header.classList.contains("menu-open")) return;
         if (menuSheet.contains(event.target) || menuButton.contains(event.target)) return;
@@ -8801,7 +8894,9 @@
           ticket.querySelector("[data-cbt-name]").textContent = data.name;
           ticket.querySelector("[data-cbt-for]").textContent = data.client_type;
           ticket.querySelector("[data-cbt-phone]").textContent = data.phone;
-          ticket.querySelector("[data-cbt-window]").textContent = data.call_window;
+          // the receipt shows the time as the form shows it (with its en dash), not the plain value that is sent
+          var cw = document.getElementById("call_window");
+          ticket.querySelector("[data-cbt-window]").textContent = cw && cw.selectedIndex >= 0 ? cw.options[cw.selectedIndex].text : data.call_window;
           ticket.querySelector("[data-cbt-needs]").textContent = data.needs;
           ticket.querySelector("[data-cbt-bring]").textContent = bringing;
           ticket.querySelector("[data-cbt-time]").textContent = ((live ? "Submitted " : "Previewed ") + stampTime()).trim();
@@ -8856,7 +8951,7 @@
             // a send this soon after load is asked once to look it over; the next press sends
             if (!trapNoted) {
               trapNoted = true;
-              showError("check", "Please look over your details, then press Send again.");
+              showError("check", "Please look over your details, then press " + (sendLabel || "Request a call") + " again.");
               return;
             }
           }
@@ -9089,12 +9184,15 @@
 
       // "Pause motion": the page switches to its reduced-motion presentation (and back); the choice stays on this device
       safe(function initMotionToggle() {
-        var btn = document.querySelector("[data-motion-toggle]");
-        if (!btn) return;
-        var label = btn.querySelector("span");
+        // two controls, one near the top and one in the footer, share one state
+        var btns = Array.prototype.slice.call(document.querySelectorAll("[data-motion-toggle]"));
+        if (!btns.length) return;
         function sync() {
-          btn.hidden = reducedMq.matches;
-          label.textContent = docEl.classList.contains("motion-off") ? "Play motion" : "Pause motion";
+          var off = docEl.classList.contains("motion-off");
+          btns.forEach(function (b) {
+            b.hidden = reducedMq.matches;
+            b.querySelector("span").textContent = off ? "Play motion" : "Pause motion";
+          });
         }
         sync();
         if (reducedMq.addEventListener) reducedMq.addEventListener("change", sync);
@@ -9110,7 +9208,7 @@
           if (finishLedger) finishLedger();
           document.documentElement.classList.remove("is-smooth");
         }
-        btn.addEventListener("click", function () {
+        btns.forEach(function (btn) { btn.addEventListener("click", function () {
           var off = !docEl.classList.contains("motion-off");
           docEl.classList.toggle("motion-off", off);
           try {
@@ -9118,7 +9216,7 @@
           } catch (err) { /* storage blocked */ }
           if (!off && !reducedMq.matches) docEl.classList.add("is-smooth");
           document.dispatchEvent(new CustomEvent("nicastro:motion", { detail: { auto: false } }));
-        });
+        }); });
       });
 
       // the call dock steps aside while someone types in the call-back form on a touch screen (keyboard up), and returns after
@@ -9153,7 +9251,7 @@
       "use strict";
       var root = document.documentElement;
       var canvas = document.getElementById("field");
-      var reducedMq = window.matchMedia("(prefers-reduced-motion: reduce), (prefers-contrast: more)");
+      var reducedMq = window.matchMedia("(prefers-reduced-motion: reduce), (prefers-contrast: more), (forced-colors: active)");
       var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
       var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
       var TAU = Math.PI * 2;
@@ -9168,7 +9266,9 @@
         if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
       }
 
-      if (!canvas || (conn && conn.saveData)) { disable(); return; }
+      /* a Windows contrast theme gets the page without the field: the figures cannot take the system colours */
+      var forcedColors = window.matchMedia("(forced-colors: active)").matches;
+      if (!canvas || (conn && conn.saveData) || forcedColors) { disable(); return; }
 
       /* quality: 0 full; 1 lighter (half the figures, no blurred layer, no sparks, 30 updates a second); 2 the still
          presentation (as reduced motion). The canvas size and sharpness never change with the level. Judged on this page
