@@ -1796,6 +1796,55 @@
       border-top: 2px solid var(--ink);
     }
 
+    .prep-disclosure {
+      display: none;
+    }
+
+    @media screen and (max-width: 600px) {
+      .prep-disclosure:not([hidden]) {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        width: 100%;
+        min-height: 48px;
+        padding: 0.65rem 0;
+        border: 0;
+        border-top: 2px solid var(--ink);
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-weight: 700;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .prep-disclosure [data-prep-count] {
+        margin-left: auto;
+        color: var(--steel);
+        font: 500 var(--label) var(--mono);
+      }
+
+      .prep-disclosure::after {
+        content: "";
+        width: 0.5rem;
+        height: 0.5rem;
+        margin: 0 0.35rem 0.25rem 0;
+        border: solid currentColor;
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+      }
+
+      .prep-disclosure[aria-expanded="true"]::after {
+        margin-bottom: -0.25rem;
+        transform: rotate(225deg);
+      }
+
+      .prep-disclosure:not([hidden])[aria-expanded="false"] ~ .prep-list,
+      .prep-disclosure:not([hidden])[aria-expanded="false"] ~ .prep-actions {
+        display: none;
+      }
+    }
+
     .prep-row {
       display: grid;
       grid-template-columns: 46px 17px minmax(0, 1fr) auto;
@@ -2722,6 +2771,44 @@
       border-top: 0;
     }
 
+    .reviews__more > summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 46px;
+      border-block: 1px solid var(--rule);
+      color: var(--navy);
+      cursor: pointer;
+      font-weight: 700;
+      list-style: none;
+    }
+
+    .reviews__more > summary::-webkit-details-marker { display: none; }
+
+    .reviews__more > summary::after {
+      content: "";
+      width: 0.5rem;
+      height: 0.5rem;
+      margin-right: 0.3rem;
+      border: solid currentColor;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    .reviews__more[open] > summary::after { transform: rotate(225deg); }
+    .reviews__more[open] .reviews__more-open,
+    .reviews__more:not([open]) .reviews__more-close { display: none; }
+
+    @media screen and (min-width: 601px) {
+      .js .reviews__more > summary { display: none; }
+
+      /* Show both reviews on wide screens even if scripting is off. Older engines keep the native control. */
+      @supports selector(details::details-content) {
+        .reviews__more > summary { display: none; }
+        .reviews__more::details-content { content-visibility: visible; }
+      }
+    }
+
     /* desktop and wide tablets: the rating reads as one line across the top, then the featured quote large with the two
        supporting quotes stacked beside it, so both columns carry type and no band is left empty */
     @media (min-width: 881px) {
@@ -2778,6 +2865,12 @@
       .reviews__quotes .review-feature {
         grid-row: 1 / span 3;
         padding-bottom: 0;
+      }
+
+      .reviews__more {
+        grid-column: 2;
+        grid-row: 1 / span 3;
+        min-width: 0;
       }
 
       .reviews__quotes .review-feature::before {
@@ -4423,7 +4516,8 @@
     /* --- pinned scene (desktop, motion allowed; the head script adds html.pin) --- */
     @media (min-width: 1081px) {
       .pin .process {
-        height: 168vh;
+        /* One screen holds the illustration. Only the added distance drives its two transitions. */
+        height: calc(100vh + min(40vh, 400px));
         margin-top: 1rem;
       }
 
@@ -6368,6 +6462,21 @@
       background: var(--signal-soft);
     }
 
+    /* Keep the three controls and their outcomes within the pinned area on shorter laptops. */
+    @media (min-width: 1081px) and (max-height: 820px) {
+      .pin .process .process__pin {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+        column-gap: clamp(2rem, 4vw, 4rem);
+        padding-block: calc(var(--header-height) + 1rem) 1rem;
+      }
+
+      .pin .process .process__rail { margin-top: 0.8rem; }
+      .pin .process .process-step { padding-block: 0.3rem; }
+      .pin .process .process-step::before { top: 0.55rem; }
+      .pin .process .process-step p { max-width: none; line-height: 1.45; }
+      .pin .process .process-step p.process-step__gets { margin-top: 0.35rem; padding-top: 0.3rem; }
+    }
+
     /* the hand-on links inside each opened service and the letters note */
     .service-row__body p.service-row__go,
     .service-row__go {
@@ -7156,14 +7265,17 @@
               <span>Google review</span>
             </figcaption>
           </figure>
-          <figure class="review-support" data-reveal>
-            <blockquote><p>“My husband and I have been going here for years!!! …”</p></blockquote>
-            <figcaption><span>Diane H. · Google review</span></figcaption>
-          </figure>
-          <figure class="review-support" data-reveal>
-            <blockquote><p>“Knowledgeable and trustworthy. I highly recommend.”</p></blockquote>
-            <figcaption><span>Calvin S. · Google review</span></figcaption>
-          </figure>
+          <details class="reviews__more">
+            <summary><span class="reviews__more-open">Read two more reviews</span><span class="reviews__more-close">Hide two reviews</span></summary>
+            <figure class="review-support">
+              <blockquote><p>“My husband and I have been going here for years!!! …”</p></blockquote>
+              <figcaption><span>Diane H. · Google review</span></figcaption>
+            </figure>
+            <figure class="review-support">
+              <blockquote><p>“Knowledgeable and trustworthy. I highly recommend.”</p></blockquote>
+              <figcaption><span>Calvin S. · Google review</span></figcaption>
+            </figure>
+          </details>
         </div>
       </div>
     </section>
@@ -7201,7 +7313,10 @@
             </label>
           </div>
 
-          <div class="prep-list" data-prep-list>
+          <button class="prep-disclosure" type="button" data-prep-disclosure aria-expanded="true" aria-controls="prep-items prep-tools" hidden>
+            <span data-prep-disclosure-label>Hide checklist</span><span data-prep-count></span>
+          </button>
+          <div class="prep-list" id="prep-items" data-prep-list>
             <ul class="prep-static">
               <li>W-2s from each employer</li>
               <li>1099s: interest, dividends, brokerage, contract work</li>
@@ -7215,7 +7330,7 @@
             </ul>
           </div>
 
-          <div class="prep-actions">
+          <div class="prep-actions" id="prep-tools">
             <p class="prep-progress" data-prep-progress aria-live="polite"></p>
             <p class="sr-only" aria-live="polite" data-prep-say></p>
             <div class="prep-actions__buttons">
@@ -7650,6 +7765,24 @@
       }
       docEl.classList.add("reveal-ok");
 
+      safe(function initReviewDisclosure() {
+        var more = document.querySelector(".reviews__more");
+        if (!more) return;
+        var wide = window.matchMedia("(min-width: 601px)");
+        var phoneOpen = false;
+        function syncReviews(viewport) {
+          if (viewport.matches) {
+            phoneOpen = more.open;
+            more.open = true;
+          } else {
+            more.open = phoneOpen;
+          }
+        }
+        syncReviews(wide);
+        if (wide.addEventListener) wide.addEventListener("change", syncReviews);
+        else if (wide.addListener) wide.addListener(syncReviews);
+      });
+
       safe(function initLedger() {
         var box = document.querySelector("[data-ledger]");
         if (!box) return;
@@ -7911,6 +8044,9 @@
         var root = document.querySelector("[data-prep]");
         if (!root) return;
         var listEl = root.querySelector("[data-prep-list]");
+        var disclosure = root.querySelector("[data-prep-disclosure]");
+        var disclosureLabel = root.querySelector("[data-prep-disclosure-label]");
+        var countEl = root.querySelector("[data-prep-count]");
         var progressEl = root.querySelector("[data-prep-progress]");
         var toggles = Array.prototype.slice.call(root.querySelectorAll(".prep-toggles input"));
         var copyBtn = root.querySelector("[data-prep-copy]");
@@ -7979,10 +8115,29 @@
         var STORE_KEY = "nicastro-prep-v1";
 
         var state = { cats: ["personal"], done: {} };
+        var resumeChecklist = false;
         try {
           var saved = JSON.parse(localStorage.getItem(STORE_KEY));
-          if (saved && Array.isArray(saved.cats) && saved.done && typeof saved.done === "object") state = saved;
+          if (saved && Array.isArray(saved.cats) && saved.done && typeof saved.done === "object") {
+            state = saved;
+            resumeChecklist = state.cats.length > 0 || Object.keys(state.done).length > 0;
+          }
         } catch (err) { /* first visit or storage blocked */ }
+
+        function setChecklistOpen(open) {
+          disclosure.setAttribute("aria-expanded", String(open));
+          disclosureLabel.textContent = open ? "Hide checklist" : "View checklist";
+        }
+
+        disclosure.addEventListener("click", function () {
+          setChecklistOpen(disclosure.getAttribute("aria-expanded") !== "true");
+        });
+        document.querySelectorAll('a[href="#prep"]').forEach(function (link) {
+          link.addEventListener("click", function () { setChecklistOpen(true); });
+        });
+        window.addEventListener("hashchange", function () {
+          if (location.hash === "#prep") setChecklistOpen(true);
+        });
 
         function save() {
           try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (err) { /* ignore */ }
@@ -8056,6 +8211,7 @@
 
         function render() {
           var items = activeItems();
+          countEl.textContent = items.length + (items.length === 1 ? " item" : " items");
           listEl.innerHTML = "";
           // a row names its category only when the list mixes two or more
           listEl.classList.toggle("is-multi", state.cats.length > 1);
@@ -8078,6 +8234,7 @@
             row.querySelector(".prep-row__tag").textContent = item.tag;
             var input = row.querySelector("input");
             input.addEventListener("change", function () {
+              setChecklistOpen(true);
               if (input.checked) state.done[item.id] = true;
               else delete state.done[item.id];
               row.classList.toggle("is-done", input.checked);
@@ -8092,6 +8249,7 @@
         toggles.forEach(function (input) {
           input.checked = state.cats.indexOf(input.value) !== -1;
           input.addEventListener("change", function () {
+            setChecklistOpen(true);
             state.cats = toggles.filter(function (t) { return t.checked; }).map(function (t) { return t.value; });
             applyChecklistAudience(input.checked ? input.value : null);
             save();
@@ -8162,6 +8320,8 @@
         });
 
         render();
+        setChecklistOpen(resumeChecklist || location.hash === "#prep");
+        disclosure.hidden = false;
       });
 
       // Services hand on: "See what to bring" opens the checklist on the matching category; "Ask us about this" presses
@@ -8855,7 +9015,9 @@
 
       function scrollToStep(i) {
         var r = proc.getBoundingClientRect();
-        var top = window.scrollY + r.top + pinOff + (i / LAST) * (r.height - pinH) + 1;
+        /* The desktop stamp is settled by 90% of the travel. Land inside the pin so the result stays in view. */
+        var fraction = deskPin && i === LAST ? 0.94 : i / LAST;
+        var top = window.scrollY + r.top + pinOff + fraction * (r.height - pinH) + 1;
         window.scrollTo({ top: Math.round(top), behavior: reduced ? "auto" : "smooth" });
       }
       applyMode();
