@@ -4875,9 +4875,9 @@
       display: none;
     }
 
-    /* A finger can stir the figures while the browser still handles pinch zoom. */
+    /* The building never holds the page: a swipe that starts on it scrolls (and stirs the figures as it passes). */
     .finale__stage.is-interactive {
-      touch-action: pinch-zoom;
+      touch-action: pan-y pinch-zoom;
       user-select: none;
     }
 
@@ -9096,7 +9096,7 @@
         "uniform vec2 u_view; uniform float u_time; uniform float u_motion; uniform float u_vel;",
         "uniform vec4 u_ptr; uniform vec4 u_heroR; uniform vec4 u_av[10]; uniform float u_heroW;",
         "uniform vec4 u_procR; uniform float u_procW; uniform float u_procT; uniform float u_procFont; uniform float u_totalV; uniform vec4 u_drum;",
-        "uniform vec4 u_finR; uniform float u_finW; uniform float u_finFont; uniform float u_baseFont; uniform float u_shortW; uniform float u_blurOn; uniform vec4 u_cap;",
+        "uniform vec4 u_finR; uniform float u_finW; uniform float u_finFont; uniform float u_baseFont; uniform float u_shortW; uniform float u_blurOn; uniform vec4 u_cap; uniform float u_finPtr;",
         "varying vec2 v_uv; varying float v_a; varying float v_blur; varying float v_acc; varying float v_gain; varying float v_glow;",
         "float eio(float t) { return t < 0.5 ? 4.0 * t * t * t : 1.0 - pow(-2.0 * t + 2.0, 3.0) * 0.5; }",
         "float stag(float w, float r, float sp) { return clamp(w * (1.0 + sp) - r * sp, 0.0, 1.0); }",
@@ -9113,7 +9113,7 @@
         "  float z = s.z * 1.6 - 0.8;",
         "  float a = 0.0;",
         "  float scl = 1.0; float font = u_baseFont; float useShort = 0.0; float scene = 0.0;",
-        "  float sx = 1.0; float bkf = 1.0; float noBox = 0.0; float glow = 0.0; float letter = 0.0; float cpu = 0.0;",
+        "  float sx = 1.0; float bkf = 1.0; float noBox = 0.0; float glow = 0.0; float letter = 0.0; float cpu = 0.0; float finK = 0.0;",
         /* hero: CPU-evaluated streamlines (a_dyn = hero-relative x, y, alpha, depth) */
         "  if (a_hero.w > 0.5 && u_heroW > 0.001) {",
         "    float e = eio(stag(u_heroW, s.y, 0.5));",
@@ -9171,14 +9171,13 @@
         "    vec2 mid = mix(p, tgt, 0.5) + vec2(70.0 * (s.z - 0.5), -50.0 - 70.0 * s.x);",
         "    p = mix(mix(p, mid, e), mix(mid, tgt, e), e);",
         "    a = mix(a, aF, e); z = mix(z, 0.0, e); scl = mix(scl, sF, e); font = mix(font, fF, e);",
-        "    useShort = step(0.4, e) * (1.0 - letter); acc = mix(acc, accF, step(0.4, e)); scene = max(scene, e);",
+        "    useShort = step(0.4, e) * (1.0 - letter); acc = mix(acc, accF, step(0.4, e)); scene = max(scene, e); finK = e;",
         "  }",
         /* sparks: CPU-driven one-off bursts (a_dyn = viewport x, y, alpha, font) */
         "  if (a_fx.z > 2.5) { p = a_dyn.xy; a = a_dyn.z; font = max(a_dyn.w, 1.0); z = 0.0; scl = 1.0; noBox = 1.0; scene = 1.0; }",
         "  a *= 1.0 - 0.9 * max(max(u_procW, u_finW), u_heroW) * (1.0 - scene);",
         "  for (int i = 0; i < 10; i++) a *= 1.0 - inBox(p, u_av[i]) * (1.0 - noBox);",
         /* no figure passes behind the building's caption (the closing heading and the address) */
-        "  a *= 1.0 - inBox(p, u_cap);",
         /* process figures never leave their stage: soft clamp at all times, entry and exit included */
         "  if (a_pa.w > 0.5 && u_procW > 0.001) { vec2 dq = min(p - u_procR.xy, u_procR.xy + u_procR.zw - p); a *= smoothstep(0.0, 16.0, min(dq.x, dq.y)); }",
         /* shockwaves: an expanding ring pushes figures outward and brightens them as it passes */
@@ -9189,8 +9188,14 @@
         "  }",
         "  p.y -= u_vel * z * 0.5;",
         /* the pointer parts the field (about 200px out, up to 90px) and lifts the figures it passes */
-        "  vec2 dd = p - u_ptr.xy; float L = length(dd) + 0.001; float f = (1.0 - smoothstep(0.0, 200.0 * u_ptr.w, L)) * u_ptr.z * (1.0 - cpu);",
-        "  p += dd / L * 90.0 * u_ptr.w * f * f; a *= 1.0 + 0.9 * f;",
+        /* on the building it is only a nudge (a third of the reach and push), and only once the pointer has moved there */
+        "  float pR = 200.0 * mix(1.0, 0.34, finK), pS = 90.0 * mix(1.0, 0.33, finK);",
+        "  vec2 dd = p - u_ptr.xy; float L = length(dd) + 0.001; float f = (1.0 - smoothstep(0.0, pR * u_ptr.w, L)) * u_ptr.z * (1.0 - cpu) * mix(1.0, u_finPtr, finK);",
+        "  p += dd / L * pS * u_ptr.w * f * f; a *= 1.0 + mix(0.9, 0.35, finK) * f;",
+        /* no figure passes over the building's caption (the closing heading and the address), and a formed building
+           keeps its figures inside the stage, whatever pushed them */
+        "  a *= 1.0 - inBox(p, u_cap);",
+        "  if (finK > 0.0) { vec2 dz = min(p - u_finR.xy, u_finR.xy + u_finR.zw - p); a *= mix(1.0, smoothstep(-6.0, 2.0, min(dz.x, dz.y)), smoothstep(0.8, 1.0, finK)); }",
         "  float blur = smoothstep(0.2, 0.85, abs(z)) * bkf;",
         /* the lighter setting draws no blurred layer: those figures are left out, never drawn soft */
         "  a *= 1.0 - blur * (1.0 - u_blurOn); blur *= u_blurOn;",
@@ -9236,7 +9241,7 @@
       var ATTRS = ["a_seed", "a_glyph", "a_hero", "a_pa", "a_pb", "a_pc", "a_fin", "a_fx"];
       var UNIS = ["u_view", "u_time", "u_motion", "u_vel", "u_ptr", "u_heroR", "u_av", "u_heroW",
         "u_procR", "u_procW", "u_procT", "u_procFont", "u_totalV", "u_drum", "u_finR", "u_finW", "u_finFont", "u_baseFont", "u_shortW",
-        "u_tex", "u_dark", "u_dpr", "u_vh", "u_rip", "u_win", "u_sign", "u_heroFont", "u_blurOn", "u_cap"];
+        "u_tex", "u_dark", "u_dpr", "u_vh", "u_rip", "u_win", "u_sign", "u_heroFont", "u_blurOn", "u_cap", "u_finPtr"];
       var ARR_UNIS = { u_dark: 1, u_av: 1, u_rip: 1 };
 
       var lineProg = null, lineBuf = null, lineU = {}, figLocs = [];
@@ -10374,6 +10379,10 @@
           sm.vel += (Math.max(-60, Math.min(60, vps)) - sm.vel) * (1 - Math.exp(-dt * 10));
           var kp = 1 - Math.exp(-dt * 9);
           ptr[0] += (ptrT[0] - ptr[0]) * kp; ptr[1] += (ptrT[1] - ptr[1]) * kp; ptr[2] += (ptrT[2] - ptr[2]) * (1 - Math.exp(-dt * 4));
+          /* the building's nudge eases in only after a real move inside the stage, and lets go once the pointer is off it */
+          if (finPtrT > 0 && (!fr[3] || ptrT[0] < fr[0] || ptrT[0] > fr[0] + fr[2] || ptrT[1] < fr[1] || ptrT[1] > fr[1] + fr[3])) { finPtrT = 0; finMoved = 0; finLast = null; }
+          finPtr += (finPtrT - finPtr) * (1 - Math.exp(-dt * 3));
+          if (Math.abs(finPtrT - finPtr) < 0.003) finPtr = finPtrT;
           /* the drum turns, then winds home to its start angle before it unrolls */
           var wind = sstep(1.0, 1.4, sceneT(sm.procT));
           drumPhi += dt * 0.3 * (1 - wind);
@@ -10383,7 +10392,7 @@
           }
           drumPhi = ((drumPhi % TAU) + TAU) % TAU;
         } else {
-          sm.heroW = heroT; sm.procW = procT; sm.finW = finT; sm.procT = T; sm.vel = 0; ptr[2] = 0; drumPhi = 0;
+          sm.heroW = heroT; sm.procW = procT; sm.finW = finT; sm.procT = T; sm.vel = 0; ptr[2] = 0; drumPhi = 0; finPtr = 0;
         }
         lastY = y;
 
@@ -10459,6 +10468,7 @@
         gl.uniform1f(U.u_totalV, totalV);
         gl.uniform4f(U.u_drum, drum.cx, drum.R, drum.dth, drumPhi);
         gl.uniform4f(U.u_finR, fr[0], fr[1], fr[2], fr[3]);
+        gl.uniform1f(U.u_finPtr, motion ? finPtr : 0);
         gl.uniform1f(U.u_finW, fr[3] ? sm.finW : 0);
         gl.uniform1f(U.u_finFont, finFont);
         gl.uniform1f(U.u_baseFont, baseFont);
@@ -10665,13 +10675,14 @@
 
       /* ---- taps and touch ---- */
       var tapSkip = "a, button, input, label, summary, select, textarea";
-      if (finStage) {
-        finStage.addEventListener("wheel", function (e) {
-          if (finStage.classList.contains("is-interactive") && !e.ctrlKey && !e.metaKey && e.cancelable) e.preventDefault();
-        }, { passive: false });
-        finStage.addEventListener("mousedown", function (e) {
-          if (e.button === 1 && finStage.classList.contains("is-interactive")) e.preventDefault();
-        });
+      /* the building never holds the page: the wheel and a swipe always scroll. The figures only answer a pointer
+         that has actually moved inside the stage (finPtrT), never one the page has merely scrolled under */
+      var finMoved = 0, finLast = null, finPtr = 0, finPtrT = 0;
+      function finTrack(x, y) {
+        if (!finStage || !inRect(finStage, x, y)) { finMoved = 0; finLast = null; finPtrT = 0; return; }
+        if (finLast) finMoved += Math.abs(x - finLast[0]) + Math.abs(y - finLast[1]);
+        finLast = [x, y];
+        if (finMoved > 14) finPtrT = 1;
       }
       function inRect(el, x, y) {
         if (!el || el.hidden) return false;
@@ -10696,14 +10707,16 @@
         touching = true;
         touchScale = Math.min(1, Math.max(0.5, window.innerWidth / 1100));
         ptr[0] = ptrT[0] = t.clientX; ptr[1] = ptrT[1] = t.clientY; ptrT[2] = 1;
+        finMoved = 0; finLast = null; finPtrT = 0; finTrack(t.clientX, t.clientY);
         kick();
       }, { passive: true });
       window.addEventListener("touchmove", function (e) {
         var t = e.touches[0];
         if (!touching || !t) return;
         ptrT[0] = t.clientX; ptrT[1] = t.clientY;
+        finTrack(t.clientX, t.clientY);
       }, { passive: true });
-      function endTouch() { if (touching) { touching = false; ptrT[2] = 0; kick(); } }
+      function endTouch() { if (touching) { touching = false; ptrT[2] = 0; finPtrT = 0; finMoved = 0; finLast = null; kick(); } }
       function touchEnd(e) { if (!e.touches.length) endTouch(); }
       window.addEventListener("touchend", touchEnd, { passive: true });
       window.addEventListener("touchcancel", touchEnd, { passive: true });
@@ -10777,8 +10790,9 @@
           if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
           if (ptr[2] < 0.02) { ptr[0] = e.clientX; ptr[1] = e.clientY; }
           ptrT[0] = e.clientX; ptrT[1] = e.clientY; ptrT[2] = 1; touchScale = 1;
+          finTrack(e.clientX, e.clientY);
         }, { passive: true });
-        document.addEventListener("mouseout", function (e) { if (!e.relatedTarget) ptrT[2] = 0; });
+        document.addEventListener("mouseout", function (e) { if (!e.relatedTarget) { ptrT[2] = 0; finPtrT = 0; finMoved = 0; finLast = null; } });
       }
       /* a lost context shows the no-WebGL page at once (the photo, the steps as a list); a restored one brings the field back */
       canvas.addEventListener("webglcontextlost", function (e) {
