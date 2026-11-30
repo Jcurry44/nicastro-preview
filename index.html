@@ -7096,6 +7096,17 @@
       }
     }
 
+    @media screen and (max-width: 600px) and (max-height: 760px) {
+      /* short phones: the ledger card sits between that row and this one, so the control takes its own short line
+         under "The first consultation is free." and never lands on the card's stamp */
+      .hero .hero__copy > .hero__micro > .hero__motion:not([hidden]) {
+        position: static;
+        display: flex;
+        width: max-content;
+        margin: -2px 0 -6px auto;
+      }
+    }
+
     /* ---- display type: the comma after "Clarity," clears the "t" of "to" below it, and word spaces open up where the
        tight tracking had closed them (every width) ---- */
     .hero h1 {
@@ -7188,11 +7199,14 @@
       :root body .nav__phone small {
         letter-spacing: 0.01em;
       }
+    }
 
-      /* buttons and the small brand line */
+    /* buttons, the skip link and the tablet header's call number: 14px from 768px up (they were 13px) */
+    @media (min-width: 768px) {
       :root body .button,
       :root body .button > span,
-      :root body .skip-link {
+      :root body .skip-link,
+      :root body .nav__call .nav__call-num {
         font-size: 0.875rem;
       }
     }
