@@ -7027,6 +7027,90 @@
     @media print {
       .pstrip { display: none !important; }
     }
+
+    /* ---- 768px and up: reading sizes for an older audience on a desk or a tablet. The scale is the same; its small end
+       comes up: body paragraphs 17px, supporting text 15 to 16px, labels 14px (was 15.2 / 12.8 to 13.4 / 13px).
+       Phones keep their own sizes. The :root body prefix keeps these ahead of the scene and section rules above. ---- */
+    @media (min-width: 768px) {
+      :root {
+        --label: 0.875rem;
+      }
+
+      /* body paragraphs */
+      :root body .service-row__body p,
+      :root body .standard__aside p,
+      :root body .rating-rail > p,
+      :root body .contact__intro .contact__lead,
+      :root body .services__intro .section-lead,
+      :root body .prep__head p,
+      :root body .process .process__head p,
+      :root body .pin .process .process__head p,
+      :root body .service-note .service-note__text,
+      :root body .people .person__line {
+        font-size: 1.0625rem;
+      }
+
+      /* supporting text */
+      :root body .process .process-step p,
+      :root body .pin .process .process-step p,
+      :root body .pin .process .process-step p.process-step__gets,
+      :root body .process .process-step p.process-step__gets,
+      :root body .service-row__heading > span,
+      :root body .chips .chip span,
+      :root body .prep-list .prep-row__text,
+      :root body .hero__proof .proof a,
+      :root body .hero__proof .proof strong,
+      :root body .form-heading > span,
+      :root body .field .field__hint,
+      :root body .footer .footer__brand,
+      :root body .suite-finder__card p {
+        font-size: 0.9375rem;
+      }
+
+      :root body .contact-list a > span,
+      :root body .finale__caption address {
+        font-size: 1rem;
+      }
+
+      /* the header's phone block keeps to its two lines at the larger label size */
+      :root body .nav__phone,
+      :root body .nav__phone small {
+        white-space: nowrap;
+      }
+
+      :root body .nav__phone small {
+        letter-spacing: 0.03em;
+      }
+
+      /* the logotype's small line stays at its own size, on one line */
+      :root body .brand__type > span {
+        white-space: nowrap;
+      }
+    }
+
+    @media (min-width: 1081px) {
+      :root body .nav__links {
+        gap: clamp(1rem, 2.1vw, 2.4rem);
+      }
+    }
+
+    @media (min-width: 1081px) and (max-width: 1279px) {
+      :root body .nav__links {
+        gap: 0.8rem;
+      }
+
+      :root body .nav__links a,
+      :root body .nav__phone small {
+        letter-spacing: 0.01em;
+      }
+
+      /* buttons and the small brand line */
+      :root body .button,
+      :root body .button > span,
+      :root body .skip-link {
+        font-size: 0.875rem;
+      }
+    }
   </style>
 </head>
 <body>
