@@ -7722,7 +7722,7 @@
               <span data-live-label="Request a call">Preview sample receipt</span>
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8" /></svg>
             </button>
-            <p class="form-note"><span data-live-label="Formspree processes this request for Nicastro. Keep tax documents and Social Security numbers out of the form."></span> <a href="privacy/">How we handle your information</a></p>
+            <p class="form-note"><span data-live-label="Please keep tax documents and Social Security numbers out of this form. Your request reaches us through Formspree, a form-delivery service."></span> <a href="privacy/">How we handle your information</a></p>
           </div>
 
           <div class="cbt" role="status" tabindex="-1" data-cb-ticket hidden>
@@ -7845,6 +7845,9 @@
 
   <script>
     (function () {
+      /* the addresses where the call-back form is live (sends to the office). Anywhere else it is the local demo.
+         The launch domain is not decided yet, so both candidates are listed. */
+      var LIVE_HOSTS = ["nicastroaccounting.com", "www.nicastroaccounting.com", "nicacct.com", "www.nicacct.com"];
       var header = document.querySelector("[data-header]");
       var progress = document.querySelector(".scroll-progress");
       var menuButton = document.querySelector("[data-menu-toggle]");
@@ -8671,7 +8674,7 @@
 
       safe(function initCallbackForm() {
         var form = document.querySelector("[data-contact-form]");
-        var live = location.protocol === "https:" && ["nicastroaccounting.com", "www.nicastroaccounting.com"].indexOf(location.host) !== -1;
+        var live = location.protocol === "https:" && LIVE_HOSTS.indexOf(location.host) !== -1;
         if (!form || (live && (!window.fetch || !window.Promise))) return;
 
         form.noValidate = true;
@@ -8865,7 +8868,7 @@
             em.textContent = first + ".";
             title.appendChild(em);
           }
-          subtitle.textContent = "Formspree accepted your call-back request.";
+          subtitle.textContent = "Your request is on its way to the Nicastro office.";
         }
 
         function playTicket() {
