@@ -831,8 +831,19 @@
     }
 
     .ledger-live__row--diff .ledger-live__amt {
-      color: var(--signal);
+      color: var(--navy);
       font-weight: 500;
+    }
+
+    /* the difference is red only while the rows are counting it down (never in the finished or scriptless ledger) */
+    .ledger-live__row--diff.is-run:not(.is-zero) .ledger-live__amt {
+      color: var(--signal);
+    }
+
+    /* the third row's figure: the full ledger shows payroll alone; the phone ledger (three rows) folds the tax set-aside
+       into it so the rows still balance, with or without script */
+    .amt-compact {
+      display: none;
     }
 
     .ledger-live__row--diff.is-zero .ledger-live__amt {
@@ -3977,7 +3988,7 @@
       body:not(.print-checklist) .section-lead,
       body:not(.print-checklist) .prep__head p {
         margin: 0 0 6pt;
-        font-size: 10pt;
+        font-size: 11pt;
         line-height: 1.4;
       }
 
@@ -4011,7 +4022,7 @@
 
       body:not(.print-checklist) .service-row__body p {
         margin: 2pt 0 4pt;
-        font-size: 10pt;
+        font-size: 11pt;
         line-height: 1.4;
       }
 
@@ -4023,7 +4034,7 @@
       body:not(.print-checklist) .service-row__body li {
         padding: 1pt 0 1pt 8pt;
         border: 0;
-        font-size: 9pt;
+        font-size: 11pt;
       }
 
       body:not(.print-checklist) .service-row__body li::before {
@@ -4046,7 +4057,7 @@
       body:not(.print-checklist) .prep-static li {
         min-height: 0;
         padding: 3pt 0;
-        font-size: 10pt;
+        font-size: 11pt;
         break-inside: avoid;
       }
 
@@ -4112,7 +4123,7 @@
       }
 
       body:not(.print-checklist) .standard-note p {
-        font-size: 9.5pt;
+        font-size: 11pt;
       }
 
       body:not(.print-checklist) .people {
@@ -5200,11 +5211,16 @@
         aspect-ratio: auto;
       }
 
+      .hero .amt-full,
       .hero .ledger-art::before,
       .hero .ledger-art__meta,
       .hero .ledger-live__row > span:first-child,
       .hero .ledger-live__row:nth-child(4) {
         display: none;
+      }
+
+      .hero .amt-compact {
+        display: inline;
       }
 
       .hero .ledger-art::after {
@@ -5860,6 +5876,298 @@
         align-items: center;
       }
     }
+
+    /* ============ fix wave 4: kept last on purpose, so these win over the phone pass and the touch rule above ============ */
+
+    /* form controls and checklist toggles: 44px or taller at every width; drop-downs draw the same in every engine
+       (Safari's own menulist is white, which hid the paper-coloured text) */
+    .field input,
+    .field select {
+      min-height: 46px;
+    }
+
+    .field select {
+      -webkit-appearance: none;
+      appearance: none;
+      background-color: transparent;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23ff7589' stroke-width='1.6'/%3E%3C/svg%3E");
+      background-position: right 0.15rem center;
+      background-repeat: no-repeat;
+      background-size: 12px 8px;
+      color: var(--paper);
+      -webkit-text-fill-color: var(--paper);
+      opacity: 1;
+    }
+
+    .field select option {
+      color: #14232b;
+      -webkit-text-fill-color: #14232b;
+      background-color: #fff;
+    }
+
+    .ptoggle span {
+      min-height: 46px;
+    }
+
+    /* footer links and Pause motion read at 16px */
+    .footer__links a,
+    .footer__motion {
+      font-size: 1rem;
+    }
+
+    /* the dock fades while a form field is in use on a touch screen (set by script), and returns when it is not */
+    .mobile-contact {
+      transition: opacity 200ms ease, visibility 200ms ease;
+    }
+
+    html.form-typing .mobile-contact {
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* desktop page end: the footer links sit two by two and the building a touch smaller, so at the very bottom of the
+       page the tower and its WURLITZER sign stand clear of the header */
+    @media (min-width: 601px) {
+      .footer__links {
+        grid-template-columns: auto auto;
+        column-gap: 1.8rem;
+      }
+
+      .finale__stage {
+        width: min(100%, calc(52vh * 2.6));
+      }
+
+      .contact {
+        padding-bottom: 2rem;
+      }
+
+      .footer__inner {
+        padding-top: 1.6rem;
+      }
+    }
+
+    @media (max-width: 1080px) {
+      .nav__portal {
+        font-size: 1rem;
+        letter-spacing: 0.04em;
+      }
+
+      /* without script the menu button cannot open anything: the header shows its links instead, and scrolls away */
+      html:not(.js) .site-header {
+        position: relative;
+      }
+
+      html:not(.js) .menu-toggle {
+        display: none;
+      }
+
+      html:not(.js) .nav > .nav__links {
+        position: static;
+        grid-column: 1 / -1;
+        grid-row: 2;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 1.2rem;
+        max-height: none;
+        overflow: visible;
+        transform: none;
+        visibility: visible;
+        border: 0;
+        background: none;
+        box-shadow: none;
+        opacity: 1;
+        pointer-events: auto;
+        padding-bottom: 0.4rem;
+      }
+
+      html:not(.js) .nav__links a {
+        width: auto;
+        min-height: 44px;
+        border-top: 0;
+        padding: 0;
+      }
+
+      /* the pinned scene on phones and tablets: the pinned block is as tall as its content (script measures it into
+         --pin-h), so the next section follows the last step directly instead of after an empty band */
+      .pin .process {
+        height: calc(var(--pin-h, calc(var(--pin-off, 0px) + 100svh)) + 3 * 32svh);
+      }
+
+      .pin .process .process__pin {
+        height: auto;
+      }
+
+      html:not(.js) .nav__links .nav__menu-cb,
+      html:not(.js) .nav__links .nav__menu-call {
+        display: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      /* the three facts under the hero: each label sits on its own line above its value, never touching it */
+      .proof__label {
+        margin: 0 0 0.2rem;
+      }
+
+      .proof a {
+        align-items: flex-start;
+        padding-top: 0.2rem;
+      }
+
+      .proof strong {
+        padding-top: 0.2rem;
+        padding-bottom: 0.4rem;
+      }
+
+      /* the hero ledger's stamp lands on the card's lower edge under the zero, clear of the total and its label */
+      .hero .ledger-art .ledger-stamp {
+        top: calc(100% + 5px);
+        right: 0.5rem;
+        bottom: auto;
+        left: auto;
+      }
+
+      .hero .ledger-art {
+        margin-bottom: 1.9rem;
+      }
+
+      /* the process scene's stamp sits under the zero rather than over it */
+      .pstage__total .pstage__stamp {
+        position: relative;
+        top: auto;
+        right: auto;
+        bottom: auto;
+        margin-top: 1.85rem;
+      }
+
+      .pin .standard {
+        padding-bottom: 0.5rem;
+      }
+
+      .pin .process {
+        height: calc(var(--pin-h, calc(var(--pin-off, 0px) + 100svh)) + 3 * 24svh);
+      }
+
+      .pin .process .process__pin {
+        padding-bottom: 2rem;
+      }
+
+      /* short phone screens: a slightly shorter stage keeps the step text clear of the call bar while the scene holds */
+      @media (max-height: 700px) {
+        .js.pin .process .process__stage {
+          height: calc(43svh - var(--header-height));
+          min-height: 200px;
+        }
+      }
+
+      /* shorter page: the review quote at reading size, the footer without the contact facts the Contact section
+         already lists just above it */
+      .review-feature blockquote {
+        font-size: clamp(1.75rem, 8vw, 2.2rem);
+        line-height: 1.12;
+      }
+
+      .review-feature::before {
+        font-size: 5.5rem;
+      }
+
+      .footer__contact {
+        display: none;
+      }
+
+      .section,
+      .prep {
+        padding: 2rem 0;
+      }
+
+      .standard-note {
+        padding: 0.65rem 0 0.7rem;
+      }
+
+      .reviews__layout {
+        gap: 1rem;
+      }
+
+      .review-feature {
+        padding-bottom: 1rem;
+      }
+
+      .footer__inner {
+        gap: 0.5rem;
+        padding-top: 1.4rem;
+      }
+
+      /* the facts under the hero: label and value share a row (the value wraps under itself, never into the label) */
+      .hero__proof {
+        gap: 0;
+        padding: 0.5rem 0;
+      }
+
+      .hero__proof .proof {
+        display: grid;
+        grid-template-columns: 6.6rem minmax(0, 1fr);
+        align-items: start;
+        column-gap: 0.6rem;
+      }
+
+      .hero__proof .proof__label {
+        margin: 0;
+        padding-top: 0.75rem;
+        white-space: normal;
+      }
+
+      .hero__proof .proof a {
+        align-items: center;
+        padding-top: 0;
+      }
+
+      .hero__proof .proof strong {
+        padding: 0.6rem 0 0.5rem;
+      }
+
+      /* Contact: the office address is the building's caption just below, so the list keeps phone, email and portal;
+         the family-firm line is the hero's first sentence */
+      .contact-list address,
+      .people__note {
+        display: none;
+      }
+
+      .contact-list a:last-of-type {
+        grid-column: 1 / -1;
+      }
+
+      /* the two drop-downs share a row down to 371px */
+      .field--sel {
+        grid-column: auto;
+      }
+
+      @media (max-width: 370px) {
+        .field--sel {
+          grid-column: 1 / -1;
+        }
+      }
+
+      /* short phone screens: the call buttons come before the ledger card, which then starts just below them */
+      @media (max-height: 760px) {
+        .hero__copy > .hero__lead { order: 3; }
+        .hero__copy > .hero__actions { order: 4; }
+        .hero .ledger-art { order: 5; }
+        .hero__copy > .hero__micro { order: 6; }
+
+        .hero__copy > .hero__lead {
+          margin-top: 1rem;
+        }
+
+        .hero__actions {
+          margin-top: 1.1rem;
+        }
+
+        .hero .ledger-art {
+          margin-top: 1.5rem;
+        }
+      }
+    }
   </style>
 </head>
 <body>
@@ -5965,7 +6273,7 @@
               <div class="ledger-live__row">
                 <span>03 / CR</span>
                 <strong>Payroll &amp; benefits</strong>
-                <span class="ledger-live__amt" data-amt="310625" data-amt-compact="454750">3,106.25</span>
+                <span class="ledger-live__amt" data-amt="310625" data-amt-compact="454750"><span class="amt-full">3,106.25</span><span class="amt-compact">4,547.50</span></span>
               </div>
               <div class="ledger-live__row">
                 <span>04 / CR</span>
@@ -6042,7 +6350,7 @@
             </summary>
             <div class="service-row__body">
               <div>
-                <p>Reliable monthly support to keep transactions categorized, accounts reconciled, payroll coordinated, and reports ready for real decisions.</p>
+                <p>Each month we sort your transactions, reconcile your accounts, coordinate payroll and give you reports you can make decisions with.</p>
                 <ul>
                   <li>Monthly categorization</li>
                   <li>Account reconciliation</li>
@@ -6063,7 +6371,7 @@
             </summary>
             <div class="service-row__body">
               <div>
-                <p>Financial review and practical guidance for cash flow, budgeting, tax strategy, and the day-to-day questions that come with running a business.</p>
+                <p>We go over your numbers with you and help with cash flow, budgeting, tax strategy and the everyday questions that come with running a business.</p>
                 <ul>
                   <li>Financial review meetings</li>
                   <li>Cash flow + budgeting</li>
@@ -6114,12 +6422,12 @@
           <article class="standard-note">
             <span>01 / INTAKE</span>
             <h3>Start with the paperwork.</h3>
-            <p>Know which documents, systems, and deadlines matter before the work begins.</p>
+            <p>Before the work begins, we tell you which documents, systems and deadlines matter.</p>
           </article>
           <article class="standard-note">
             <span>02 / COMMUNICATION</span>
             <h3>You'll hear back.</h3>
-            <p>Questions, updates, and next steps stay direct so accounting does not become another full-time job.</p>
+            <p>We answer your questions and tell you what comes next, so your accounting does not become a second job.</p>
           </article>
           <article class="standard-note">
             <span>03 / REPORTING</span>
@@ -6132,7 +6440,7 @@
           <div class="process__pin">
           <div class="process__head">
             <h3 id="process-title">From scattered to <em>settled.</em></h3>
-            <p>A simple four-part path keeps documents, deadlines, questions, and follow-through from drifting apart.</p>
+            <p>Four steps keep your documents, deadlines and questions together from start to finish.</p>
           </div>
           <div class="process__stage" data-process-stage aria-hidden="true">
             <div class="pstage__rules"></div>
@@ -6152,17 +6460,17 @@
             <article class="process-step" data-n="02">
               <span>02 / COLLECT</span>
               <h4>Bring it together.</h4>
-              <p>Gather documents, records, access details, and open questions in one place.</p>
+              <p>We gather your documents, records, access details and open questions in one place.</p>
             </article>
             <article class="process-step" data-n="03">
               <span>03 / PREPARE</span>
               <h4>Do the work carefully.</h4>
-              <p>Complete filings, reconciliations, payroll support, reports, or planning.</p>
+              <p>We complete your filings, reconciliations, payroll support, reports or planning.</p>
             </article>
             <article class="process-step" data-n="04">
               <span>04 / ADVISE</span>
               <h4>Know what comes next.</h4>
-              <p>Review the result, identify next steps, and stay supported through the year.</p>
+              <p>We go over the result with you, agree on next steps and stay on hand through the year.</p>
             </article>
           </div>
           </div>
@@ -6175,6 +6483,8 @@
             if (!p || !d.classList.contains("pin") || !window.matchMedia("(max-width: 1080px)").matches) return;
             var s = p.querySelector("[data-process-stage]"), h = document.querySelector("[data-header]");
             p.style.setProperty("--pin-off", Math.max(0, s.offsetTop - (h ? h.offsetHeight : 70) - 8) + "px");
+            var pin = p.querySelector(".process__pin");
+            if (pin) p.style.setProperty("--pin-h", pin.offsetHeight + "px");
           })();
         </script>
       </div>
@@ -6227,7 +6537,7 @@
             <h2 id="prep-title">Bring <em>what you have.</em></h2>
           </div>
           <div>
-            <p>It does not need to be perfect. The first useful step is getting the right documents, questions, and deadlines on the table.</p>
+            <p>It does not need to be perfect. Start by putting the documents, questions and deadlines you have on the table.</p>
             <a class="text-link" href="https://nicastro.taxdome.com/" target="_blank" rel="noreferrer">Already a client? Send files via the secure portal<span class="sr-only"> (opens in a new tab)</span></a>
           </div>
         </div>
@@ -6284,7 +6594,7 @@
         <div class="contact__intro" data-reveal>
           <p class="section-index">05 / Start here</p>
           <h2 id="contact-title">Let's get you <em>squared away.</em></h2>
-          <p class="contact__lead">Tell us what is in front of you. We will help you find the right next step for taxes, books, payroll, or advisory support.</p>
+          <p class="contact__lead">Tell us what is in front of you, and we will help you find the next step for your taxes, books, payroll or planning.</p>
         </div>
 
         <form class="contact-form" id="callback" action="https://formspree.io/f/mrpzbeny" method="POST" aria-labelledby="form-title" data-contact-form data-reveal>
@@ -6773,7 +7083,7 @@
         function start() {
           if (started) return;
           started = true;
-          diffRow.classList.add("is-on");
+          diffRow.classList.add("is-on", "is-run");
           setTimeout(function () { runRow(0); }, 420);
         }
 
@@ -7579,6 +7889,24 @@
         });
       });
 
+      // the call dock steps aside while someone types in the call-back form on a touch screen (keyboard up), and returns after
+      safe(function initDockWhileTyping() {
+        var form = document.querySelector("[data-contact-form]");
+        var coarse = window.matchMedia("(pointer: coarse)");
+        if (!form) return;
+        var offT = 0;
+        function isField(el) { return el && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) && !/^(checkbox|radio|submit|button|hidden)$/.test(el.type); }
+        form.addEventListener("focusin", function (e) {
+          if (!coarse.matches || !isField(e.target)) return;
+          clearTimeout(offT);
+          docEl.classList.add("form-typing");
+        });
+        form.addEventListener("focusout", function () {
+          clearTimeout(offT);
+          offT = setTimeout(function () { if (!isField(document.activeElement) || !form.contains(document.activeElement)) docEl.classList.remove("form-typing"); }, 120);
+        });
+      });
+
       document.querySelector("[data-year]").textContent = String(new Date().getFullYear());
       var fyEl = document.querySelector("[data-fy]");
       if (fyEl) fyEl.textContent = String(new Date().getFullYear());
@@ -7644,6 +7972,7 @@
       var steps = procRail ? Array.prototype.slice.call(procRail.querySelectorAll(".process-step")) : [];
       var stamp = document.querySelector("[data-pstage-stamp]");
       var finStage = document.querySelector("[data-finale-stage]");
+      var finCap = document.querySelector(".finale__caption");
       var darkEls = Array.prototype.slice.call(document.querySelectorAll(".on-dark"));
 
       /* hero type, measured as ranges (inked extent); headline lines slide up on load, so their y comes from the line box */
@@ -7695,6 +8024,9 @@
         var po = pinOff + "px";
         if (proc && proc.style.getPropertyValue("--pin-off") !== po) proc.style.setProperty("--pin-off", po);
         pinH = pinEl ? pinEl.offsetHeight : 0;
+        /* phones and tablets: the scroll room is the pinned block's own height plus the scene's travel */
+        var ph = pinned && !deskPin ? pinH + "px" : "";
+        if (proc && proc.style.getPropertyValue("--pin-h") !== ph) { if (ph) proc.style.setProperty("--pin-h", ph); else proc.style.removeProperty("--pin-h"); }
       }
 
       /* desktop pin: each step's title becomes a real button that plays the scene to that step (the heading stays a heading) */
@@ -7812,7 +8144,7 @@
         "uniform vec2 u_view; uniform float u_time; uniform float u_motion; uniform float u_vel;",
         "uniform vec4 u_ptr; uniform vec4 u_heroR; uniform vec4 u_av[10]; uniform float u_heroW;",
         "uniform vec4 u_procR; uniform float u_procW; uniform float u_procT; uniform float u_procFont; uniform float u_totalV; uniform vec4 u_drum;",
-        "uniform vec4 u_finR; uniform float u_finW; uniform float u_finFont; uniform float u_baseFont; uniform float u_shortW; uniform float u_blurOn;",
+        "uniform vec4 u_finR; uniform float u_finW; uniform float u_finFont; uniform float u_baseFont; uniform float u_shortW; uniform float u_blurOn; uniform vec4 u_cap;",
         "varying vec2 v_uv; varying float v_a; varying float v_blur; varying float v_acc; varying float v_gain; varying float v_glow;",
         "float eio(float t) { return t < 0.5 ? 4.0 * t * t * t : 1.0 - pow(-2.0 * t + 2.0, 3.0) * 0.5; }",
         "float stag(float w, float r, float sp) { return clamp(w * (1.0 + sp) - r * sp, 0.0, 1.0); }",
@@ -7893,6 +8225,8 @@
         "  if (a_fx.z > 2.5) { p = a_dyn.xy; a = a_dyn.z; font = max(a_dyn.w, 1.0); z = 0.0; scl = 1.0; noBox = 1.0; scene = 1.0; }",
         "  a *= 1.0 - 0.9 * max(max(u_procW, u_finW), u_heroW) * (1.0 - scene);",
         "  for (int i = 0; i < 10; i++) a *= 1.0 - inBox(p, u_av[i]) * (1.0 - noBox);",
+        /* no figure passes behind the building's caption (the closing heading and the address) */
+        "  a *= 1.0 - inBox(p, u_cap);",
         /* process figures never leave their stage: soft clamp at all times, entry and exit included */
         "  if (a_pa.w > 0.5 && u_procW > 0.001) { vec2 dq = min(p - u_procR.xy, u_procR.xy + u_procR.zw - p); a *= smoothstep(0.0, 16.0, min(dq.x, dq.y)); }",
         /* shockwaves: an expanding ring pushes figures outward and brightens them as it passes */
@@ -7950,7 +8284,7 @@
       var ATTRS = ["a_seed", "a_glyph", "a_hero", "a_pa", "a_pb", "a_pc", "a_fin", "a_fx"];
       var UNIS = ["u_view", "u_time", "u_motion", "u_vel", "u_ptr", "u_heroR", "u_av", "u_heroW",
         "u_procR", "u_procW", "u_procT", "u_procFont", "u_totalV", "u_drum", "u_finR", "u_finW", "u_finFont", "u_baseFont", "u_shortW",
-        "u_tex", "u_dark", "u_dpr", "u_vh", "u_rip", "u_win", "u_sign", "u_heroFont", "u_blurOn"];
+        "u_tex", "u_dark", "u_dpr", "u_vh", "u_rip", "u_win", "u_sign", "u_heroFont", "u_blurOn", "u_cap"];
       var ARR_UNIS = { u_dark: 1, u_av: 1, u_rip: 1 };
 
       var lineProg = null, lineBuf = null, lineU = {}, figLocs = [];
@@ -8879,6 +9213,9 @@
             var payH = procTotal ? procTotal.offsetHeight : 160;
             var rowsTop = Math.round(Hs * 0.05), totalTop = Math.round(Hs - payH - (ph ? 6 : 14));
             var rows = Math.max(3, Math.floor((totalTop - rowsTop - 4) / rowH));
+            /* a tall stage holds more rows than there are figures to fill them: fewer rows, set down just above the total */
+            var maxRows = Math.max(3, Math.floor(procIdx.length / K) - 1);
+            if (rows > maxRows) { rows = maxRows; rowsTop = Math.max(rowsTop, totalTop - 4 - rows * rowH - Math.round(rowH * 0.6)); }
             var ledL = cx - 1.5 * colSp - tokW / 2 - 14, ledW = 3 * colSp + tokW + 28;
             for (var m = procIdx.length - 1; m > 0; m--) { var j = Math.floor(R() * (m + 1)), tmp = procIdx[m]; procIdx[m] = procIdx[j]; procIdx[j] = tmp; }
             /* drum cells: K around, one ring per ledger row; the four front slots become the ledger columns */
@@ -9163,6 +9500,8 @@
         gl.uniform1f(U.u_heroFont, H.font);
         gl.uniform2f(U.u_sign, signFont, charW);
         gl.uniform1f(U.u_blurOn, qLevel >= 1 ? 0 : 1);
+        var cr = sm.finW > 0.001 && finCap ? rect(finCap) : OFF;
+        gl.uniform4f(U.u_cap, cr[0] - 10, cr[1] - 10, cr[2] + 20, cr[3] + 20);
         /* windows: the clock starts once the building has assembled and resets when it is scrolled away */
         if (!motion) winT = 99;
         else if (sm.finW > 0.93) winT = winT < 0 ? 0 : winT + dt;
