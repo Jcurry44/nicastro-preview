@@ -5057,6 +5057,29 @@
     }
     .finale:has(.suite-finder[open]) .suite-highlight { display: block; }
     .finale:has(.suite-finder[open]) .finale__photo { object-position: 50% 50.5%; }
+    /* Wider screens: the building is sized from the room left under the header once the page has scrolled to its end
+       (--fin-room, measured by script), so the tower and its sign are never under the header; the finder card opens
+       upward over the right wing instead of lengthening the page, so opening it never moves the building. */
+    @media (min-width: 601px) {
+      .js .finale__stage { width: min(100%, calc(56vh * 2.6), calc(var(--fin-room, 100vh) * 2.6)); }
+    }
+    @media (min-width: 801px) {
+      .suite-finder { position: relative; }
+      .suite-finder__card {
+        position: absolute;
+        right: 0;
+        bottom: calc(100% + .75rem);
+        z-index: 3;
+        width: min(23rem, 34vw);
+        margin: 0;
+        padding: 1rem 1.1rem 1.15rem 1.1rem;
+        background: var(--navy);
+        border: 1px solid var(--rule-dark);
+        border-left: 2px solid var(--signal-soft);
+        box-shadow: 0 18px 40px rgba(7, 27, 38, .45);
+      }
+      .suite-finder__card h4 { margin-top: .7rem; }
+    }
     @media (max-width: 800px) {
       .finale__visit { grid-template-columns: auto 1fr; gap: .6rem 0; }
       .finale__visit .finale__caption { grid-column: 1 / -1; }
@@ -8745,12 +8768,22 @@
         var finder = finale.querySelector(".suite-finder");
         var stage = finale.querySelector("[data-finale-stage]");
         var summary = finder.querySelector("summary");
-        var openedByVisitor = false;
-        summary.addEventListener("click", function () { openedByVisitor = !finder.open; });
+        var openedByVisitor = false, keepTop = null;
+        summary.addEventListener("click", function () {
+          openedByVisitor = !finder.open;
+          keepTop = stage.getBoundingClientRect().top;
+        });
         finder.addEventListener("toggle", function () {
+          /* opening or closing the card never carries the building away: the page is held where the visitor had it */
+          var held = keepTop;
+          keepTop = null;
+          if (held !== null) requestAnimationFrame(function () {
+            var moved = stage.getBoundingClientRect().top - held;
+            if (Math.abs(moved) > 1) window.scrollTo(0, window.scrollY + moved);
+          });
           if (!openedByVisitor || !finder.open) return;
           openedByVisitor = false;
-          requestAnimationFrame(function () {
+          requestAnimationFrame(function () { requestAnimationFrame(function () {
             var header = document.querySelector("header").getBoundingClientRect();
             var art = stage.getBoundingClientRect();
             if (art.height && (art.bottom < header.bottom + 75 ||
@@ -8759,7 +8792,7 @@
                 document.documentElement.classList.contains("motion-off");
               finale.scrollIntoView({ block: "start", behavior: still ? "instant" : "smooth" });
             }
-          });
+          }); });
         });
         function openFromLink() {
           finder.open = true;
@@ -8772,6 +8805,22 @@
         }
         followHash();
         window.addEventListener("hashchange", followHash);
+
+        /* size the building from the room left under the header when the page is scrolled to its end */
+        var headerEl = document.querySelector("[data-header]") || document.querySelector("header");
+        var fitT = 0;
+        function fitStage() {
+          if (window.innerWidth <= 600) { stage.style.removeProperty("--fin-room"); return; }
+          var card = finder.open && window.innerWidth <= 800 ? finder.querySelector(".suite-finder__card") : null;
+          var below = document.documentElement.scrollHeight - (stage.getBoundingClientRect().bottom + window.scrollY) -
+            (card ? card.offsetHeight + 13 : 0);
+          var room = Math.max(240, Math.floor(window.innerHeight - headerEl.offsetHeight - below - 16));
+          if (stage.style.getPropertyValue("--fin-room") !== room + "px") stage.style.setProperty("--fin-room", room + "px");
+        }
+        fitStage();
+        window.addEventListener("load", fitStage);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitStage);
+        window.addEventListener("resize", function () { clearTimeout(fitT); fitT = setTimeout(fitStage, 120); });
       });
 
       safe(function initOfficePhotos() {
