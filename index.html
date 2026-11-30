@@ -4875,6 +4875,14 @@
       display: none;
     }
 
+    /* A finger can stir the figures while the browser still handles pinch zoom. */
+    .finale__stage.is-interactive {
+      touch-action: pinch-zoom;
+      user-select: none;
+    }
+
+    .finale__stage.is-interactive .finale__photo { pointer-events: none; }
+
     .finale__photo {
       position: absolute;
       inset: 0;
@@ -8991,6 +8999,7 @@
       /* the html.pin class (set in the head before first paint) lays the scene out; this keeps it in step with the screen */
       function applyMode() {
         reduced = reducedMq.matches || motionOff();
+        syncFinaleInput();
         var ok = !reduced && !lost && !dead && canClip && !!proc && !!procStage;
         var want = ok && (pinMq.matches || pinMMq.matches);
         var wantDesk = want && pinMq.matches;
@@ -9475,6 +9484,14 @@
 
       /* the finale's targets for the current stage: from the cache when the size is unchanged, else sampled in slices */
       var finCache = null, finGen = 0, finBusy = "";
+      function syncFinaleInput() {
+        if (finStage) finStage.classList.toggle("is-interactive",
+          !!finReady && !reduced && !dead && !lost && !finStage.classList.contains("is-photo"));
+      }
+      function setFinaleReady(value) {
+        finReady = value;
+        syncFinaleInput();
+      }
       function finKey() {
         if (!finStage || finStage.hidden) return "";
         var r = finStage.getBoundingClientRect();
@@ -9488,7 +9505,7 @@
           else { data[of] = data[of + 1] = data[of + 2] = data[of + 3] = 0; data[of + 4] = data[of + 5] = -1; }
         }
         finFont = fc.font; signFont = fc.signFont;
-        finReady = true;
+        setFinaleReady(true);
       }
       function finaleChain() {
         if (!ready || lost || dead || !imgReady || !finNear || tainted) return;
@@ -9504,7 +9521,7 @@
         finBusy = key;
         run([job.step], function () { return gen === finGen && !lost && !dead; }, function () {
           finBusy = "";
-          if (tainted) { finStage.classList.add("is-photo"); return; }
+          if (tainted) { showFinPhoto(); return; }
           if (!job.result || !job.result.cells.length || finKey() !== key) return;
           finCache = { key: key, cells: job.result.cells, font: job.result.font, signFont: job.result.signFont };
           applyFinale(instData, finCache);
@@ -10231,7 +10248,7 @@
             sparks.length = 0;
             if (S.drum) { drum = S.drum; totalV = S.totalV; }
             if (S.css) S.css.forEach(function (kv) { if (procStage.style.getPropertyValue(kv[0]) !== kv[1]) procStage.style.setProperty(kv[0], kv[1]); });
-            finReady = false;
+            setFinaleReady(false);
             var fk = finKey();
             if (fk && finCache && finCache.key === fk) applyFinale(instData, finCache);
             uploadInst();
@@ -10494,7 +10511,11 @@
          Once the building should stand, a strip across its middle is read back; no figures there means no building. If
          the stage sits on screen for three seconds and the building never got ready, the photo shows too. */
       var finChecked = false, finWaitT = 0, finPix = null;
-      function showFinPhoto() { if (finStage) finStage.classList.add("is-photo"); finChecked = true; }
+      function showFinPhoto() {
+        if (finStage) finStage.classList.add("is-photo");
+        syncFinaleInput();
+        finChecked = true;
+      }
       function finSafety(fr, vh, vw, now) {
         if (finChecked || !finStage || finStage.hidden || finStage.classList.contains("is-photo")) return;
         if (!fr[3]) {
@@ -10644,6 +10665,14 @@
 
       /* ---- taps and touch ---- */
       var tapSkip = "a, button, input, label, summary, select, textarea";
+      if (finStage) {
+        finStage.addEventListener("wheel", function (e) {
+          if (finStage.classList.contains("is-interactive") && !e.ctrlKey && !e.metaKey && e.cancelable) e.preventDefault();
+        }, { passive: false });
+        finStage.addEventListener("mousedown", function (e) {
+          if (e.button === 1 && finStage.classList.contains("is-interactive")) e.preventDefault();
+        });
+      }
       function inRect(el, x, y) {
         if (!el || el.hidden) return false;
         var r = el.getBoundingClientRect();
@@ -10656,10 +10685,14 @@
         if (inRect(hero, x, y) || (procOn() && inRect(procStage, x, y)) || inRect(finStage, x, y)) addRipple(x, y);
       }, { passive: true });
       var touching = false, touchScale = 1;
-      function touchStage(x, y) { return (procOn() && inRect(procStage, x, y)) || inRect(finStage, x, y); }
+      function touchStage(touch) {
+        return (finStage && finStage.classList.contains("is-interactive") && finStage.contains(touch.target)) ||
+          (procOn() && inRect(procStage, touch.clientX, touch.clientY));
+      }
       window.addEventListener("touchstart", function (e) {
         var t = e.touches[0];
-        if (!ready || reduced || !t || e.touches.length > 1 || !touchStage(t.clientX, t.clientY)) return;
+        if (e.touches.length > 1) { endTouch(); return; }
+        if (!ready || reduced || !t || !touchStage(t)) return;
         touching = true;
         touchScale = Math.min(1, Math.max(0.5, window.innerWidth / 1100));
         ptr[0] = ptrT[0] = t.clientX; ptr[1] = ptrT[1] = t.clientY; ptrT[2] = 1;
@@ -10670,7 +10703,8 @@
         if (!touching || !t) return;
         ptrT[0] = t.clientX; ptrT[1] = t.clientY;
       }, { passive: true });
-      function touchEnd(e) { if (touching && (!e.touches || !e.touches.length)) { touching = false; ptrT[2] = 0; kick(); } }
+      function endTouch() { if (touching) { touching = false; ptrT[2] = 0; kick(); } }
+      function touchEnd(e) { if (!e.touches.length) endTouch(); }
       window.addEventListener("touchend", touchEnd, { passive: true });
       window.addEventListener("touchcancel", touchEnd, { passive: true });
 
@@ -10767,7 +10801,7 @@
         try { setupCompile(); setupBuffers(); setupTex(); } catch (err) { disable(); return; }
         root.classList.remove("no-field");
         root.classList.add("field-on");
-        finReady = false;
+        setFinaleReady(false);
         applyMode();
         layoutChain();
       }, false);
