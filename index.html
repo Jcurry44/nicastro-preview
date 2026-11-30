@@ -7098,7 +7098,7 @@
               <span>Send &middot; the office calls you</span>
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8" /></svg>
             </button>
-            <p class="form-note">Your request goes to the office inbox through Formspree, a secure form service, and is never sold or shared. Please do not include Social Security numbers, tax documents or other private details here. We will set up a safe way to send those. <a href="privacy/">How we handle your information</a></p>
+            <p class="form-note"><span data-live-only>Your request goes to the office inbox through Formspree, a secure form service, and is never sold or shared.</span><span data-preview-only hidden>When the site launches, requests will go to the office inbox through Formspree, a secure form service, and will never be sold or shared. For now, test requests go to the person building the site.</span> Please do not include Social Security numbers, tax documents or other private details here. We will set up a safe way to send those. <a href="privacy/">How we handle your information</a></p>
           </div>
 
           <div class="cbt" role="status" tabindex="-1" data-cb-ticket hidden>
@@ -7130,7 +7130,7 @@
                 </strong>
               </div>
               <span class="cbt__rule" data-cbt-rule></span>
-              <div class="ledger-stamp" data-cbt-stamp>Logged &#10003;<small>The office calls you</small></div>
+              <div class="ledger-stamp" data-cbt-stamp>Logged &#10003;<small><span data-live-only>The office calls you</span><span data-preview-only hidden>Preview test only</span></small></div>
             </div>
             <p class="cbt__talk">Rather talk now? <a href="tel:+17162644438">(716) 264-4438</a></p>
             <div class="cbt__actions">
@@ -7937,7 +7937,11 @@
       // preview builds: the call-back form is still being tested and does not reach the office yet
       safe(function initPreviewNote() {
         var note = document.querySelector("[data-preview-note]");
-        if (note) note.hidden = /(^|\.)nicastroaccounting\.com$/i.test(location.hostname);
+        var live = /(^|\.)nicastroaccounting\.com$/i.test(location.hostname);
+        if (note) note.hidden = live;
+        // wording that is only true once the form reaches the office swaps with its preview version
+        document.querySelectorAll("[data-live-only]").forEach(function (el) { el.hidden = !live; });
+        document.querySelectorAll("[data-preview-only]").forEach(function (el) { el.hidden = live; });
       });
 
       // buttons lean a little toward a mouse pointer
@@ -8146,7 +8150,9 @@
             em.textContent = first + ".";
             title.appendChild(em);
           }
-          subtitle.textContent = "Your request is on the office\u2019s desk.";
+          subtitle.textContent = /(^|\.)nicastroaccounting\.com$/i.test(location.hostname)
+            ? "Your request is on the office\u2019s desk."
+            : "This is a preview test. The office has not received it.";
         }
 
         function playTicket() {

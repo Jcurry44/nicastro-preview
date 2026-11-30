@@ -8,7 +8,7 @@
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#071b26" />
   <link rel="icon" href="../assets/favicon.png" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-IQU9qSIidtHPRIOAYVi1bFCSPxRtn7wUqmLSsNUeJao='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-IQU9qSIidtHPRIOAYVi1bFCSPxRtn7wUqmLSsNUeJao=' 'sha256-oVcmQvi1tWRVkXnmvKTZ+tIaCQxLANxbzqgwNuqfgnQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'self'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <style>
     @font-face { font-family: "Instrument Serif"; font-style: normal; font-weight: 400; font-display: swap; src: url("../assets/fonts/instrument-serif.woff2") format("woff2"); }
@@ -76,7 +76,9 @@
     <p>If you ask us to call you, the form sends us your name and phone number. You can also add your email address, whether the request is for you or a business, the best time to call, what you need help with, and a short note. If you ticked items on the "Bring what you have" checklist, the form says so and includes those items.</p>
 
     <h2>Who sees it</h2>
-    <p>Your request goes to our office inbox, where our staff read it so we can call you back. We never sell or share it.</p>
+    <p id="who-live">Your request goes to our office inbox, where our staff read it so we can call you back. We never sell or share it.</p>
+    <p id="who-preview" hidden>When the site launches, your request will go to our office inbox, where our staff read it so we can call you back. We will never sell or share it. For now, on this preview, test requests go to the person building the site and not to the office.</p>
+    <script>(function(){var live=/(^|\.)nicastroaccounting\.com$/i.test(location.hostname);document.getElementById("who-live").hidden=!live;document.getElementById("who-preview").hidden=live;})();</script>
 
     <h2>The form service we use</h2>
     <p>The form is processed by Formspree, a secure form service, which passes your request on to our inbox. Formspree handles it only to deliver it to us.</p>
