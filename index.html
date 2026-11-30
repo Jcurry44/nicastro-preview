@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <!-- everything comes from this site except the call-back form's request to Formspree -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://formspree.io; form-action https://formspree.io; base-uri 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'" />
+  <!-- Only the production call-back handler sends data to Formspree, using fetch. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://formspree.io; form-action 'none'; base-uri 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <script>
     /* decided before first paint, so CSS lays the page out once: .js (script runs), .motion-off (the visitor paused
@@ -23,7 +23,7 @@
       var mm = window.matchMedia;
       if (mm && !off && !saveData && !still && window.WebGLRenderingContext &&
         window.CSS && CSS.supports && CSS.supports("overflow", "clip") &&
-        (mm("(min-width: 1081px) and (min-height: 640px)").matches || mm("(max-width: 1080px) and (min-height: 600px)").matches)) c.add("pin");
+        (mm("(min-width: 1081px) and (min-height: 640px)").matches || mm("(min-width: 601px) and (max-width: 1080px) and (min-height: 600px)").matches)) c.add("pin");
       /* failsafe: if the page script never reaches its reveal set-up (an error, an old browser), the blocks show anyway */
       d.ownerDocument.addEventListener("DOMContentLoaded", function () {
         setTimeout(function () { if (!c.contains("reveal-ok")) c.add("reveal-fail"); }, 60);
@@ -683,6 +683,10 @@
       flex-wrap: wrap;
       gap: 0.8rem;
       margin-top: 2rem;
+    }
+
+    .hero__prep-link {
+      display: none;
     }
 
     .hero__micro {
@@ -4879,6 +4883,108 @@
     }
 
 
+    .finale__visit {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(13rem, 26rem);
+      grid-template-rows: auto 1fr;
+      gap: .6rem 2rem;
+      align-items: start;
+      margin-top: 1rem;
+    }
+
+    .finale__visit .finale__caption { grid-area: 1 / 1; margin-top: 0; }
+    .finale__directions {
+      grid-area: 2 / 1;
+      justify-self: start;
+      align-self: start;
+      color: var(--paper);
+    }
+    .suite-finder { grid-area: 1 / 2 / 3 / 3; color: var(--paper); }
+    .suite-finder summary {
+      display: flex;
+      width: fit-content;
+      min-height: 44px;
+      align-items: center;
+      gap: .65rem;
+      padding: .55rem .95rem;
+      background: var(--paper);
+      border-radius: 3px;
+      color: var(--ink);
+      font: 650 .95rem/1.3 var(--sans);
+      cursor: pointer;
+      list-style: none;
+    }
+    .suite-finder summary::-webkit-details-marker { display: none; }
+    .suite-finder summary svg { width: 18px; height: 18px; color: var(--signal-dark); }
+    .suite-finder summary::after { content: "+"; font: 1.15rem/1 var(--mono); }
+    .suite-finder[open] summary::after { content: "−"; }
+    .suite-finder__card {
+      max-width: 26rem;
+      margin-top: .8rem;
+      border-left: 2px solid var(--signal-soft);
+      padding-left: 1rem;
+    }
+    .suite-finder__card img { width: 100%; height: auto; display: block; }
+    .suite-finder__card h4 { margin: .8rem 0 .3rem; font: 400 1.55rem/1.1 var(--serif); }
+    .suite-finder__card p { margin: 0; color: var(--paper); font: 450 .94rem/1.5 var(--sans); }
+
+    /* Mark a stretch of the low wing. The drawing crops above the actual doorstep. */
+    .suite-highlight {
+      display: none;
+      position: absolute;
+      left: 32.5%;
+      bottom: 1%;
+      width: 5.5%;
+      min-width: 21px;
+      height: 8%;
+      transform: translateX(-50%);
+      border: 2px solid var(--signal-soft);
+      background: rgba(255,117,137,.18);
+      box-shadow: 0 0 0 2px var(--ink);
+      pointer-events: none;
+    }
+    .suite-highlight span {
+      position: absolute;
+      bottom: calc(100% + 2px);
+      left: -2px;
+      padding: .25rem .4rem;
+      background: var(--paper);
+      color: var(--ink);
+      font: 600 .75rem/1 var(--mono);
+      white-space: nowrap;
+    }
+    .finale:has(.suite-finder[open]) .suite-highlight { display: block; }
+    .finale:has(.suite-finder[open]) .finale__photo { object-position: 50% 50.5%; }
+    @media (max-width: 800px) {
+      .finale__visit { grid-template-columns: auto 1fr; gap: .6rem 0; }
+      .finale__visit .finale__caption { grid-column: 1 / -1; }
+      .finale__visit .finale__caption address { margin: .55rem 0 0; }
+      .suite-finder { grid-area: 2 / 1 / 3 / -1; }
+      .finale__directions {
+        grid-area: 2 / 2;
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
+        justify-self: end;
+        position: relative;
+      }
+      .suite-finder__card { max-width: 28rem; }
+    }
+    @media (max-width: 700px) {
+      .contact .contact__details .office-photos { display: none; }
+    }
+    @media (max-width: 600px) {
+      /* The full facade brings the marked wing into view when a visitor asks for the office. */
+      html:not(.js) .finale .finale__stage,
+      .finale:has(.suite-finder[open]) .finale__stage {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        margin-inline: 0;
+        aspect-ratio: 2.6 / 1;
+      }
+    }
+
     /* ---- desktop pin: each step title is a button that plays the scene to it; the whole card is its target ---- */
     .process-step__go {
       margin: 0;
@@ -6208,9 +6314,18 @@
     }
 
     .standard .people--standard .person__mark {
-      width: 64px;
-      height: 64px;
+      width: 80px;
+      height: 88px;
       font-size: 1rem;
+    }
+
+    .person__portrait {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      object-fit: cover;
+      object-view-box: inset(0 9% 15% 9%);
+      object-position: 50% 35%;
     }
 
     .standard .people--standard .person__name {
@@ -6295,10 +6410,9 @@
       }
     }
 
-    /* the preview notice above Send: paper on navy (13:1), a red rule on its left edge */
+    /* The office phone stays available even when the interactive form cannot run. */
     .form-preview {
-      flex: 1 0 100%;
-      margin: 0;
+      margin: 0 0 1.25rem;
       padding: 0.85rem 1rem 0.85rem 1.1rem;
       border: 1px solid rgba(242, 240, 233, 0.3);
       border-left: 3px solid #ff7589;
@@ -6312,6 +6426,23 @@
       display: none;
     }
 
+    .callback-options {
+      grid-column: 1 / -1;
+      min-width: 0;
+      border-block: 1px solid var(--rule-dark);
+    }
+
+    .callback-options > summary {
+      padding: 0.8rem 0;
+      color: var(--paper);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .callback-options .form-grid {
+      padding: 0.5rem 0 1.2rem;
+    }
+
     .form-preview a {
       color: var(--paper);
       font-weight: 700;
@@ -6319,6 +6450,84 @@
       text-decoration-color: #ff7589;
       text-underline-offset: 0.18em;
       white-space: nowrap;
+    }
+
+    /* Phones already keep the office number and portal in persistent navigation. */
+    @media screen and (max-width: 600px) {
+      .hero .hero__actions > .button,
+      .hero .hero__micro a,
+      .hero .hero__audience {
+        display: none;
+      }
+
+      .hero .hero__actions {
+        display: flex;
+        margin-top: 0.45rem;
+      }
+
+      .hero__prep-link {
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
+        color: var(--navy);
+        font-weight: 750;
+        text-decoration: underline;
+        text-decoration-color: var(--signal);
+        text-underline-offset: 0.24em;
+      }
+
+      .hero .hero__micro {
+        margin-top: 0.35rem;
+        padding-top: 0;
+        border-top: 0;
+      }
+
+      /* The complete process fits in a normal stretch of reading, including when motion is off. */
+      .js:not(.no-field) .process .process__stage,
+      .process__head p,
+      .process-step > p:not(.process-step__gets) {
+        display: none;
+      }
+
+      .process .process__rail {
+        margin-top: 1.125rem;
+        padding-top: 0;
+      }
+
+      .process .process-step {
+        display: grid;
+        grid-template-columns: 6.2rem minmax(0, 1fr);
+        gap: 0.3rem 0.75rem;
+        padding: 0.85rem 0;
+      }
+
+      .process-step > span {
+        grid-row: span 2;
+        padding-top: 0.1rem;
+        color: var(--signal-soft);
+      }
+
+      .process .process-step h4,
+      .process .process-step p.process-step__gets {
+        margin: 0;
+        padding: 0;
+      }
+
+      .process .process-step p.process-step__gets {
+        color: #c3d2d8;
+        font-weight: 400;
+        line-height: 1.45;
+      }
+
+      .process-step p.process-step__gets::before {
+        display: none;
+      }
+    }
+
+    /* Short and zoomed windows use a footer call bar. Keep a phone action near the headline there. */
+    @media screen and (max-width: 600px) and (max-height: 420px), screen and (max-width: 340px) and (max-height: 520px) {
+      .hero .hero__actions > .button--signal { display: inline-flex; }
+      .hero .hero__prep-link { display: none; }
     }
 
     /* the hero's top label: the full line where it fits on one line, the shorter one on phones */
@@ -6439,7 +6648,7 @@
 
       .standard .people--standard .person,
       .standard .people--standard .person + .person {
-        grid-template-columns: 56px minmax(0, 1fr);
+        grid-template-columns: clamp(74px, 24vw, 104px) minmax(0, 1fr);
         gap: 1rem;
         align-items: start;
         padding: 0.9rem 0;
@@ -6448,8 +6657,9 @@
       }
 
       .standard .people--standard .person__mark {
-        width: 56px;
-        height: 56px;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 773 / 851;
       }
 
       .standard .people--standard .person__name {
@@ -6630,7 +6840,7 @@
         <a href="#prep">What to bring</a>
         <a href="#contact">Contact</a>
         <a href="https://nicastro.taxdome.com/" target="_blank" rel="noreferrer"><span class="nav__pfx">Client </span>portal<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a>
-        <a class="nav__menu-cb" href="#callback">Request a call</a>
+        <a class="nav__menu-cb" href="#callback" data-live-label="Request a call">Call-back demo</a>
         <a class="nav__menu-call" href="tel:+17162644438">
           <span>Call (716) 264-4438</span>
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 3.5h3.2l1.4 3.8-2 1.6a11.5 11.5 0 0 0 4 4l1.6-2 3.8 1.4v3.2a1.5 1.5 0 0 1-1.6 1.5C8.6 16.5 3.5 11.4 3 5.1a1.5 1.5 0 0 1 1.5-1.6Z" /></svg>
@@ -6665,56 +6875,57 @@
             </h1>
             <p class="hero__lead">A family firm in North Tonawanda. We prepare your taxes, keep your books, run your payroll, and explain every number in <em>plain English</em>.</p>
             <div class="hero__actions">
+              <a class="hero__prep-link" href="#prep">What should I bring?</a>
               <a class="button button--signal" href="tel:+17162644438">
                 <span>Call to set up an appointment</span>
                 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 3.5h3.2l1.4 3.8-2 1.6a11.5 11.5 0 0 0 4 4l1.6-2 3.8 1.4v3.2a1.5 1.5 0 0 1-1.6 1.5C8.6 16.5 3.5 11.4 3 5.1a1.5 1.5 0 0 1 1.5-1.6Z" /></svg>
               </a>
               <a class="button button--line" href="#callback">
-                <span>Or have us call you</span>
+                <span data-live-label="Or have us call you">Preview the call-back form</span>
                 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M5 11l5 5 5-5" /></svg>
               </a>
             </div>
             <div class="hero__micro">
-              <span>Individuals + small businesses. The first consultation is free.</span>
+              <span><span class="hero__audience">Individuals + small businesses. </span>The first consultation is free.</span>
               <a href="tel:+17162644438">(716) 264-4438</a>
               <a href="https://nicastro.taxdome.com/" target="_blank" rel="noreferrer">Existing client? Portal<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a>
             </div>
           </div>
 
-          <div class="ledger-art" role="img" aria-label="Sample ledger animation: debits and credits totaling 12,480.00 balance to a difference of zero, stamped balanced.">
+          <div class="ledger-art" role="img" aria-label="Sample cash allocation. Of $12,480 received, $7,932.50 covers other operating costs, $3,106.25 covers payroll and benefits, and $1,441.25 is set aside for estimated tax. Nothing is left to allocate.">
             <div class="ledger-art__meta" aria-hidden="true">
-              <span>Nicastro / Ledger 01</span>
+              <span>Sample cash allocation</span>
               <span>FY <span data-fy>2026</span> · WNY</span>
             </div>
             <div class="ledger-live" aria-hidden="true" data-ledger>
               <div class="ledger-live__row">
-                <span>01 / DR</span>
-                <strong>Gross receipts</strong>
+                <span>01 / +</span>
+                <strong>Cash received</strong>
                 <span class="ledger-live__amt" data-amt="1248000">12,480.00</span>
               </div>
               <div class="ledger-live__row">
-                <span>02 / CR</span>
-                <strong>Operating expenses</strong>
+                <span>02 / −</span>
+                <strong>Other operating costs</strong>
                 <span class="ledger-live__amt" data-amt="793250">7,932.50</span>
               </div>
               <div class="ledger-live__row">
-                <span>03 / CR</span>
+                <span>03 / −</span>
                 <strong>Payroll &amp; benefits</strong>
                 <span class="ledger-live__amt" data-amt="310625">3,106.25</span>
               </div>
               <div class="ledger-live__row">
-                <span>04 / CR</span>
+                <span>04 / −</span>
                 <strong>Estimated tax set-aside</strong>
                 <span class="ledger-live__amt" data-amt="144125">1,441.25</span>
               </div>
               <div class="ledger-live__row ledger-live__row--diff">
                 <span>05 / =</span>
-                <strong>Difference</strong>
+                <strong>Unallocated</strong>
                 <span class="ledger-live__amt"><span data-diff>0.00</span><span class="ledger-caret" data-caret></span></span>
                 <span class="ledger-rule" data-ledger-rule></span>
               </div>
             </div>
-            <div class="ledger-stamp" aria-hidden="true" data-stamp>Balanced ✓</div>
+            <div class="ledger-stamp" aria-hidden="true" data-stamp>Allocated ✓</div>
           </div>
         </div>
 
@@ -6725,7 +6936,7 @@
           </div>
           <div class="proof">
             <span class="proof__label">Our office</span>
-            <a href="https://www.google.com/maps/place/?q=place_id:ChIJX9-w7WNy04kRrgGGvOz3Da4" target="_blank" rel="noreferrer">908 Niagara Falls Blvd · North Tonawanda<span class="sr-only"> (opens in a new tab)</span></a>
+            <a href="#find-nicastro">908 Niagara Falls Blvd · North Tonawanda<span class="sr-only"> — find Suite 104</span></a>
           </div>
           <div class="proof">
             <span class="proof__label">What we do</span>
@@ -6762,7 +6973,7 @@
                   <li>Documentation review</li>
                   <li>IRS and NYS letters</li>
                 </ul>
-                <p class="service-row__go"><a href="#prep" data-go-prep="personal">See what to bring</a><a href="#callback" data-go-form="Tax preparation">Ask us about this</a></p>
+                <p class="service-row__go"><a href="#prep" data-go-prep="personal">Personal tax checklist</a><a href="#prep" data-go-prep="business">Business tax checklist</a><a href="#callback" data-go-form="Tax preparation">Ask about tax prep</a></p>
               </div>
             </div>
           </details>
@@ -6784,7 +6995,7 @@
                   <li>Account reconciliation</li>
                   <li>We run your payroll</li>
                 </ul>
-                <p class="service-row__go"><a href="#prep" data-go-prep="business">See what to bring</a><a href="#callback" data-go-form="Bookkeeping,Payroll" data-go-for="Business">Ask us about this</a></p>
+                <p class="service-row__go"><a href="#prep" data-go-prep="business">See what to bring</a><a href="#callback" data-go-form="Bookkeeping" data-go-for="Business">Ask about bookkeeping</a><a href="#callback" data-go-form="Payroll" data-go-for="Business">Ask about payroll</a></p>
               </div>
             </div>
           </details>
@@ -6806,7 +7017,7 @@
                   <li>Cash flow + budgeting</li>
                   <li>Growth + tax strategy</li>
                 </ul>
-                <p class="service-row__go"><a href="#prep" data-go-prep="business">See what to bring</a><a href="#callback" data-go-form="Advisory">Ask us about this</a></p>
+                <p class="service-row__go"><a href="#prep" data-go-prep="business">See what to bring</a><a href="#callback" data-go-form="Advisory" data-go-for="Business">Ask about planning</a></p>
               </div>
             </div>
           </details>
@@ -6849,7 +7060,7 @@
           <h3 id="people-title">Who you&rsquo;ll talk to</h3>
           <ul class="people__list">
             <li class="person">
-              <span class="person__mark" aria-hidden="true">RB</span>
+              <span class="person__mark" aria-hidden="true"><img class="person__portrait" src="assets/randy-bradt.webp" width="773" height="851" loading="lazy" decoding="async" alt="" /></span>
               <span class="person__text">
                 <strong class="person__name">Randy Bradt, EA</strong>
                 <span class="person__line">Enrolled Agent. Federally licensed to represent taxpayers before the IRS.</span>
@@ -6875,9 +7086,9 @@
           <div class="process__stage" data-process-stage aria-hidden="true">
             <div class="pstage__rules"></div>
             <div class="pstage__total">
-              <span class="pstage__label">Difference</span>
+              <span class="pstage__label">Unallocated</span>
               <span class="pstage__zero">0.00</span>
-              <div class="ledger-stamp pstage__stamp" data-pstage-stamp>Balanced &#10003;</div>
+              <div class="ledger-stamp pstage__stamp" data-pstage-stamp>Allocated &#10003;</div>
             </div>
           </div>
           <div class="process__ticks" data-process-ticks role="group" aria-label="Go to a step" hidden></div>
@@ -7025,60 +7236,67 @@
           <p class="contact__lead">Tell us what is in front of you, and we will help you find the next step for your taxes, books, payroll or planning.</p>
         </div>
 
-        <form class="contact-form" id="callback" action="https://formspree.io/f/mrpzbeny" method="POST" aria-labelledby="form-title" data-contact-form data-reveal>
+        <form class="contact-form" id="callback" method="dialog" aria-labelledby="form-title" data-contact-form data-reveal>
           <div class="form-heading">
-            <h3 id="form-title" data-form-title>Prefer we call you?</h3>
-            <span data-form-sub>Thirty seconds. Tell us what you need and the office calls you. The first consultation is free.</span>
+            <h3 id="form-title" data-form-title>Contact the office</h3>
+            <span data-form-sub>The first consultation is free.</span>
           </div>
 
-          <div class="form-grid" data-form-grid>
-            <div class="field field--full">
+          <p class="form-preview" data-callback-phone>For an appointment, call <a href="tel:+17162644438">(716) 264-4438</a>.</p>
+
+          <div class="form-grid" data-form-grid hidden>
+            <div class="field">
               <label for="name">Full name</label>
               <input id="name" name="name" type="text" autocomplete="name" required maxlength="80" placeholder="Jane Smith" />
               <p class="field__msg" id="name-msg"></p>
             </div>
             <div class="field">
               <label for="phone">Phone</label>
-              <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="24" placeholder="(716) 000-0000" aria-describedby="phone-hint" data-hint="phone-hint" />
-              <p class="field__hint" id="phone-hint">We&rsquo;ll call this number.</p>
+              <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="24" placeholder="(716) 555-0142" aria-describedby="phone-hint" data-hint="phone-hint" />
+              <p class="field__hint" id="phone-hint" data-live-label="We’ll call this number.">A sample number is fine.</p>
               <p class="field__msg" id="phone-msg"></p>
             </div>
-            <div class="field">
-              <label for="email">Email <em class="opt">optional</em></label>
-              <input id="email" name="email" type="email" autocomplete="email" maxlength="120" placeholder="you@email.com" />
-              <p class="field__msg" id="email-msg"></p>
-            </div>
-            <div class="field field--sel">
-              <label for="client_type">This is for</label>
-              <select id="client_type" name="client_type">
-                <option value="Individual / family">Individual / family</option>
-                <option value="Business">Business</option>
-              </select>
-            </div>
-            <div class="field field--sel">
-              <label for="call_window">Best time to call</label>
-              <select id="call_window" name="call_window">
-                <option value="Anytime">Anytime</option>
-                <option value="Morning (9-12)">Morning (9&ndash;12)</option>
-                <option value="Lunch hour (12-1)">Lunch hour (12&ndash;1)</option>
-                <option value="Afternoon (1-5)">Afternoon (1&ndash;5)</option>
-              </select>
-            </div>
-            <fieldset class="field field--full form-fieldset">
-              <legend class="label-line">What do you need? <em class="opt">choose any</em></legend>
-              <div class="chips" id="needChips">
-                <label class="chip"><input type="checkbox" name="needs" value="Tax preparation" /><span>Tax preparation</span></label>
-                <label class="chip"><input type="checkbox" name="needs" value="Bookkeeping" /><span>Bookkeeping</span></label>
-                <label class="chip"><input type="checkbox" name="needs" value="Payroll" /><span>Payroll</span></label>
-                <label class="chip"><input type="checkbox" name="needs" value="Advisory" /><span>Advisory</span></label>
-                <label class="chip"><input type="checkbox" name="needs" value="A letter from the IRS or NYS" /><span>A letter from the IRS or NYS</span></label>
-                <label class="chip"><input type="checkbox" name="needs" value="Not sure yet" /><span>Not sure yet</span></label>
+            <details class="callback-options" data-callback-options>
+              <summary>Optional details</summary>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="email">Email <em class="opt">optional</em></label>
+                  <input id="email" name="email" type="email" autocomplete="email" maxlength="120" placeholder="you@email.com" />
+                  <p class="field__msg" id="email-msg"></p>
+                </div>
+                <div class="field field--sel">
+                  <label for="client_type">This is for</label>
+                  <select id="client_type" name="client_type">
+                    <option value="Individual / family">Individual / family</option>
+                    <option value="Business">Business</option>
+                  </select>
+                </div>
+                <div class="field field--sel">
+                  <label for="call_window">Best time to call</label>
+                  <select id="call_window" name="call_window">
+                    <option value="Anytime">Anytime</option>
+                    <option value="Morning (9-12)">Morning (9&ndash;12)</option>
+                    <option value="Lunch hour (12-1)">Lunch hour (12&ndash;1)</option>
+                    <option value="Afternoon (1-5)">Afternoon (1&ndash;5)</option>
+                  </select>
+                </div>
+                <fieldset class="field field--full form-fieldset">
+                  <legend class="label-line">What do you need? <em class="opt">choose any</em></legend>
+                  <div class="chips" id="needChips">
+                    <label class="chip"><input type="checkbox" name="needs" value="Tax preparation" /><span>Tax preparation</span></label>
+                    <label class="chip"><input type="checkbox" name="needs" value="Bookkeeping" /><span>Bookkeeping</span></label>
+                    <label class="chip"><input type="checkbox" name="needs" value="Payroll" /><span>Payroll</span></label>
+                    <label class="chip"><input type="checkbox" name="needs" value="Advisory" /><span>Advisory</span></label>
+                    <label class="chip"><input type="checkbox" name="needs" value="A letter from the IRS or NYS" /><span>A letter from the IRS or NYS</span></label>
+                    <label class="chip"><input type="checkbox" name="needs" value="Not sure yet" /><span>Not sure yet</span></label>
+                  </div>
+                </fieldset>
+                <div class="field field--full">
+                  <label for="message">Anything else? <em class="opt">optional</em></label>
+                  <textarea id="message" name="message" maxlength="1000" placeholder="A sentence is plenty."></textarea>
+                </div>
               </div>
-            </fieldset>
-            <div class="field field--full">
-              <label for="message">Anything else? <em class="opt">optional</em></label>
-              <textarea id="message" name="message" maxlength="1000" placeholder="A sentence is plenty."></textarea>
-            </div>
+            </details>
           </div>
 
           <input class="form-trap" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
@@ -7091,21 +7309,20 @@
 
           <p class="sr-only" role="status" data-form-status></p>
 
-          <div class="form-submit">
-            <p class="form-preview" role="note" data-preview-note hidden><strong>Preview site:</strong> this form is being tested and does not reach the office yet. To reach the office now, call <a href="tel:+17162644438">(716) 264-4438</a>.</p>
-            <p class="form-bring" data-form-bring hidden>We&rsquo;ll include your checklist so far.</p>
+          <div class="form-submit" hidden>
+            <p class="form-bring" data-form-bring data-live-label="Your checked items will accompany your request." hidden>Your checked items will appear on the sample receipt.</p>
             <button class="button button--signal" type="submit" data-form-submit>
-              <span>Send &middot; the office calls you</span>
+              <span data-live-label="Request a call">Preview sample receipt</span>
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8" /></svg>
             </button>
-            <p class="form-note"><span data-live-only>Your request goes to the office inbox through Formspree, a secure form service, and is never sold or shared.</span><span data-preview-only hidden>When the site launches, requests will go to the office inbox through Formspree, a secure form service, and will never be sold or shared. For now, test requests go to the person building the site.</span> Please do not include Social Security numbers, tax documents or other private details here. We will set up a safe way to send those. <a href="privacy/">How we handle your information</a></p>
+            <p class="form-note"><span data-live-label="Formspree processes this request for Nicastro. Keep tax documents and Social Security numbers out of the form."></span> <a href="privacy/">How we handle your information</a></p>
           </div>
 
           <div class="cbt" role="status" tabindex="-1" data-cb-ticket hidden>
             <div class="cbt__paper">
               <div class="cbt__meta" aria-hidden="true">
                 <span>Nicastro / Call-back</span>
-                <span data-cbt-time>Logged</span>
+                <span data-cbt-time></span>
               </div>
               <div class="cbt__row">
                 <span>01 / Name</span>
@@ -7130,7 +7347,7 @@
                 </strong>
               </div>
               <span class="cbt__rule" data-cbt-rule></span>
-              <div class="ledger-stamp" data-cbt-stamp>Logged &#10003;<small><span data-live-only>The office calls you</span><span data-preview-only hidden>Preview test only</span></small></div>
+              <div class="ledger-stamp" data-cbt-stamp><span data-live-label="Submitted ✓">Sample ✓</span><small data-live-label="Call-back request">Local preview</small></div>
             </div>
             <p class="cbt__talk">Rather talk now? <a href="tel:+17162644438">(716) 264-4438</a></p>
             <div class="cbt__actions">
@@ -7138,9 +7355,9 @@
                 <span>Save our number</span>
                 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5 9l5 5 5-5M4 17h12" /></svg>
               </a>
-              <button class="button button--line button--small" type="button" data-cbt-again><span>Send another</span></button>
+              <button class="button button--line button--small" type="button" data-cbt-again><span data-live-label="Start a new request">Try another example</span></button>
             </div>
-            <p class="cbt__hint">Save our number so you know it&rsquo;s us.</p>
+            <p class="cbt__hint" data-live-label="Save our number so you recognize our call.">Save the office number for your next visit.</p>
           </div>
         </form>
 
@@ -7158,10 +7375,10 @@
               <small>Portal</small>
               <span>Secure portal for existing clients</span><span class="sr-only"> (opens in a new tab)</span>
             </a>
-            <address>
+            <a href="#find-nicastro">
               <small>Office</small>
               <span>908 Niagara Falls Blvd Ste 104<br />North Tonawanda, NY 14120</span>
-            </address>
+            </a>
           </div>
 
           <div class="office-photos" data-office-photos hidden>
@@ -7173,14 +7390,25 @@
         </div>
       </div>
 
-      <div class="container finale" data-finale>
+      <div class="container finale" id="find-nicastro" data-finale>
         <div class="finale__stage" data-finale-stage>
           <img class="finale__photo" src="assets/wurlitzer-front.jpg" alt="The Wurlitzer Building on Niagara Falls Boulevard, North Tonawanda" width="1280" height="942" loading="lazy" decoding="async" />
+          <div class="suite-highlight" aria-hidden="true"><span>104</span></div>
         </div>
-        <div class="finale__caption">
-          <h3>You'll find us in the Wurlitzer Building.</h3>
-          <address>908 Niagara Falls Blvd, Ste 104<br />North Tonawanda, NY 14120</address>
-          <a class="text-link" href="https://www.google.com/maps/place/?q=place_id:ChIJX9-w7WNy04kRrgGGvOz3Da4" target="_blank" rel="noreferrer">Get directions in Google Maps<span class="sr-only"> (opens in a new tab)</span></a>
+        <div class="finale__visit">
+          <div class="finale__caption">
+            <h3>You'll find us in the Wurlitzer Building.</h3>
+            <address>908 Niagara Falls Blvd, Ste 104<br />North Tonawanda, NY 14120</address>
+          </div>
+          <details class="suite-finder">
+            <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></svg>Find Nicastro</summary>
+            <div class="suite-finder__card">
+              <img src="assets/office-front.jpg" width="474" height="230" loading="lazy" decoding="async" alt="The Nicastro and Bradt &amp; Williams storefront window beside a dark entrance door." />
+              <h4>Suite 104 · First floor</h4>
+              <p>Look left of the tower for the Nicastro and Bradt &amp; Williams window. The dark door just to its right is ours.</p>
+            </div>
+          </details>
+          <a class="text-link finale__directions" href="https://www.google.com/maps/dir/?api=1&amp;destination=908+Niagara+Falls+Blvd%2C+Suite+104%2C+North+Tonawanda%2C+NY+14120&amp;destination_place_id=ChIJX9-w7WNy04kRrgGGvOz3Da4" target="_blank" rel="noreferrer">Directions<span class="sr-only"> in Google Maps (opens in a new tab)</span></a>
         </div>
       </div>
     </section>
@@ -7434,7 +7662,7 @@
         var rule = box.querySelector("[data-ledger-rule]");
         var caret = box.querySelector("[data-caret]");
         var stamp = document.querySelector("[data-stamp]");
-        var debit = targets[0];
+        var receipts = targets[0];
         var done = false;
 
         function finish() {
@@ -7469,13 +7697,13 @@
             return;
           }
           rows[i].classList.add("is-on");
-          var creditsBefore = 0;
-          for (var j = 1; j < i; j++) creditsBefore += targets[j];
+          var allocatedBefore = 0;
+          for (var j = 1; j < i; j++) allocatedBefore += targets[j];
           tween(620, function (eased) {
             if (done) return;
             var val = Math.round(targets[i] * eased);
             amts[i].textContent = fmtCents(val);
-            diffEl.textContent = fmtCents(i === 0 ? val : debit - creditsBefore - val);
+            diffEl.textContent = fmtCents(i === 0 ? val : receipts - allocatedBefore - val);
           }, function () {
             if (done) return;
             amts[i].textContent = fmtCents(targets[i]);
@@ -7514,7 +7742,7 @@
         var RULES = [
           { m: 0, d: 15, label: "Individuals: 4th-quarter estimated tax (Form 1040-ES)" },
           { m: 0, d: 31, label: "Employers: W-2s to employees and the SSA" },
-          { m: 0, d: 31, label: "Businesses: 1099-NEC and 1099-MISC to the people you paid" },
+          { m: 0, d: 31, label: "Businesses: send 1099-NEC and most 1099-MISC recipient statements" },
           { m: 2, d: 15, label: "S corporations and partnerships: Forms 1120-S and 1065" },
           { m: 3, d: 15, label: "Individuals: Form 1040 and 1st-quarter estimated tax" },
           { m: 5, d: 15, label: "Individuals: 2nd-quarter estimated tax (Form 1040-ES)" },
@@ -7655,13 +7883,29 @@
       // "This is for" follows an explicit choice elsewhere on the page, until the visitor sets it themselves
       var choosePrep = null, clientTouched = false;
       var clientSel = document.getElementById("client_type");
-      if (clientSel) clientSel.addEventListener("change", function () { clientTouched = true; });
       var FOR_CAT = { business: "Business", personal: "Individual / family" };
+      if (clientSel) {
+        // Keep an explicit choice across reloads in this tab. No contact details are stored.
+        try {
+          var chosenFor = sessionStorage.getItem("nicastro-callback-for");
+          if (chosenFor === FOR_CAT.business || chosenFor === FOR_CAT.personal) {
+            clientSel.value = chosenFor;
+            clientTouched = true;
+          }
+        } catch (err) { /* storage blocked */ }
+        clientSel.addEventListener("change", function () {
+          clientTouched = true;
+          try { sessionStorage.setItem("nicastro-callback-for", clientSel.value); } catch (err) { /* storage blocked */ }
+        });
+        clientSel.form.addEventListener("reset", function () {
+          clientTouched = false;
+          try { sessionStorage.removeItem("nicastro-callback-for"); } catch (err) { /* storage blocked */ }
+        });
+      }
       function setFor(value) {
         if (!clientSel || clientTouched || !value) return;
         clientSel.value = value;
       }
-      function carryFor(cat) { setFor(FOR_CAT[cat]); }
 
       safe(function initPrep() {
         var root = document.querySelector("[data-prep]");
@@ -7715,9 +7959,10 @@
           notices: {
             tag: "Notices",
             items: [
-              "Any IRS or New York State letters received",
-              "Deadlines you are worried about",
-              "Entity, planning, or what-if questions on your mind"
+              "The letter showing which agency sent it",
+              "The reply-by date shown on the letter",
+              "Questions you want to ask about the letter or your taxes",
+              "The notice or letter number on the first page"
             ]
           },
           systems: {
@@ -7736,12 +7981,22 @@
         var state = { cats: ["personal"], done: {} };
         try {
           var saved = JSON.parse(localStorage.getItem(STORE_KEY));
-          if (saved && saved.cats && saved.done) state = saved;
+          if (saved && Array.isArray(saved.cats) && saved.done && typeof saved.done === "object") state = saved;
         } catch (err) { /* first visit or storage blocked */ }
 
         function save() {
           try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (err) { /* ignore */ }
         }
+
+        function applyChecklistAudience(selectedCat) {
+          if (FOR_CAT[selectedCat]) state.audienceCat = selectedCat;
+          if (state.cats.indexOf(state.audienceCat) === -1) {
+            var audiences = state.cats.filter(function (cat) { return FOR_CAT[cat]; });
+            state.audienceCat = audiences.length === 1 ? audiences[0] : null;
+          }
+          setFor(FOR_CAT[state.audienceCat]);
+        }
+        applyChecklistAudience();
 
         function activeItems() {
           var out = [];
@@ -7838,9 +8093,9 @@
           input.checked = state.cats.indexOf(input.value) !== -1;
           input.addEventListener("change", function () {
             state.cats = toggles.filter(function (t) { return t.checked; }).map(function (t) { return t.value; });
+            applyChecklistAudience(input.checked ? input.value : null);
             save();
             render();
-            if (input.checked) carryFor(input.value);
           });
         });
 
@@ -7850,9 +8105,9 @@
           toggles.forEach(function (t) { t.checked = t.value === cat; if (t.checked) hit = t; });
           if (!hit) return null;
           state.cats = [cat];
+          applyChecklistAudience(cat);
           save();
           render();
-          carryFor(cat);
           announce("Checklist set to " + hit.parentNode.textContent.replace(/^\s*\d+\s*·\s*/, "").trim() + ".");
           return hit;
         };
@@ -7921,10 +8176,12 @@
         var formTitle = document.querySelector("[data-form-title]");
         document.querySelectorAll("[data-go-form]").forEach(function (link) {
           link.addEventListener("click", function () {
-            link.getAttribute("data-go-form").split(",").forEach(function (value) {
-              var chip = document.querySelector('#needChips input[value="' + value + '"]');
-              if (chip) chip.checked = true;
-            });
+            var ticket = document.querySelector("[data-cb-ticket]");
+            if (ticket && !ticket.hidden) ticket.querySelector("[data-cbt-again]").click();
+            document.querySelector("[data-callback-options]").open = true;
+            var value = link.getAttribute("data-go-form");
+            var chip = document.querySelector('#needChips input[value="' + value + '"]');
+            if (chip) chip.checked = true;
             setFor(link.getAttribute("data-go-for"));
             if (formTitle) {
               formTitle.setAttribute("tabindex", "-1");
@@ -7932,16 +8189,6 @@
             }
           });
         });
-      });
-
-      // preview builds: the call-back form is still being tested and does not reach the office yet
-      safe(function initPreviewNote() {
-        var note = document.querySelector("[data-preview-note]");
-        var live = /(^|\.)nicastroaccounting\.com$/i.test(location.hostname);
-        if (note) note.hidden = live;
-        // wording that is only true once the form reaches the office swaps with its preview version
-        document.querySelectorAll("[data-live-only]").forEach(function (el) { el.hidden = !live; });
-        document.querySelectorAll("[data-preview-only]").forEach(function (el) { el.hidden = live; });
       });
 
       // buttons lean a little toward a mouse pointer
@@ -7965,28 +8212,32 @@
 
       safe(function initCallbackForm() {
         var form = document.querySelector("[data-contact-form]");
-        if (!form || !window.fetch || !window.Promise) return; // no fetch: the static action posts to Formspree itself
+        var live = location.protocol === "https:" && ["nicastroaccounting.com", "www.nicastroaccounting.com"].indexOf(location.host) !== -1;
+        if (!form || (live && (!window.fetch || !window.Promise))) return;
 
-        // the page checks the fields itself (with clear messages); without script the browser's own required checks apply
         form.noValidate = true;
         var grid = form.querySelector("[data-form-grid]");
+        var options = form.querySelector("[data-callback-options]");
+        var officePhone = form.querySelector("[data-callback-phone]");
         var submitRow = form.querySelector(".form-submit");
         var submitBtn = form.querySelector("[data-form-submit]");
         var submitLabel = submitBtn.querySelector("span");
-        var sendLabel = submitLabel.textContent;
+        var sendLabel = submitLabel.getAttribute("data-live-label");
         var errorBox = form.querySelector("[data-form-error]");
         var errorText = form.querySelector("[data-form-error-text]");
         var title = form.querySelector("[data-form-title]");
         var subtitle = form.querySelector("[data-form-sub]");
-        var titleHTML = title.innerHTML;
-        var subtitleText = subtitle.textContent;
+        var formTitle = live ? "Prefer we call you?" : "Try the call-back form";
+        var formIntro = live
+          ? "Your name and phone number are all we need. The first consultation is free."
+          : "This demo stays in your browser. Use sample details to see a receipt. No request is sent.";
         var ticket = form.querySelector("[data-cb-ticket]");
         var subjectField = form.querySelector('input[name="_subject"]');
         var trap = form.querySelector('input[name="_gotcha"]');
         var sending = false;
         var errorKind = "";
         var statusEl = form.querySelector("[data-form-status]");
-        // time trap: a send within 3 seconds of the page loading is a bot's; no person reads, scrolls and fills in a form that fast
+        // A quick live submission gets a second confirmation. Local examples have no delivery step.
         var loadedAt = (window.performance && performance.timing && performance.timing.navigationStart) || Date.now(), trapNoted = false;
         var vcardUrl = null;
 
@@ -8140,6 +8391,11 @@
         // greet by first name, skipping a leading title ("Dr. Mary-Ann" is Mary-Ann); a title alone gets a plain "Got it."
         var TITLES = /^(dr|mr|mrs|ms|mx|miss|mister|prof|professor|rev|reverend|fr|father|sr|sister|sir|dame|hon|judge|capt|captain|col|lt|sgt|pastor|rabbi)$/i;
         function setTitle(name) {
+          if (!live) {
+            title.textContent = "Your sample receipt";
+            subtitle.textContent = "Created on this device. For a real appointment, call the office.";
+            return;
+          }
           var words = name.split(/\s+/).map(function (w) { return w.replace(/[.,]+$/, ""); }).filter(Boolean);
           while (words.length && TITLES.test(words[0])) words.shift();
           var first = words[0] || "";
@@ -8150,9 +8406,7 @@
             em.textContent = first + ".";
             title.appendChild(em);
           }
-          subtitle.textContent = /(^|\.)nicastroaccounting\.com$/i.test(location.hostname)
-            ? "Your request is on the office\u2019s desk."
-            : "This is a preview test. The office has not received it.";
+          subtitle.textContent = "Formspree accepted your call-back request.";
         }
 
         function playTicket() {
@@ -8184,7 +8438,7 @@
           ticket.querySelector("[data-cbt-window]").textContent = data.call_window;
           ticket.querySelector("[data-cbt-needs]").textContent = data.needs;
           ticket.querySelector("[data-cbt-bring]").textContent = bringing;
-          ticket.querySelector("[data-cbt-time]").textContent = ("Logged " + stampTime()).trim();
+          ticket.querySelector("[data-cbt-time]").textContent = ((live ? "Submitted " : "Previewed ") + stampTime()).trim();
 
           var vcard = ticket.querySelector("[data-cbt-vcard]");
           try {
@@ -8197,6 +8451,7 @@
           setTitle(data.name);
           hideError();
           grid.hidden = true;
+          officePhone.hidden = true;
           submitRow.hidden = true;
           ticket.hidden = false;
           ticket.focus({ preventScroll: true });
@@ -8209,10 +8464,13 @@
           form.reset();
           clientTouched = false;
           Object.keys(CHECKS).forEach(function (key) { clearInvalid(fields[key]); });
-          title.innerHTML = titleHTML;
-          subtitle.textContent = subtitleText;
+          title.textContent = formTitle;
+          subtitle.textContent = formIntro;
           ticket.hidden = true;
+          ticket.querySelectorAll("[data-cbt-name], [data-cbt-for], [data-cbt-phone], [data-cbt-window], [data-cbt-needs], [data-cbt-bring], [data-cbt-time]").forEach(function (el) { el.textContent = ""; });
           grid.hidden = false;
+          officePhone.hidden = live;
+          options.open = false;
           submitRow.hidden = false;
           fields.name.focus();
         });
@@ -8224,10 +8482,11 @@
           var bad = validate();
           if (bad.length) {
             showError("fields", summaryText(bad));
+            if (bad.some(function (field) { return options.contains(field); })) options.open = true;
             bad[0].focus();
             return;
           }
-          if (Date.now() - loadedAt < 3000) {
+          if (live && Date.now() - loadedAt < 3000) {
             // a send this soon after load is asked once to look it over; the next press sends
             if (!trapNoted) {
               trapNoted = true;
@@ -8250,6 +8509,10 @@
             message: fields.message.value.trim()
           };
           var bringing = bringingLine();
+          if (!live) {
+            showTicket(data, bringing);
+            return;
+          }
           if (bringing) data.message = (data.message ? data.message + "\n\n" : "") + bringing;
           data._subject = "Call-back request \u2014 " + data.name + " \u00b7 " + data.phone;
           if (subjectField) subjectField.value = data._subject;
@@ -8293,6 +8556,54 @@
             errorBox.focus();
           });
         });
+        // Until this handler exists the static page offers only a telephone link.
+        // method="dialog" also keeps a native submission from sending any data.
+        if (live) {
+          document.querySelectorAll("[data-live-label]").forEach(function (el) {
+            el.textContent = el.getAttribute("data-live-label");
+          });
+        } else {
+          Object.keys(fields).forEach(function (key) { fields[key].autocomplete = "off"; });
+        }
+        title.textContent = formTitle;
+        subtitle.textContent = formIntro;
+        officePhone.hidden = live;
+        grid.hidden = false;
+        submitRow.hidden = false;
+      });
+
+      safe(function initSuiteFinder() {
+        var finale = document.getElementById("find-nicastro");
+        var finder = finale.querySelector(".suite-finder");
+        var stage = finale.querySelector("[data-finale-stage]");
+        var summary = finder.querySelector("summary");
+        var openedByVisitor = false;
+        summary.addEventListener("click", function () { openedByVisitor = !finder.open; });
+        finder.addEventListener("toggle", function () {
+          if (!openedByVisitor || !finder.open) return;
+          openedByVisitor = false;
+          requestAnimationFrame(function () {
+            var header = document.querySelector("header").getBoundingClientRect();
+            var art = stage.getBoundingClientRect();
+            if (art.height && (art.bottom < header.bottom + 75 ||
+                (window.matchMedia("(max-width: 600px)").matches && art.top < header.bottom))) {
+              var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+                document.documentElement.classList.contains("motion-off");
+              finale.scrollIntoView({ block: "start", behavior: still ? "instant" : "smooth" });
+            }
+          });
+        });
+        function openFromLink() {
+          finder.open = true;
+        }
+        document.querySelectorAll('a[href="#find-nicastro"]').forEach(function (link) {
+          link.addEventListener("click", openFromLink);
+        });
+        function followHash() {
+          if (location.hash === "#find-nicastro") openFromLink();
+        }
+        followHash();
+        window.addEventListener("hashchange", followHash);
       });
 
       safe(function initOfficePhotos() {
@@ -8440,6 +8751,7 @@
       var steps = procRail ? Array.prototype.slice.call(procRail.querySelectorAll(".process-step")) : [];
       var stamp = document.querySelector("[data-pstage-stamp]");
       var finStage = document.querySelector("[data-finale-stage]");
+      var suiteFinder = document.querySelector(".suite-finder");
       var finCap = document.querySelector(".finale__caption");
       var darkEls = Array.prototype.slice.call(document.querySelectorAll(".on-dark"));
 
@@ -8455,10 +8767,9 @@
       });
       var fadeItems = textItems.concat(heroProof ? [heroProof] : []).slice(0, 10);
 
-      /* the process scene pins on desktop (steps beside the stage) and on phones and tablets held upright (the stage on
-         top, one step at a time beneath it); landscape phones and short windows keep a static list */
+      /* The process pins on wide screens and upright tablets. Phones keep all three outcomes in reading order. */
       var pinMq = window.matchMedia("(min-width: 1081px) and (min-height: 640px)");
-      var pinMMq = window.matchMedia("(max-width: 1080px) and (min-height: 600px)");
+      var pinMMq = window.matchMedia("(min-width: 601px) and (max-width: 1080px) and (min-height: 600px)");
       var canClip = !!(window.CSS && CSS.supports && CSS.supports("overflow", "clip"));
       function motionOff() { return root.classList.contains("motion-off"); }
       var reduced = reducedMq.matches || motionOff();
@@ -9853,7 +10164,7 @@
         var fr = finReady && finStage && !finStage.hidden ? rect(finStage) : OFF;
         /* the building forms as its stage comes into view and stands complete once most of it is on screen */
         var finT = fr[3] ? sstep(0.06, 0.7, visFrac(fr, vh)) : 0;
-        if (!motion && fr[3]) finT = visFrac(fr, vh) > 0 ? 1 : 0;
+        if ((!motion || (suiteFinder && suiteFinder.open)) && fr[3]) finT = visFrac(fr, vh) > 0 ? 1 : 0;
 
         var T = LAST, pinP = 0;
         if (motion && proc && procStage) {
@@ -10243,6 +10554,7 @@
 
       /* ---- events ---- */
       window.addEventListener("scroll", kick, { passive: true });
+      if (suiteFinder) suiteFinder.addEventListener("toggle", function () { finaleChain(); kick(); });
       /* a rebuild only when the width changes, or the height by more than 120px: a phone toolbar showing or hiding only
          resizes the canvas. On a desktop window (fine pointer, no toolbar) any height change rebuilds, so the pinned
          stage's ledger rows stay on their rules. */

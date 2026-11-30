@@ -8,7 +8,7 @@
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#071b26" />
   <link rel="icon" href="../assets/favicon.png" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-IQU9qSIidtHPRIOAYVi1bFCSPxRtn7wUqmLSsNUeJao=' 'sha256-oVcmQvi1tWRVkXnmvKTZ+tIaCQxLANxbzqgwNuqfgnQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'self'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <style>
     @font-face { font-family: "Instrument Serif"; font-style: normal; font-weight: 400; font-display: swap; src: url("../assets/fonts/instrument-serif.woff2") format("woff2"); }
@@ -53,7 +53,6 @@
     footer .wrap { padding: 1.6rem 0; font-size: 1rem; line-height: 1.6; }
     footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--paper); }
     .preview-note { margin: 0 0 2rem; padding: 0.9rem 1rem 0.9rem 1.1rem; border: 1px solid var(--rule); border-left: 3px solid var(--signal); background: var(--chalk); color: var(--ink); font-size: 1rem; line-height: 1.55; }
-    .preview-note[hidden] { display: none; }
     .preview-note a { display: inline; min-height: 0; font-weight: 700; }
     @media print { header .call, footer { display: none; } body { background: #fff; } }
   </style>
@@ -66,34 +65,24 @@
     </div>
   </header>
   <main class="wrap">
-    <p class="preview-note" id="preview-note" role="note" hidden><strong>Preview site:</strong> this form is being tested and does not reach the office yet. To reach the office now, call <a href="tel:+17162644438">(716) 264-4438</a>.</p>
-    <script>document.getElementById("preview-note").hidden=/(^|\.)nicastroaccounting\.com$/i.test(location.hostname);</script>
     <p class="kicker">Privacy</p>
     <h1>Your information, <em>plainly.</em></h1>
-    <p>This page explains what our website collects, who sees it, and how to ask us to delete it.</p>
+    <p class="preview-note"><strong>Trying the call-back demo?</strong> Your entries stay in this browser tab. The demo creates a sample receipt locally. To arrange an appointment, call <a href="tel:+17162644438">(716) 264-4438</a>.</p>
 
-    <h2>What the call-back form collects</h2>
-    <p>If you ask us to call you, the form sends us your name and phone number. You can also add your email address, whether the request is for you or a business, the best time to call, what you need help with, and a short note. If you ticked items on the "Bring what you have" checklist, the form says so and includes those items.</p>
+    <h2>What a call-back request would include</h2>
+    <p>If Nicastro enables online call-back requests, the required details will be your name and phone number. You can also include an email, a preferred call time, who the request is for, what you need help with, and a short note.</p>
 
-    <h2>Who sees it</h2>
-    <p id="who-live">Your request goes to our office inbox, where our staff read it so we can call you back. We never sell or share it.</p>
-    <p id="who-preview" hidden>When the site launches, your request will go to our office inbox, where our staff read it so we can call you back. We will never sell or share it. For now, on this preview, test requests go to the person building the site and not to the office.</p>
-    <script>(function(){var live=/(^|\.)nicastroaccounting\.com$/i.test(location.hostname);document.getElementById("who-live").hidden=!live;document.getElementById("who-preview").hidden=live;})();</script>
+    <h2>Where a live request would go</h2>
+    <p>In the live form, choosing “Request a call” would send those details to Formspree for delivery to Nicastro. The purpose is to answer your inquiry. Nicastro does not sell this information. Please keep Social Security numbers and tax documents out of the form. Existing clients can use the secure client portal for files.</p>
 
-    <h2>The form service we use</h2>
-    <p>The form is processed by Formspree, a secure form service, which passes your request on to our inbox. Formspree handles it only to deliver it to us.</p>
-
-    <h2>Your checklist stays on your device</h2>
-    <p>The checklist remembers what you ticked in your own browser, on your own device. It is not sent to us unless you send the call-back form.</p>
+    <h2>What stays in your browser</h2>
+    <p>The preparation checklist remembers your selections in this browser on this device. Checked items appear on a sample receipt in the demo and would accompany a live request. The site also remembers your motion preference on this device.</p>
 
     <h2>No cookies, no tracking</h2>
-    <p>This website sets no cookies and runs no analytics or tracking. Everything on it, including its typefaces, comes from this site itself. Nothing loads from anyone else, except that sending the call-back form passes your request to Formspree.</p>
-
-    <h2>Please do not send private documents through the form</h2>
-    <p>Do not include Social Security numbers or tax documents in the form. Call us and we will set up a safe way to send them.</p>
+    <p>This site sets no cookies and runs no analytics. Its typefaces and images load from the site itself.</p>
 
     <h2>Asking us to delete your information</h2>
-    <p>Call us at <a href="tel:+17162644438">(716) 264-4438</a> or email <a href="mailto:admin@nicacct.com">admin@nicacct.com</a> and ask us to delete what you sent through the website.</p>
+    <p>To ask about deletion of a live request, call <a href="tel:+17162644438">(716) 264-4438</a> or email <a href="mailto:admin@nicacct.com">admin@nicacct.com</a>.</p>
 
     <a class="home" href="../">Back to the home page</a>
   </main>
