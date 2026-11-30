@@ -4516,8 +4516,9 @@
     /* --- pinned scene (desktop, motion allowed; the head script adds html.pin) --- */
     @media (min-width: 1081px) {
       .pin .process {
-        /* One screen holds the illustration. Only the added distance drives its two transitions. */
-        height: calc(100vh + min(40vh, 400px));
+        /* One screen holds the illustration. The added distance (about two screens) drives the scene: scattered,
+           the ledger, then 0.00 and the stamp, each held for about a third of it (pinToStep in the field script). */
+        height: calc(100vh + min(190vh, 1700px));
         margin-top: 1rem;
       }
 
@@ -6210,7 +6211,7 @@
       /* the pinned scene on phones and tablets: the pinned block is as tall as its content (script measures it into
          --pin-h), so the next section follows the last step directly instead of after an empty band */
       .pin .process {
-        height: calc(var(--pin-h, calc(var(--pin-off, 0px) + 100svh)) + 2 * 32svh);
+        height: calc(var(--pin-h, calc(var(--pin-off, 0px) + 100svh)) + 2 * 85svh);
       }
 
       .pin .process .process__pin {
@@ -6944,6 +6945,88 @@
         }
       }
     }
+
+    /* ---- phones: the process scene in small. A ledger strip above the three steps settles to 0.00 as the steps
+       scroll past (driven by scroll, never pinned). Still presentations show it settled. ---- */
+    .pstrip {
+      display: none;
+    }
+
+    @media (max-width: 600px) {
+      .pstrip {
+        position: relative;
+        display: block;
+        margin-top: 1.25rem;
+        padding: 0.7rem 0 0;
+        border-top: 1px solid var(--rule-dark);
+      }
+
+      .pstrip__row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .pstrip__label {
+        color: #c3d2d8;
+        font: 500 0.875rem/1.2 var(--mono);
+        letter-spacing: 0.08em;
+      }
+
+      .pstrip__amt {
+        color: var(--paper);
+        font: 500 1.75rem/1.1 var(--mono);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
+        padding-bottom: 3px;
+        border-bottom: 3px double transparent;
+        transition: border-color 300ms ease;
+      }
+
+      .pstrip.is-zero .pstrip__amt,
+      .pstrip.is-settled .pstrip__amt {
+        border-bottom-color: var(--signal-soft);
+      }
+
+      .pstrip__bar {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        margin-top: 0.65rem;
+      }
+
+      .pstrip__bar i {
+        display: block;
+        height: 3px;
+        background: linear-gradient(var(--paper), var(--paper)) no-repeat 0 0 / calc(var(--f, 0) * 100%) 100%, rgba(242, 240, 233, 0.18);
+      }
+
+      .pstrip.is-settled .pstrip__bar i {
+        --f: 1;
+      }
+
+      .pstrip .pstrip__stamp {
+        top: auto;
+        right: 0.25rem;
+        bottom: -2.1rem;
+        padding: 0.35rem 0.6rem;
+        font-size: 0.75rem;
+      }
+
+      .pstrip.is-settled .pstrip__stamp {
+        transform: rotate(-7deg) scale(1);
+        opacity: 1;
+      }
+
+      .pstrip + .process__ticks + .process__rail {
+        margin-top: 1.5rem;
+      }
+    }
+
+    @media print {
+      .pstrip { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -7230,6 +7313,14 @@
               <span class="pstage__zero">0.00</span>
               <div class="ledger-stamp pstage__stamp" data-pstage-stamp>Allocated &#10003;</div>
             </div>
+          </div>
+          <div class="pstrip is-settled" data-pstrip aria-hidden="true">
+            <div class="pstrip__row">
+              <span class="pstrip__label">Unallocated</span>
+              <span class="pstrip__amt" data-pstrip-amt>0.00</span>
+            </div>
+            <div class="pstrip__bar"><i></i><i></i><i></i></div>
+            <span class="ledger-stamp pstrip__stamp" data-pstrip-stamp>Allocated &#10003;</span>
           </div>
           <div class="process__ticks" data-process-ticks role="group" aria-label="Go to a step" hidden></div>
           <div class="process__rail" data-process-rail role="group" aria-label="How it works: three steps">
@@ -8823,6 +8914,67 @@
         window.addEventListener("resize", function () { clearTimeout(fitT); fitT = setTimeout(fitStage, 120); });
       });
 
+      safe(function initProcessStrip() {
+        /* phones: the ledger strip above the three steps settles a third at a time as it scrolls up the screen;
+           each step is marked as its third settles. Still presentations keep the settled strip. */
+        var strip = document.querySelector("[data-pstrip]");
+        var rail = document.querySelector("[data-process-rail]");
+        if (!strip || !rail) return;
+        var amt = strip.querySelector("[data-pstrip-amt]"), stamp = strip.querySelector("[data-pstrip-stamp]");
+        var bars = strip.querySelectorAll(".pstrip__bar i");
+        var railSteps = rail.querySelectorAll(".process-step");
+        var phoneMq = window.matchMedia("(max-width: 600px)");
+        var START = 2418.6, raf = 0, last = "", lastIdx = -2;
+        function ease(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+        function money(v) { return v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+        function still() { return !phoneMq.matches || reducedMq.matches || docEl.classList.contains("motion-off"); }
+        function mark(idx) {
+          if (idx === lastIdx) return;
+          lastIdx = idx;
+          for (var i = 0; i < railSteps.length; i++) railSteps[i].classList.toggle("is-active", i === idx);
+        }
+        function update() {
+          raf = 0;
+          if (still()) {
+            if (!strip.classList.contains("is-settled")) {
+              strip.classList.add("is-settled");
+              strip.classList.remove("is-zero");
+              stamp.classList.remove("is-in");
+              amt.textContent = "0.00";
+              for (var j = 0; j < bars.length; j++) bars[j].style.removeProperty("--f");
+              if (phoneMq.matches) mark(-1);
+              last = "";
+            }
+            return;
+          }
+          strip.classList.remove("is-settled");
+          var r = rail.getBoundingClientRect(), vh = window.innerHeight, sr = strip.getBoundingClientRect();
+          /* the strip rises from 90% to 25% of the screen while it settles: the steps come up under it meanwhile */
+          var p = Math.max(0, Math.min(1, (vh * 0.9 - sr.top) / (vh * 0.65)));
+          var done = 0, idx = -1;
+          for (var i = 0; i < 3; i++) {
+            var f = ease(p * 3 - i);
+            done += f;
+            bars[i].style.setProperty("--f", f.toFixed(3));
+            if (p * 3 > i) idx = i;
+          }
+          var v = START * (1 - done / 3), txt = v < 0.005 ? "0.00" : money(v);
+          if (txt !== last) { amt.textContent = txt; last = txt; }
+          var zero = txt === "0.00";
+          strip.classList.toggle("is-zero", zero);
+          if (zero && !stamp.classList.contains("is-in")) stamp.classList.add("is-in");
+          else if (!zero && p < 0.9) stamp.classList.remove("is-in");
+          mark(r.top < vh && r.bottom > 0 ? idx : -1);
+        }
+        function req() { if (!raf) raf = requestAnimationFrame(update); }
+        window.addEventListener("scroll", req, { passive: true });
+        window.addEventListener("resize", req);
+        document.addEventListener("nicastro:motion", req);
+        if (reducedMq.addEventListener) reducedMq.addEventListener("change", req);
+        if (phoneMq.addEventListener) phoneMq.addEventListener("change", function () { lastIdx = -2; req(); });
+        req();
+      });
+
       safe(function initOfficePhotos() {
         var block = document.querySelector("[data-office-photos]");
         if (!block) return;
@@ -10349,6 +10501,11 @@
         if (sv < 1.25) return 1 + sstep(0.62, 0.96, sv);
         return 2 + sstep(1.3, 1.78, sv);
       }
+      /* the pinned scene's travel in three held looks: scattered (to 16%), the ledger columns (40 to 62%), then 0.00 with
+         its stamp (from 84%), eased between; the step value 1.12 sits inside the ledger look (sceneT 2) */
+      function pinToStep(p) {
+        return (sstep(0.16, 0.4, p) * 1.12 + sstep(0.62, 0.84, p) * 0.88) * LAST / 2;
+      }
       function setVar(el, name, val) { var key = name + (el === proc ? "p" : "s"); if (domCache[key] !== val) { domCache[key] = val; el.style.setProperty(name, val); } }
 
       /* the canvas size is read once per change (ResizeObserver), never per frame */
@@ -10404,7 +10561,7 @@
           if (pinned) {
             var wr = proc.getBoundingClientRect();
             pinP = clamp01((-wr.top - pinOff) / Math.max(1, wr.height - pinH));
-            T = pinP * LAST;
+            T = pinToStep(pinP);
           } else {
             /* unpinned (short screens): the scene runs as its stage rises through the window and is settled, stamp
                and all, while the stage is still on screen */
@@ -10482,7 +10639,7 @@
               });
             }
           }
-          if (pinned && !deskPin) setVar(proc, "--tick-p", (pinP * LAST).toFixed(2));
+          if (pinned && !deskPin) setVar(proc, "--tick-p", pinToStep(pinP).toFixed(2));
           if (stamp) {
             if (!stampOn && (Ts > 2.9 || !motion)) { stampOn = true; stamp.classList.add("is-in"); rippleAt(stamp, 280); }
             else if (stampOn && motion && Ts < 2.7) { stampOn = false; stamp.classList.remove("is-in"); }
